@@ -74,13 +74,6 @@ function compile(file, extra = {}, returnModule = false, globals = {}) {
     "../utils/screenLayout": { availableScreenHeight: (viewport, window) => viewport > 0 ? viewport : Math.max(0, window - 130) },
     "react-native": native, "react-native-svg": svg,
     "react-native-reanimated": reanimated,
-    // The shared FantasyMap is compiled in isolation here; map-only motion
-    // is tested separately in test-category-atlas.cjs.
-    "./CategoryAtlasMotion": {
-      AtlasAtmosphereBreath: "AtlasAtmosphereBreath",
-      AtlasTwinkleStar: "AtlasTwinkleStar",
-      AtlasDestinationFeedback: "AtlasDestinationFeedback",
-    },
     "../theme": { colors: {
       accent: "#A89BFF", accentLight: "#B1A5FF", borderStrong: "#34304E", surface: "#151928",
       textMuted: "#ABB0C1", success: "#3CC69A", successSurface: "#17372F",
@@ -709,11 +702,6 @@ assert.ok(!nodes(tree).some(node => node.props?.testID === "home-xp-ring"));
 const categorySource = fs.readFileSync(path.join(root, "src/screens/CategoryScreen.tsx"), "utf8");
 assert.match(categorySource, /<IslandAtlasMap/,
   "the Category screen uses its dedicated native island destinations");
-const map = compile("src/components/FantasyMap.tsx");
-const mapProps = { regions: categories.map(category => ({ id: category.id, title: category.title, emoji: category.emoji })), overview: true, onSelectRegion: id => actions.push(id) };
-const mapTree = map(mapProps);
-assert.ok(nodes(mapTree).some(node => node.type === "svg"));
-assert.equal(nodes(mapTree).filter(node => node.type === "g" && node.props?.onPress).length, categories.length);
 
 // Each subcategory has an accessible, ordered series of checkpoints.
 const adventurePaths = compile("src/data/lessonPaths.ts", {}, true);

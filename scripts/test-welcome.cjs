@@ -15,7 +15,7 @@ function load(file,imports={}) {
 }
 const first=load('src/utils/firstRun.ts'),topics=load('src/data/dailyChallengeTopics.ts'),daily=load('src/utils/dailyChallenge.ts'),questions=load('src/data/questions.ts'),data=load('src/data/lessons.ts');
 const {DailyStore}=load('src/state/DailyStore.ts');const initial=topics.DEFAULT_DAILY_CHALLENGE_PREFERENCES;
-const welcomeLessons=load('src/utils/welcomeLesson.ts'),lessonPaths=load('src/utils/lessonPath.ts');
+const lessonPaths=load('src/utils/lessonPath.ts');
 const choices={topicIds:['history','science','nature'],difficulty:'hard'};
 const plain=x=>JSON.parse(JSON.stringify(x));
 const flush=async()=>{for(let i=0;i<60;i++)await Promise.resolve();};
@@ -55,13 +55,6 @@ const press=(t,label)=>{const n=nodes(t).find(n=>n.type==='Pressable'&&n.props.a
  const pinned=plain(day.record.questionIds);assert.equal(await first.finishWelcome(store,initial,'daily',()=>true,complete),true);assert.deepEqual(plain(store.getSnapshot().doc.days[today].record.questionIds),pinned);
  day=store.getSnapshot().doc.days[today];const answers=Object.fromEntries(day.record.questionIds.map((id,i)=>[String(i),questions.questions.find(q=>q.id===id).correctIndex]));store.commitRecord({...day.record,currentIndex:6,answers,completed:true},day);await store.flushLocal();const finished=plain(store.getSnapshot().doc.days[today]);await first.finishWelcome(store,choices,'daily',()=>true,complete);assert.deepEqual(plain(store.getSnapshot().doc.days[today]),finished,'Guide replay cannot reset a completed quiz.');
  const homeStore=new DailyStore(null,disk());await homeStore.start();await first.finishWelcome(homeStore,choices,'home',()=>true,complete);assert.equal(Object.keys(homeStore.getSnapshot().doc.days).length,0,'Article destination does not start a quiz.');
- const candidates=welcomeLessons.welcomeLessonCandidates(data.lessons,[],[]);
- assert.ok(candidates.length>0);assert.ok(candidates.every(l=>!l.contentNote&&lessonPaths.getLessonAccess(l,data.lessons,[]).unlocked));
- const suggested=welcomeLessons.pickWelcomeLesson(candidates,['science','history','nature']);assert.equal(suggested.categoryId,'science');
- assert.equal(welcomeLessons.pickWelcomeLesson(candidates,['sports','everyday']).id,candidates[0].id,'unsupported article interests fall back safely');
- assert.equal(welcomeLessons.pickWelcomeLesson([],choices.topicIds),null);
- assert.equal(welcomeLessons.welcomeLessonCandidates(data.lessons,data.lessons.map(l=>l.id),[]).length,0);
- assert.ok(!welcomeLessons.welcomeLessonCandidates(data.lessons,[],[suggested.id]).some(l=>l.id===suggested.id),'do not call an unfinished article a new first lesson');
  await first.finishWelcome(homeStore,choices,'lesson',()=>true,complete);assert.equal(Object.keys(homeStore.getSnapshot().doc.days).length,0,'lesson selection does not create a daily challenge');
  let touched=false;assert.equal(await first.finishWelcome({savePreferences:async()=>{touched=true;return true;}},choices,'home',()=>false,complete),false);assert.equal(touched,false);
  assert.equal(await first.finishWelcome({savePreferences:async()=>false},choices,'daily',()=>true,complete),false);

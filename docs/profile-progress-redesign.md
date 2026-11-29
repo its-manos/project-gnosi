@@ -19,7 +19,7 @@ The knowledge view does not repeat the review launch or full explanation. It sho
 
 This is a UI/navigation refactor only. No SQL migration, dependency, XP/mastery rule, quiz selection, saved-answer format or cloud-write behavior changes. Existing hooks and stores provide live data; no new profile fetch, editable username/avatar schema or duplicated player state is introduced. Identity uses the existing account email or guest label. Account switches keep the established scoped-store lifecycle.
 
-The existing `KnowledgeProgress` component renders player title directly from live level, retaining the no-restart title fix. Existing legacy score checks and loading/empty states move to Statistics. Privacy stays opt-in through the existing UsageSharing component. Guest import remains explicit in Account/settings. The development reset remains development-only, guest-only through its existing controls and store guard, with confirmation.
+The Profile header renders the player title directly from the live level, retaining the no-restart title fix. Existing legacy score checks and loading/empty states move to Statistics. Privacy stays opt-in through the existing UsageSharing component. Guest import remains explicit in Account/settings. The development reset remains development-only, guest-only through its existing controls and store guard, with confirmation.
 
 The app's established navigator is extended for `profile` and `player-stats`; this focused redesign does not migrate the navigation framework. Analytics maps Profile to the existing `account` value and Statistics to `progress`, so the current backend allowlist remains valid. Those analytics screen counts are intentionally grouped rather than separately identifying the new pages.
 

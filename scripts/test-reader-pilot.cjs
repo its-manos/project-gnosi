@@ -372,7 +372,7 @@ const lessonPath=compile('src/utils/lessonPath.ts', {
   './devLessonAccess': compile('src/utils/devLessonAccess.ts'),
 });
 const nextLesson=lessonPath.getNextPathLesson(lesson,data.lessons,[lesson.id]);
-const Results=compile('src/screens/ResultsScreen.tsx',{...imports,'../components/LessonResultChart':{__esModule:true,default:'LessonResultChart'}}).default;
+const Results=compile('src/screens/ResultsScreen.tsx',imports).default;
 let destination=null;
 const resultTree=Results({lesson,score:total,nextLesson,onHome:()=>{},onReadAgain:()=>{},onBrowse:()=>{},onOpenLesson:id=>{destination=id;}});
 const pick=byId(resultTree,'lesson-next-action'); assert.ok(pick);pick.props.onPress();

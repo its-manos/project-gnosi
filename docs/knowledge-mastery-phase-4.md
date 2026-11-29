@@ -61,6 +61,4 @@ Account scopes stay separate. Explicit guest import transfers recall evidence al
 
 ## Files
 
-Core: `src/knowledge/{records,model,session}.ts`. Persistence: learning store, learning sync document and explicit guest-import UI. Interface: `KnowledgeMastery`, `KnowledgeReviewScreen`, `useKnowledgeModel`, Home/Progress/navigation. Existing XP profile now reads the retention model for the later-recall count; the live player-title fix remains intact. Activity-day summaries include saved review dates. The Athens formatter is reused instead of reconstructed for each evidence row.
-
-See the [validation and device checklist](knowledge-mastery-phase-4-validation.md).
+Core: `src/knowledge/{records,model,session}.ts`. Persistence: learning store, learning sync document and explicit guest-import UI. Interface: `KnowledgeMastery`, `KnowledgeReviewScreen`, Home/Progress/navigation. Existing XP profile now reads the retention model for the later-recall count; the live player-title fix remains intact. Activity-day summaries include saved review dates. The Athens formatter is reused instead of reconstructed for each evidence row.

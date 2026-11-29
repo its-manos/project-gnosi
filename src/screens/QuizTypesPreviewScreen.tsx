@@ -12,7 +12,7 @@ import { useQuestionStageAction } from "../hooks/useQuestionStageAction";
 import QuestionStageFooter from "../components/QuestionStageFooter";
 import DevTypedLessonPilotScreen from "./DevTypedLessonPilotScreen";
 import { requestPracticeCue } from "../play/soundStatus";
-import { calculateQuizResults, createQuizSession, evaluateAnswer } from "../quiz/engine";
+import { calculateQuizResults, createQuizSession } from "../quiz/engine";
 import { advancePreview, submitPreviewAnswer } from "../quiz/previewFlow";
 import { previewQuestions } from "../quiz/previewQuestions";
 import type { BuiltinQuizQuestion, QuizSession } from "../quiz/types";
