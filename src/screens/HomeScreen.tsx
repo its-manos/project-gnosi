@@ -19,7 +19,6 @@ import { MotionCounter, MotionPressable, MotionShimmer, MotionView, MotionXpCirc
 import HomeAtlasBackground from "../components/HomeAtlasBackground";
 import HomeLessonBackdrop from "../components/HomeLessonBackdrop";
 import HomeStreakBadge from "../components/HomeStreakBadge";
-import HomeWorldRoute from "../components/HomeWorldRoute";
 
 type Props = {
   categories: Category[];
@@ -82,12 +81,12 @@ export default function HomeScreen({
   const tight = layout.density >= 2;
   const worldIconSize = layout.iconSize;
   const worldPlatformSize = layout.platformSize;
-  // Each world is a node on a route: artwork inside a progress ring, with
-  // a count pill on the ring and the short name below. Four share one row;
-  // large text uses two columns and drops the route.
+  // Each world is a free-standing node: artwork inside a progress ring, with
+  // a count pill on the ring and the short name below. Nothing links the
+  // nodes, because worlds are independent and never unlock one another.
+  // Four share one row; large text uses two columns.
   const worldRing = worldPlatformSize + 8;
   const worldColumns = layout.naturalText ? 2 : 4;
-  const showRoute = !layout.naturalText && categories.length > 1 && categories.length <= worldColumns;
   const fitDashboard = availableHeight >= 620 && !layout.naturalText;
   const canScroll = viewportHeight > 0 && contentHeight > viewportHeight + 1;
   const today = useAthensDate();
@@ -272,7 +271,6 @@ export default function HomeScreen({
           <View accessible={false} pointerEvents="none" style={styles.sectionRule} />
         </View>
         <View style={styles.categoryGrid}>
-          {showRoute ? <HomeWorldRoute count={categories.length} height={worldRing} centerY={worldRing / 2} /> : null}
           {categories.map(category => {
             const WorldIllustration = getCategoryWorldIcon(category.id);
             const isCurrentWorld = heroIsResume && category.id === hero?.categoryId;
@@ -434,7 +432,7 @@ const styles = StyleSheet.create({
   // No card chrome: each world is a ringed node sitting on the Atlas.
   category: { minHeight: 44, alignItems: "center", gap: 6, paddingHorizontal: 2 },
   worldNode: { alignItems: "center", justifyContent: "center" },
-  // Opaque disc so the dotted route passes behind the artwork, not through it.
+  // A soft disc behind the artwork gives each world its own ground on the Atlas.
   worldDisc: { position: "absolute", top: 0, left: 0, backgroundColor: "#151C2E" },
   currentWorldDisc: { backgroundColor: "#282641" },
   worldRing: { position: "absolute", top: 0, left: 0 },

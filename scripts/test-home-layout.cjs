@@ -176,7 +176,6 @@ const home = compile("src/screens/HomeScreen.tsx", {
   "../components/HomeAtlasBackground": { __esModule: true, default: "HomeAtlasBackground" },
   "../components/HomeLessonBackdrop": { __esModule: true, default: "HomeLessonBackdrop" },
   "../components/HomeStreakBadge": { __esModule: true, default: HomeStreakBadge },
-  "../components/HomeWorldRoute": { __esModule: true, default: "HomeWorldRoute" },
   "../components/HomeMotion": {
     MotionView: "View", MotionPressable: "Pressable", MotionIcon: "View",
     MotionCounter: "Text", MotionXpCircle: "circle", MotionShimmer: "Shimmer",
@@ -405,25 +404,14 @@ for (const [index, card] of readingWorldCards.entries()) {
   assert.match(card.props.accessibilityLabel, new RegExp(category.title), "screen readers still hear the full title");
   assert.ok(nodes(card).some(node => node.type === worldArtwork[category.id]), "every reading world uses bundled art");
 }
-assert.equal(nodes(readingWorldTree).filter(node => node.type === "HomeWorldRoute").length, 1,
-  "the four reading worlds are joined by one dotted route");
-assert.equal(nodes(tree).filter(node => node.type === "HomeWorldRoute").length, 0,
-  "more worlds than fit one row wrap without a misleading route");
+assert.doesNotMatch(fs.readFileSync(path.join(root, "src/screens/HomeScreen.tsx"), "utf8"), /strokeDasharray="\d|WorldRoute/,
+  "worlds are independent, so no route or dotted line links them");
 const ringTree = home({ ...props, categories: readingCategories, worldProgress: { history: { completed: 3, total: 12 } } });
 const historyRing = textById("home-world-ring-history", ringTree);
 const ringCircumference = 2 * Math.PI * historyRing.props.r;
 assert.ok(Math.abs(Number(historyRing.props.strokeDasharray.split(" ")[0]) - ringCircumference * 0.25) < 0.01,
   "the ring fills with the share of finished lessons");
 assert.equal(textById("home-world-ring-science", ringTree), undefined, "an untouched world shows only the track");
-const routeModule = compile("src/components/HomeWorldRoute.tsx", {
-  react: { memo: component => component, useState: initial => [initial, () => {}] },
-  "react-native": { StyleSheet: { create: styles => styles }, View: "View" },
-  "react-native-svg": svg,
-}, true);
-assert.equal(routeModule.worldRoutePath(400, 4, 30),
-  "M50.0 30 Q100.0 16 150.0 30 Q200.0 44 250.0 30 Q300.0 16 350.0 30",
-  "the route waves through the centre of each world column");
-assert.equal(routeModule.worldRoutePath(0, 4, 30), "", "no route before the row is measured");
 const futureCategory = { id: "future-world", title: "Νέος κόσμος", emoji: "🌟" };
 const futureTree = home({ ...props, categories: [...categories, futureCategory] });
 const futureCard = nodes(futureTree).find(node => node.props?.testID === "home-category-future-world");
