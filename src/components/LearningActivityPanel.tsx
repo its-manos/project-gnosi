@@ -1,12 +1,11 @@
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { lessons } from "../data/lessons";
 import { categoryCompletionRows } from "../utils/categoryCompletion";
 import { useDailyDataSnapshot, useLearningDataSnapshot } from "../state/LearningSession";
 import { dailyHistory } from "../utils/dailySyncDocument";
 import { activityBuckets, activitySummary, type ActivityBucket } from "../utils/learningActivity";
 import { colors } from "../theme";
-import { MotionPressable, MotionView } from "./HomeMotion";
+import { MotionPressable } from "./HomeMotion";
 import MetricCard from "./MetricCard";
 import SubjectProgressTile from "./SubjectProgressTile";
 import { LearningSectionHeading, SubjectInsightPanel, SubjectShowAll } from "./LearningDetailSections";

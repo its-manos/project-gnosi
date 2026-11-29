@@ -14,8 +14,6 @@ import IslandHoverMotion from "./IslandHoverMotion";
 // literal requires, and cached images avoid mounting complex live landmark SVGs.
 const LANDMARK_IMAGES: Record<string, number> = {
   "ancient-greece": require("../../assets/atlas-export-preview/island-icons/ancient-greece.webp"),
-  "world-history": require("../../assets/atlas-export-preview/island-icons/world-history.webp"),
-  mythology: require("../../assets/atlas-export-preview/island-icons/mythology.webp"),
 };
 
 export type IslandDestination = {
@@ -128,7 +126,6 @@ function IslandArtwork({ index, id, width, height, status }: {
   const discovered = status === "complete" || status === "in-progress";
   const suffix = id.replace(/[^a-z0-9-]/gi, "-") + "-" + index;
   const isAncientGreece = id === "ancient-greece";
-  const isWorldHistory = id === "world-history";
   const landmarkImage = LANDMARK_IMAGES[id];
   const hasLandmark = Boolean(landmarkImage);
   // Cached WebP landmarks float above the contour engravings and rest on
@@ -171,19 +168,18 @@ function IslandArtwork({ index, id, width, height, status }: {
         fill="none" stroke="#182B37" strokeOpacity={0.48} strokeWidth={2} />
       <Path d="M 48 80 Q 72 73 96 80 Q 117 87 138 76"
         fill="none" stroke="#CDD1C0" strokeOpacity={0.22} strokeWidth={1} />
-      {/* Every History destination has its own in-ground plateau; Earth is
-          cooler mineral slate, Minotaur is Cretan bronze, Parthenon limestone. */}
+      {/* A landmark destination rests on its own limestone in-ground plateau. */}
       {hasLandmark ? (
         <>
           <Ellipse cx={90} cy={74} rx={52} ry={10}
             fill="#0B1E2B" opacity={0.48} />
           <Path d="M 43 71 Q 61 64 85 66 Q 114 62 139 71 L 133 77 Q 91 82 47 77 Z"
-            fill={isWorldHistory ? "#8EAEB0" : "#B6A78B"} fillOpacity={0.16}
-            stroke={isWorldHistory ? "#A7CAD1" : "#E7D0AA"}
+            fill="#B6A78B" fillOpacity={0.16}
+            stroke="#E7D0AA"
             strokeOpacity={0.18} strokeWidth={1.1} />
           <Path d="M 54 76 Q 90 81 127 75 M 60 69 L 57 74 M 126 70 L 130 75"
             fill="none"
-            stroke={isWorldHistory ? "#9FC5CC" : "#D7C09A"}
+            stroke="#D7C09A"
             strokeOpacity={0.26} strokeWidth={1.05} />
         </>
       ) : null}

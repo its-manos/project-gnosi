@@ -1,5 +1,7 @@
 # World-history photo and historical-image credits
 
+> **Retired from the repository on 2026-11-29.** The image files listed here belonged to lessons that were withdrawn from the app and were removed from the repository; they remain in git history. This record is kept for the builds that shipped them.
+
 Twenty image covers replace the generic editorial artwork for the world-history path. Fifteen additional source assets are bundled; five existing licensed assets are reused without duplicating their bytes. Existing inline diagrams remain unchanged. All source files are retained without destructive crops; the app may crop cover thumbnails, while the zoom viewer shows the complete frame.
 
 Only the cover discriminator, cover URL, caption, creator credit and credit URL change. Learning text, research sources, quizzes, question slots, IDs, path order and progress rules stay unchanged. No dependencies, migrations, native configuration or launcher assets change.

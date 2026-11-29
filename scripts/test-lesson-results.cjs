@@ -126,9 +126,6 @@ dimensions={height:680,fontScale:1.4};tree=render(props);
 assert.ok(nodes(tree).some(n=>n.type==='ScrollView'),'accessibility sizes keep vertical scroll available');
 assert.ok(nodes(tree).find(n=>n.type==='ScrollView').props.contentContainerStyle[0].flexGrow===1,'content fills available space at large font sizes');
 dimensions={height:852,fontScale:1};
-// Exercise the actual chart output, including zero/full results and screen-reader text.
-const Chart=load('src/components/LessonResultChart.tsx',{...stubs,'react-native-svg':{__esModule:true,default:'Svg',Circle:'Circle'}}).default;
-for(const correct of [0,1,3,4]){const graph=Chart({correct,total:4,label:'Αυτή η προσπάθεια'});assert.ok(graph.props.accessibilityLabel.includes(`${correct} από 4`));for(const circle of nodes(graph).filter(n=>n.type==='Circle'&&n.props.strokeDasharray))assert.ok(!circle.props.strokeDasharray.includes('NaN'));assert.equal(nodes(graph).filter(n=>n.type==='Circle').length,correct?2:1);}
 // Full-catalogue access rules also apply when only a later lesson was bookmarked.
 const Saved=load('src/screens/SavedLessonsScreen.tsx',stubs).default;
 const base={lessons:[locked],completedLessonIds:[],inProgressLessonIds:[],progressLoaded:true,onBack(){},onOpenLesson(){},onRemoveSavedLesson(){}};

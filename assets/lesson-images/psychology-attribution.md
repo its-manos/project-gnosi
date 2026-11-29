@@ -1,5 +1,7 @@
 # Psychology pilot diagrams
 
+> **Retired from the repository on 2026-11-29.** The image files listed here belonged to lessons that were withdrawn from the app and were removed from the repository; they remain in git history. This record is kept for the builds that shipped them.
+
 Original diagrams authored for Gnosi, 13 November 2026. Copyright Gnosi contributors.
 Released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 No photographs, diagrams, icons, or text passages from the cited textbooks are reproduced.

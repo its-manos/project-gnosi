@@ -1,26 +1,14 @@
-const fs = require("node:fs");
-const path = require("node:path");
 const { load } = require("./load-typescript.cjs");
 
-const archive = "content/archive/reading";
-const { lessons: activeLessons } = load("src/data/lessons.ts");
-const { archivedLessons: archived } = load(archive + "/archivedCatalogue.ts");
-const { archivedLessonPaths } = load(archive + "/lessonPaths.ts");
+// Active lessons plus the frozen quiz records of retired lessons, exactly as
+// the app sees them (src/data/lessonHistory.ts), in the premerge editorial order.
+// Retired records keep IDs, questions, sources and quiz keys, but no prose.
+const { lessonQuizzes } = load("src/data/lessonHistory.ts");
 const { lessons: frozen } = require("../fixtures/premerge-curriculum-20261102.json");
 const historicOrder = new Map(frozen.map(({ id }, index) => [id, index]));
 // Share ordinary Node arrays with both the VM and require-hook test harnesses.
-const archivedLessons = JSON.parse(JSON.stringify(archived));
-const lessons = [...JSON.parse(JSON.stringify(activeLessons)), ...archivedLessons].sort((a, b) =>
+const lessons = JSON.parse(JSON.stringify(lessonQuizzes)).sort((a, b) =>
   (historicOrder.get(a.id) ?? frozen.length) - (historicOrder.get(b.id) ?? frozen.length));
+const isRetired = lesson => !Array.isArray(lesson.sections);
 
-function archivedPath(subcategoryId) {
-  const byId = new Map(archivedLessons.map(lesson => [lesson.id, lesson]));
-  return Array.from(archivedLessonPaths[subcategoryId], id => byId.get(id));
-}
-
-function imageMappingSource() {
-  return ["src/data/bundledLessonImages.ts", archive + "/bundledLessonImages.ts"]
-    .map(file => fs.readFileSync(path.resolve(__dirname, "../..", file), "utf8")).join("\n");
-}
-
-module.exports = { archive, lessons, archivedPath, imageMappingSource };
+module.exports = { lessons, isRetired };

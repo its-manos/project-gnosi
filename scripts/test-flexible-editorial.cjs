@@ -3,29 +3,19 @@
 const fs=require("node:fs"), path=require("node:path"), assert=require("node:assert/strict"),ts=require("typescript");
 require.extensions[".ts"]=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,esModuleInterop:true}}).outputText,f);
 const root=path.join(__dirname,"..");
-const {lessons}=require("./helpers/historical-reading.cjs");
+const {lessons,isRetired}=require("./helpers/historical-reading.cjs");
 const progress=require(root+"/src/utils/lessonProgress.ts");
 const {parseLearningBackup}=require(root+"/src/utils/learningBackup.ts");
 const {quizFingerprint,lessonQuizMatches}=require(root+"/src/utils/learningActivity.ts");
-const {inlineArticleMedia: activeMedia}=require(root+"/src/data/articleMedia.ts");
-const {archivedArticleMedia}=require(root+"/content/archive/reading/articleMedia.ts");
-const inlineArticleMedia={...activeMedia,...archivedArticleMedia};
+const {inlineArticleMedia}=require(root+"/src/data/articleMedia.ts");
+// A retired anchor-format lesson survives as a frozen quiz record: its saved
+// attempts must still follow the versioned-quiz rules below.
 const lesson=lessons.find(l=>l.id==="perception-eyes-not-cameras");
-assert.ok(lesson);
-assert.equal(progress.getParagraphCount(lesson),15);
+assert.ok(lesson&&isRetired(lesson));
 assert.equal(progress.getInlineQuestionCount(lesson),3);
-const placements=progress.getQuestionPlacements(lesson);
-assert.deepEqual(placements.map(p=>p.afterParagraphNumber),[4,10,13]);
-assert.deepEqual(placements.map(p=>p.questionId),["eyes-fovea","eyes-retina-computes","eyes-stabilized-vision"]);
+assert.deepEqual(lesson.questions.map(q=>q.id),["eyes-fovea","eyes-retina-computes","eyes-stabilized-vision"]);
 const q=lesson.questions;
 for(let i=0;i<q.length;i++){assert.ok(q[i].id);assert.equal(q[i].answers.length,4);assert.ok(q[i].explanation.length>35);}
-const v=(answers)=>progress.getVisibleParagraphLimit(lesson,answers);
-assert.equal(v({}),4);assert.equal(v({0:0}),10);assert.equal(v({0:0,1:1}),13);assert.equal(v({0:0,1:1,2:0}),15);
-assert.equal(progress.getResumeParagraphNumber(lesson,{}),null);
-assert.equal(progress.getResumeParagraphNumber(lesson,{0:0}),5);
-assert.equal(progress.getResumeParagraphNumber(lesson,{0:0,1:1}),11);
-assert.equal(progress.getResumeParagraphNumber(lesson,{0:0,1:1,2:0}),14);
-assert.equal(inlineArticleMedia[lesson.id][0].afterParagraphId,"retina-fovea");
 const history=lessons.find(l=>l.id==="ancient-athens");
 assert.ok(history && history.checkpoints,"history opener should now use explicit anchored checkpoints");
 assert.equal(progress.getParagraphCount(history),15);

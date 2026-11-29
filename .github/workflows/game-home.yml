@@ -9,7 +9,6 @@ on:
       - "src/screens/CategoryScreen.tsx"
       - "src/components/AtlasContinueCard.tsx"
       - "src/components/AtlasCard.tsx"
-      - "src/components/FantasyMap.tsx"
       - "src/components/IslandAtlasMap.tsx"
       - "src/components/IslandHoverMotion.tsx"
       - "src/components/CategoryWorldAtlasBackground.tsx"

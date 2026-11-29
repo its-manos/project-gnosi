@@ -23,6 +23,9 @@ function assertPremergeCurriculum(lessons, figures) {
     const expected={...old,...reviewedUpdates[old.id]};
     const current=lessons.find(l=>l.id===old.id);
     assert.ok(current,'premerge lesson removed: '+old.id);
+    // Retired lessons survive only as frozen quiz records (retiredLessonQuizzes.ts,
+    // pinned by validate-content); their prose and figures left the repository.
+    if(!Array.isArray(current.sections))continue;
     assert.equal(sha(current),expected.sha256,old.id+': frozen current full lesson content');
     const learning=Object.fromEntries(Object.entries(current).filter(([name])=>!mediaFields.has(name)));
     assert.equal(sha(learning),expected.learningSha256,old.id+': teaching/quiz/source fields');

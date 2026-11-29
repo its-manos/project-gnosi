@@ -58,8 +58,6 @@ assert.match(profile, /scrollEnabled=\{canScroll\}/,
 assert.match(profile, /AppBackground/);
 assert.doesNotMatch(profile, /XpRules|xpExpanded|Πώς κερδίζω XP/,
   "Profile no longer includes the XP-help control.");
-assert.ok(read("src/components/KnowledgeProgress.tsx").includes('<XpRules learningXP={p.learningXP}'),
-  "Keep XP rules in one shared component.");
 const activity = read("src/screens/PlayerStatsScreen.tsx");
 assert.ok(activity.includes('<LearningActivityPanel todayKey={todayKey}'),
   "Player activity history must remain accessible.");

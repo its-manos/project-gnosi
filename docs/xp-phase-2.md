@@ -75,10 +75,10 @@ The SQL migration must be applied before publishing the client. It wraps the est
 - `src/utils/syncDocument.ts`, `dailySyncDocument.ts`: optional ledger parsing and deterministic merges.
 - `src/utils/knowledgeScoring.ts`, `src/hooks/useKnowledgeProfile.ts`: live totals come from persisted rewards; the legacy projection remains for compatibility and migration checks.
 - `src/hooks/useLearningApp.ts`, `useDailyChallenge.ts`: reward feedback and session combo reconstruction.
-- `src/components/KnowledgeProgress.tsx`, `InlineQuestionCard.tsx`, `SyncStatus.tsx`: Greek rules/titles, inline combos and complete guest import.
+- `src/screens/ProfileScreen.tsx`, `src/components/InlineQuestionCard.tsx`, `SyncStatus.tsx`: Greek titles, inline combos and complete guest import.
 - `src/screens/ReaderLessonScreen.tsx`, `DailyChallengeScreen.tsx`, `QuizScreen.tsx`, `ResultsScreen.tsx`, `WeeklyReviewScreen.tsx`, and `src/navigation/AppNavigator.tsx`: restrained session/result feedback through existing components and routes.
 - `supabase/migrations/202610310012_xp_rewards.sql`: validated, monotonic, old-client-safe persistence.
-- `scripts/test-xp-rewards.cjs`, `test-xp-rewards-sql.cjs`, `test-xp-ui.cjs`, and `scripts/helpers/load-typescript.cjs`: reward, PostgreSQL and UI coverage.
+- `scripts/test-xp-rewards.cjs`, `test-xp-rewards-sql.cjs`, `test-live-player-title.cjs`, and `scripts/helpers/load-typescript.cjs`: reward, PostgreSQL and live-title coverage.
 - Two existing tests were updated for the reader's new real imports and the day-XP label.
 
 ## Deployment and manual verification

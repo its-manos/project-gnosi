@@ -27,7 +27,7 @@ import type { DailyChallengePreferences } from "../data/dailyChallengeTopics";
 import BottomNavigation from "../components/BottomNavigation";
 import WelcomeScreen from "../screens/WelcomeScreen";
 import { useWelcome } from "../hooks/useWelcome";
-import { useDailySnapshot, useLearningSession } from "../state/LearningSession";
+import { useDailySnapshot } from "../state/LearningSession";
 import { ONBOARDING_INTRO_LESSON_ID, previousWelcomePhase, type WelcomePhase } from "../utils/firstRun";
 import HangmanScreen from "../screens/HangmanScreen";
 import QuickQuizScreen from "../screens/QuickQuizScreen";
@@ -110,7 +110,6 @@ export default function AppNavigator() {
   const discoveryDate = useAthensDate();
   const bookmarks = useSavedLessons();
   const dailyPreferences = useDailyChallengePreferences();
-  const { dailyStore } = useLearningSession();
   const daily = useDailySnapshot();
   const quickQuiz = useQuickQuiz(daily.userId);
   const hasActivity = app.completedLessonIds.length > 0 || Object.keys(app.lessonAttempts).length > 0 || bookmarks.savedLessonIds.length > 0 || daily.doc.preferences !== null || Object.keys(daily.doc.days).length > 0;

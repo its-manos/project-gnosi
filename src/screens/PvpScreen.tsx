@@ -236,7 +236,7 @@ export default function PvpScreen({ userId, onHome, onAccount }: {
             {!lobbyEdit && (room.settingsVersion ?? 0) > 0 ? <Text style={styles.playerMeta}>Οι ρυθμίσεις έχουν αλλάξει. Ελέγξτε τις πριν δηλώσετε έτοιμοι.</Text> : null}
             {shareError ? <Text style={styles.notice}>Δεν κοινοποιήθηκε η πρόσκληση. Μπορείς να στείλεις τον κωδικό που βλέπεις παραπάνω.</Text> : null}
           </ScreenEntrance> : null}
-          {playing ? <View style={[styles.scoreStrip, fontScale > 1.2 && styles.scoreStripWrap]}>{standings.map((player, index) => <View key={player.id} accessible
+          {playing ? <View style={[styles.scoreStrip, fontScale > 1.2 && styles.scoreStripWrap]}>{standings.map(player => <View key={player.id} accessible
             accessibilityLabel={`${player.name}, ${player.score} πόντοι, ${player.left ? "αποχώρησε" : !player.connected ? "εκτός σύνδεσης" : player.answered ? "απάντησε" : "σκέφτεται"}`}
             style={[styles.scoreChip, fontScale > 1.2 && styles.wideScoreChip, player.id === userId && styles.self]}>
             <Text numberOfLines={1} style={styles.scoreName}>{player.name}</Text>

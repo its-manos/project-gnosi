@@ -84,9 +84,12 @@ const event=(l,key,missed,time=at)=>({lessonId:l.id,at:time,wasCompleted:false,q
   assert.equal(weekly.lessonScores(lesson,unrelated).best,null);
   assert.equal(weekly.weeklyPlan(unrelated,{},'2026-10-20').length,0);
   assert.deepEqual(sync.mergeSyncDocuments({...sync.emptySyncDocument(),activity:events,weeklyReviews:answers},sync.emptySyncDocument()).activity,events,'immutable historical event retained');
-  assert.ok(lesson.sections.slice(0,4).every(s=>s.paragraphs.length===2));
   assert.equal(progress.getInlineQuestionCount(lesson),4);
-  assert.equal(progress.getResumeParagraphNumber(lesson,{0:old.questions[0].correctIndex}),3);
+  // Retired lessons keep only their frozen quiz record; prose layout applies to active ones.
+  if(lesson.sections){
+   assert.ok(lesson.sections.slice(0,4).every(s=>s.paragraphs.length===2));
+   assert.equal(progress.getResumeParagraphNumber(lesson,{0:old.questions[0].correctIndex}),3);
+  }
  }
  assert.equal(changed,33,'the 41 otherwise-compatible legacy lessons retain 33 changed textual quiz fingerprints; Athens, Linear B, the Athens franchise and Antikythera have incompatible versions');
  // Load real old-format persisted progress through the current store.

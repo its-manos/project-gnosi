@@ -63,13 +63,12 @@ function compile(file, imports = {}) {
 const progress = compile('src/utils/lessonProgress.ts');
 const readerScrollPosition = compile('src/utils/readerScrollPosition.ts', { './lessonProgress': progress });
 const { load } = require('./helpers/load-typescript.cjs');
-const { lessons } = require('./helpers/historical-reading.cjs');
-const data = { lessons };
-const { inlineArticleMedia } = load('src/data/articleMedia.ts');
-const { archivedArticleMedia } = load('content/archive/reading/articleMedia.ts');
-const media = { inlineArticleMedia: { ...inlineArticleMedia, ...archivedArticleMedia } };
+const { lessons, isRetired } = require('./helpers/historical-reading.cjs');
+// Only active lessons have prose; retired lessons survive as quiz records.
+const data = { lessons: lessons.filter(lesson => !isRetired(lesson)) };
+const media = load('src/data/articleMedia.ts');
 const theme = compile('src/theme.ts');
-const stubs = Object.fromEntries(['KnowledgeProgress','ActionButton','ArticleFigure','InlineQuestionCard','QuizQuestionRenderer','NextImageWarmup','SourceLink','AppHeader','ReportContentButton'].map(name => ['../components/'+name, { __esModule: true, default: name }]));
+const stubs = Object.fromEntries(['ActionButton','ArticleFigure','InlineQuestionCard','QuizQuestionRenderer','NextImageWarmup','SourceLink','AppHeader','ReportContentButton'].map(name => ['../components/'+name, { __esModule: true, default: name }]));
 const rewardEngine = compile('src/quiz/engine.ts');
 const rewardRules = compile('src/gamification/rules.ts');
 const rewardLogic = compile('src/gamification/rewards.ts', { '../quiz/engine': rewardEngine, './rules': rewardRules });
@@ -325,7 +324,15 @@ for(const article of data.lessons) {
   if (article.imageCreditUrl) expectedSources.push(article.imageCreditUrl);
   assert.deepEqual(nodes(sources.type(sources.props)).filter(n=>n.type==='SourceLink').map(n=>n.props.source.url), expectedSources);
 }
-assert.ok(data.lessons.length>=45); assert.ok(notes>0); assert.ok(figures>0);
+assert.ok(data.lessons.length>=37); assert.ok(figures>0);
+// No active lesson carries a content note today; keep the reader contract covered.
+{
+  reset();
+  const noted={...data.lessons[0],contentNote:'Σημείωση περιεχομένου για δοκιμή.'};
+  props={...props,lesson:noted,checkpointAnswers:{}};
+  tree=render();
+  assert.ok(nodes(tree).some(n=>n.type==='Text' && n.props.children===noted.contentNote),'content notes render above the article');
+}
 // The eclipse figures land within their newly visible sections, before each next question.
 const eclipse = data.lessons.find(article=>article.id==='AST-02');
 for (const [answered, paragraph, figureIndex] of [[1,3,0],[2,5,1]]) {
@@ -338,41 +345,13 @@ for (const [answered, paragraph, figureIndex] of [[1,3,0],[2,5,1]]) {
   assert.ok(nodes(tree).indexOf(image)<nodes(tree).indexOf(byId(tree,`reader-paragraph-${paragraph+1}`)));
   assert.equal(image.props.compact,false,'later diagrams use the full figure frame');
 }
-// The two approved Euthyphro questions open at their distinct argument breaks.
-reset();
-const philosophy = data.lessons.find(article => article.id === 'phi-16');
-props = { ...props, lesson: philosophy };
-tree = render();
-const firstEthicsGate = byId(tree, 'reader-paragraph-4');
-assert.ok(byId(firstEthicsGate, 'reader-checkpoint-0'));
-assert.ok(!byId(tree, 'reader-paragraph-5'));
-tree = openGate(tree);
-const fill = nodes(tree).find(node => node.type === 'QuizQuestionRenderer');
-assert.equal(fill.props.question.type, 'fill-in-the-blank');
-fill.props.onSubmit('option-1');
-assert.deepEqual(calls.at(-1), ['answer', 0, 1, 1]);
-props = { ...props, checkpointAnswers: { 0: 1 } };
-footerAction(render()).onPress();
-tree = render();
-assert.ok(byId(byId(tree, 'reader-paragraph-7'), 'reader-checkpoint-1'));
-assert.ok(!byId(tree, 'reader-paragraph-8'));
-tree = openGate(tree);
-const choice = nodes(tree).find(node => node.type === 'InlineQuestionCard');
-choice.props.onSelectAnswer(2, choice.props.question.correctIndex);
-assert.deepEqual(calls.at(-1), ['answer', 1, 2, 2]);
-props = { ...props, checkpointAnswers: { 0: 1, 1: 2 } };
-footerAction(render()).onPress();
-tree = render();
-assert.ok(byId(tree, 'reader-paragraph-9'));
-assert.ok(byId(tree, 'reader-finish'));
-
 // Completion -> results -> next unlocked lesson uses the existing callback contract.
 const lessonPath=compile('src/utils/lessonPath.ts', {
   '../data/lessonPaths': compile('src/data/lessonPaths.ts'),
   './devLessonAccess': compile('src/utils/devLessonAccess.ts'),
 });
 const nextLesson=lessonPath.getNextPathLesson(lesson,data.lessons,[lesson.id]);
-const Results=compile('src/screens/ResultsScreen.tsx',{...imports,'../components/LessonResultChart':{__esModule:true,default:'LessonResultChart'}}).default;
+const Results=compile('src/screens/ResultsScreen.tsx',imports).default;
 let destination=null;
 const resultTree=Results({lesson,score:total,nextLesson,onHome:()=>{},onReadAgain:()=>{},onBrowse:()=>{},onOpenLesson:id=>{destination=id;}});
 const pick=byId(resultTree,'lesson-next-action'); assert.ok(pick);pick.props.onPress();
@@ -483,4 +462,4 @@ props={...props,enableReporting:false}; tree=render();
 assert.equal(nodes(tree).filter(n=>n.type==='ReportContentButton').length,0,
   'dev pilot never offers real content reporting for synthetic questions');
 
-console.log(`Reader checks passed for ${data.lessons.length} articles: every paragraph/checkpoint boundary, ${notes} content notes, ${figures} inline figures, source retention, text controls, resume, completion, typed-checkpoint pilot and next-lesson routing. Native views mocked.`);
+console.log(`Reader checks passed for ${data.lessons.length} articles: every paragraph/checkpoint boundary, content notes, ${figures} inline figures, source retention, text controls, resume, completion, typed-checkpoint pilot and next-lesson routing. Native views mocked.`);

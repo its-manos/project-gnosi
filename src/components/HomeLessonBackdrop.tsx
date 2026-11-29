@@ -6,8 +6,6 @@ import { getCategoryWorldIcon } from "./worldIcons/categoryIconMap";
 
 const landmarks: Record<string, number> = {
   "ancient-greece": require("../../assets/atlas-export-preview/island-icons/ancient-greece.webp"),
-  "world-history": require("../../assets/atlas-export-preview/island-icons/world-history.webp"),
-  mythology: require("../../assets/atlas-export-preview/island-icons/mythology.webp"),
 };
 
 export default function HomeLessonBackdrop({ subcategoryId, categoryId, scale = 1 }: { subcategoryId?: string; categoryId?: string; scale?: number }) {

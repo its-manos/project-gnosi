@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-02 · **Branch:** `content/curriculum-v1` · **Status:** code change integrated; device/HTTP verification required before release.
 
-**Current delivery policy (2026-11-24).** Astronomy uses verified direct Wikimedia and NASA image URLs on Android and iOS. Wikimedia's standard thumbnail redirect is available as a fallback. Android continues to resolve the remaining Commons thumbnails through the Commons API. The app bundles original Gnosi illustrations. The packaging proposal and commands below record the earlier investigation. The current Commons utility downloads editorial archive copies only.
+**Current delivery policy (2026-11-24).** Astronomy uses verified direct Wikimedia and NASA image URLs on Android and iOS. Wikimedia's standard thumbnail redirect is available as a fallback. Android continues to resolve the remaining Commons thumbnails through the Commons API. The app bundles original Gnosi illustrations. The packaging proposal and commands below record the earlier investigation. The current Commons utility downloads editorial reference copies only.
 
 ## Report
 

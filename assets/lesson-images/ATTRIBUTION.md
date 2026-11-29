@@ -1,5 +1,7 @@
 # Lesson image attribution
 
+> **Note (2026-11-29).** Image files used only by retired lessons were removed from the repository and remain in git history. Their entries stay here as the rights record for the builds that shipped them. Active lessons load third-party images remotely; see `src/data/` for the live mappings.
+
 These copies are resized/re-encoded for the app; originals and attribution pages remain linked below. Captions and credits also remain in the reader. No image is cropped during asset preparation.
 
 ## ancient-athens-cover.jpg

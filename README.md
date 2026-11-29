@@ -61,7 +61,7 @@ supabase/migrations/             Ordered database schema, RPC and policy migrati
 supabase/reports/                Analytics SQL
 supabase/templates/              Signup confirmation email template
 docs/                            Curriculum briefs and current project guides
-content/archive/                 Retired reading and historical editorial references
+content/quiz/, content/hangman/  Sources of the generated quiz, PvP and hangman banks
 ~~~
 
 ## Local setup (Linux or Windows)
@@ -125,7 +125,7 @@ Most Node tests mock native components, storage, network, or Supabase. A passing
 ## Content, questions and paths
 
 - **src/data/lessons.ts** aggregates the active reading articles. **src/data/readingCatalogue.ts** indexes them by ID, category and path. See [the reading index](CONTENT-CATALOGUE.md) for commands that locate individual articles.
-- **content/archive/reading/** preserves retired articles and media attribution. The app includes their historical quiz records for backup validation, XP and reviews.
+- **src/data/retiredLessonQuizzes.ts** holds frozen quiz records of retired lessons, so old backups, XP and reviews stay valid. It never changes; `validate:content` pins its hash. The retired articles themselves are in git history.
 - Each lesson has a stable ID, category/subcategory IDs, sections/paragraphs, questions, image metadata and cited sources. Some lessons provide explicit paragraph-anchored checkpoints; older ones use the legacy placement scheme.
 - **src/data/articleMedia.ts** and topic media files hold inline figures and attribution. **src/data/bundledLessonImages.ts** maps original Gnosi lesson illustrations to static Metro assets.
 - **src/quiz/** implements shared evaluation, scoring and historical compatibility across lesson and daily contexts; **src/utils/lessonPath.ts** controls path ordering and unlocks.
@@ -139,7 +139,7 @@ Player characters and category icons follow Gnosi’s [faceted visual identity](
 
 Gnosi packages original lesson illustrations through Metro. Third-party covers and figures load from their source URLs. **ResilientImage** provides loading and error states. For Commons **Special:FilePath** images on Android, **ResolvedCommonsImage** resolves a direct Wikimedia thumbnail using the Commons API, then renders it through **expo-image** with memory/disk caching. Other image paths may use React Native's image loader. Image frames reserve space and figures retain captions and credit/source links.
 
-Original illustrations are available offline. A remote image requires a connection when its thumbnail is absent from the device cache. Remote availability and licences require independent checks. See [Commons 403 / Android delivery notes](docs/COMMONS-IMAGE-DELIVERY-403.md), [Supplementary images](docs/supplementary-lesson-images.md) and the attribution manifests in **assets/lesson-images/**.
+Original illustrations are available offline. A remote image requires a connection when its thumbnail is absent from the device cache. Remote availability and licences require independent checks. See [Commons 403 / Android delivery notes](docs/COMMONS-IMAGE-DELIVERY-403.md) and the attribution manifests in **assets/lesson-images/**.
 
 The opt-in **npm run images:commons:status**, **images:commons:bundle** and **images:commons:verify** commands manage local editorial copies and their attribution manifest. The `bundle` command retains its existing name for archival downloads. Runtime packaging is determined by the original-illustration registry.
 

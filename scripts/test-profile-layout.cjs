@@ -83,7 +83,6 @@ const common = {
   "../components/PlayerCollection": { __esModule: true, default: "PlayerCollection" },
   "../components/MetricCard": { __esModule: true, default: "MetricCard" },
   "../components/ProgressTrack": { __esModule: true, default: "ProgressTrack" },
-  "../components/XpRules": { __esModule: true, default: "XpRules" },
   "../components/HomeMotion": { MotionView: "MotionView", MotionXpCircle: "MotionXpCircle", MotionPressable: "MotionPressable" },
 };
 let calls = [];

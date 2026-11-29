@@ -1,5 +1,7 @@
 # Astronomy image attribution
 
+> **Note (2026-11-29).** Image files used only by retired lessons were removed from the repository and remain in git history. Their entries stay here as the rights record for the builds that shipped them. Active lessons load third-party images remotely; see `src/data/` for the live mappings.
+
 The Wikimedia Commons photographs were downloaded on 2026-10-30 for editorial reference. These repository copies are resized to at most 1400 px and re-encoded as JPEG. The reader loads third-party images from their source URLs and bundles original Gnosi diagrams. Credits and source links appear in the app. Licence statements were checked on the file descriptions.
 
 ## astronomy-introduction-cover.jpg

@@ -19,7 +19,7 @@ Greek-language educational app for Android and iOS: React Native 0.88, Expo SDK 
 - Treat legacy components as live until you have traced their actual navigation and persistence use.
 - Never read, print, edit or delete `.env*` files, `.aws/` or signing keys.
 
-A hook enforces the migration, fixture, `.env` and `app.json` release-field rules. If it blocks you, explain why the change is needed and ask.
+A hook enforces the migration, fixture, retired-quiz, `.env` and `app.json` release-field rules. If it blocks you, explain why the change is needed and ask.
 
 ## Expo and native
 

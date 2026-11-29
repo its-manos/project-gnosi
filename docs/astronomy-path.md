@@ -21,7 +21,7 @@ An original Greek introduction for general readers, following the editorial appr
 
 ## Previous catalogue
 
-The table records the earlier 13-lesson path. The ten retired lessons, their figures and the previous path are in the [reading archive](../content/archive/reading/). The [approved curriculum](content/science/space/curriculum.md) describes the planned sequence for future revisions.
+The table records the earlier 13-lesson path. The ten retired lessons, their figures and the previous path are in git history; their quiz records stay in `src/data/retiredLessonQuizzes.ts`. The [approved curriculum](content/science/space/curriculum.md) describes the planned sequence for future revisions.
 
 | Order | Lesson | Checkpoints | Purpose |
 | --- | --- | ---: | --- |

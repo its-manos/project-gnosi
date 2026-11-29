@@ -8,13 +8,9 @@ require.extensions['.ts'] = (mod, file) => mod._compile(ts.transpileModule(fs.re
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
 }).outputText, file);
 const root = path.resolve(__dirname, '..');
-const { lessons, imageMappingSource } = require('./helpers/historical-reading.cjs');
-const { archivedArticleMedia } = require(root + '/content/archive/reading/articleMedia.ts');
-const { inlineArticleMedia: activeMedia } = require(root + '/src/data/articleMedia.ts');
-const inlineArticleMedia = { ...activeMedia, ...archivedArticleMedia };
-const { supplementaryArticleMedia: activeFigures } = require(root + '/src/data/supplementaryMedia.ts');
-const { supplementaryArticleMedia: archivedFigures } = require(root + '/content/archive/reading/supplementaryMedia.ts');
-const supplementaryArticleMedia = { ...activeFigures, ...archivedFigures };
+const { lessons, isRetired } = require('./helpers/historical-reading.cjs');
+const { inlineArticleMedia } = require(root + '/src/data/articleMedia.ts');
+const { supplementaryArticleMedia } = require(root + '/src/data/supplementaryMedia.ts');
 const before = require('./fixtures/before-supplementary-images.json');
 const rights = require('./fixtures/supplementary-image-rights.json');
 const {assertPremergeCurriculum}=require('./helpers/assert-premerge-curriculum.cjs');
@@ -23,12 +19,12 @@ assert.deepEqual(lessons.filter(l=>historicalIds.has(l.id)).map(l=>l.id),before.
   'the original 81 lesson identities remain in order');
 assertPremergeCurriculum(lessons,inlineArticleMedia);
 for (const id of Object.keys(before.media)) assert.ok(historicalIds.has(id),id+': previous media belongs to a historical lesson');
-assert.deepEqual(Object.keys(supplementaryArticleMedia).sort(), [...before.addedIds].sort());
+assert.ok(Object.keys(supplementaryArticleMedia).every(id => before.addedIds.includes(id)),
+  'active supplementary figures all come from the reviewed batch');
 assert.equal(rights.length, 40);
-const mapping = imageMappingSource();
-const knownMissing=new Set(['perception-blind-spot','perception-color-context','perception-depth-two-eyes','perception-gestalt-whole','perception-inattentional-blindness','perception-expectations','perception-multitasking','perception-hidden-whole','geology-introduction','geology-what-is-rock','geology-rock-cycle','geology-deep-time','geology-fossil-evidence']);
-assert.deepEqual(lessons.filter(l=>!inlineArticleMedia[l.id]?.length).map(l=>l.id).sort(),[...knownMissing].sort(),
-  'exactly the 13 separately tracked supplementary-image gaps remain, with no regression');
+const mapping = fs.readFileSync(root + '/src/data/bundledLessonImages.ts', 'utf8');
+assert.deepEqual(lessons.filter(l=>!isRetired(l)&&!inlineArticleMedia[l.id]?.length).map(l=>l.id),[],
+  'every active lesson has inline media');
 for (const [id, figures] of Object.entries(supplementaryArticleMedia)) {
   const lesson = lessons.find(l => l.id === id);
   assert.ok(lesson);
@@ -58,9 +54,4 @@ for (const [id, figures] of Object.entries(supplementaryArticleMedia)) {
 }
 assert.equal(rights.filter(r => r.file.endsWith('.jpg')).length, 27);
 assert.equal(rights.filter(r => r.file.endsWith('.png')).length, 13);
-assert.match(supplementaryArticleMedia['lascaux-looking-back'][0].caption, /αντίγραφο/);
-assert.match(supplementaryArticleMedia['dictatorship-censorship-greece'][0].caption, /2019/);
-assert.match(supplementaryArticleMedia['eugenics-scientific-authority'][0].caption, /δεν αποτελεί απόδειξη/);
-assert.match(supplementaryArticleMedia['astronomy-exoplanet-evidence'][0].caption, /υποθετικές/);
-assert.match(supplementaryArticleMedia['ai-bias-context'][0].caption, /90\/90.*5\/10.*95\/100/);
-console.log('Supplementary images passed: 27 attributed source pictures, 13 original diagrams, 40 placements and rights, 116 frozen full-content and figure snapshots; exactly 13 known missing inline-photo cases.');
+console.log(`Supplementary images passed: ${Object.keys(supplementaryArticleMedia).length} active figures keep their rights records and local source files; frozen premerge content and figure snapshots for active lessons; retired lessons keep their IDs and order.`);

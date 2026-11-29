@@ -3,6 +3,7 @@
 // Blocks changes that would break compatibility or touch secrets:
 //   - existing files in supabase/migrations/ (new migration files are allowed)
 //   - existing files in scripts/fixtures/
+//   - src/data/retiredLessonQuizzes.ts (frozen quiz records of retired lessons)
 //   - .env files, the .aws/ folder and signing keys
 //   - release-sensitive fields in app.json (EAS project, updates, runtime, IDs)
 // Exit code 2 blocks the tool call and shows stderr to Claude.
@@ -56,6 +57,12 @@ if (rel.startsWith('supabase/migrations/') && exists) {
 }
 if (rel.startsWith('scripts/fixtures/') && exists) {
   block(`${rel} is a historical compatibility fixture. Fixtures record past states and must not change.`);
+}
+if (rel === 'src/data/retiredLessonQuizzes.ts' && exists) {
+  block(
+    `${rel} holds the frozen quiz records of retired lessons. Saved attempts, rewards and ` +
+      'reviews depend on it, and validate:content pins its hash.',
+  );
 }
 
 if (rel === 'app.json' && exists) {
