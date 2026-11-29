@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import ActionButton from "../components/ActionButton";
-import { categories, lessons, subcategories, type Lesson } from "../data/lessons";
+import { lessons, type Lesson } from "../data/lessons";
 import type { QuizAnswer } from "../quiz/types";
 import { evaluateAnswer } from "../quiz/engine";
 import { requestPracticeCue } from "../play/soundStatus";
@@ -66,8 +66,6 @@ export default function DevTypedLessonPilotScreen({ onBack }: Props) {
     <Text style={styles.title}>Δεν βρέθηκε το δοκιμαστικό άρθρο.</Text>
     <ActionButton label="Επιστροφή" onPress={onBack} />
   </View>;
-  const category = categories.find(item => item.id === pilot.categoryId)!;
-  const subcategory = subcategories.find(item => item.id === pilot.subcategoryId)!;
   if (finished) return <ScrollView contentContainerStyle={styles.result}>
     <Text style={styles.eyebrow}>ΕΡΓΑΣΤΗΡΙΟ GNOSI · ΔΟΚΙΜΑΣΤΙΚΟ ΑΡΘΡΟ</Text>
     <Text style={styles.title}>Ολοκληρώθηκαν οι τρεις νέοι τύποι!</Text>
@@ -76,8 +74,6 @@ export default function DevTypedLessonPilotScreen({ onBack }: Props) {
   </ScrollView>;
 
   return <ReaderLessonScreen
-    category={category}
-    subcategory={subcategory}
     lesson={pilot}
     isSaved={false}
     bookmarksLoaded={false}

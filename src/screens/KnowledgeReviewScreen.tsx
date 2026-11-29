@@ -51,7 +51,7 @@ export default function KnowledgeReviewScreen({ onBack }: { onBack: () => void }
         <ActionButton label="Νέος γύρος" onPress={close} />
       </AtlasCard> : !quiz ? <AtlasCard style={styles.card}>
         <Text style={styles.heading}>{model.pending.length ? `${model.pending.length} λάθη για επανάληψη` : "Δεν έχεις εκκρεμή λάθη"}</Text>
-        <Text style={styles.body}>Μία σωστή απάντηση αρκεί. Έως 5 ερωτήσεις ανά γύρο, χωρίς επανάληψη της ίδιας ερώτησης μέσα στον γύρο.</Text>
+        <Text style={styles.body}>Μία σωστή προσπάθεια αρκεί για να διορθώσεις ένα λάθος. Κάθε γύρος έχει έως 5 διαφορετικές ερωτήσεις.</Text>
         <Text style={styles.body}>+10 XP την ημέρα όταν ολοκληρώνεις γύρο και διορθώνεις τουλάχιστον ένα λάθος που δεν έχει δώσει ξανά αυτό το μπόνους.</Text>
         {model.pending.length ? <ActionButton label="Ξεκίνα την επανάληψη →" onPress={start} /> : <Text style={styles.body}>Τα επόμενα λάθη από μαθήματα και κουίζ θα εμφανιστούν αυτόματα εδώ.</Text>}
       </AtlasCard> : results ? <>

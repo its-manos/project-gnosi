@@ -1,4 +1,5 @@
-import { categories, lessons, subcategories } from "../data/lessons";
+import { categories, subcategories } from "../data/lessons";
+import { lessonQuizById, lessonQuizzes } from "../data/lessonHistory";
 import { questions } from "../data/questions";
 import { adaptDailyQuestion, adaptLessonQuestion } from "../quiz/adapters";
 import type { ChoiceQuestion } from "../quiz/types";
@@ -14,11 +15,10 @@ export const MASTERY_LABELS: Record<MasteryState, string> = { new: "Νέο", lea
 export type KnowledgeItem = { question: ChoiceQuestion; topicId: string; topicTitle: string; conceptId?: string; isAssessment?: boolean };
 const topicNames: Record<string, string> = { architecture: "Αρχιτεκτονική", space: "Διάστημα", geography: "Γεωγραφία", biology: "Βιολογία", physics: "Φυσική", chemistry: "Χημεία", sports: "Αθλητισμός", mathematics: "Μαθηματικά", languages: "Γλώσσες", technology: "Τεχνολογία", culture: "Πολιτισμός", general: "Γενικές γνώσεις" };
 export const sourceCatalogue: KnowledgeItem[] = [
-  ...lessons.flatMap(lesson => lesson.questions.slice(0, getInlineQuestionCount(lesson)).map((_, i) => ({ question: adaptLessonQuestion(lesson, i), topicId: `unit:${lesson.id}`, topicTitle: lesson.title }))),
+  ...lessonQuizzes.flatMap(lesson => lesson.questions.slice(0, getInlineQuestionCount(lesson)).map((_, i) => ({ question: adaptLessonQuestion(lesson, i), topicId: `unit:${lesson.id}`, topicTitle: lesson.title }))),
   ...questions.map(q => ({ question: adaptDailyQuestion(q), topicId: `daily-topic:${q.categoryId}:${q.subcategoryId}`, topicTitle: subcategories.find(s => s.id === q.subcategoryId && s.categoryId === q.categoryId)?.title ?? topicNames[q.subcategoryId] ?? categories.find(c => c.id === q.categoryId)?.title ?? "Γενικές γνώσεις" })),
 ];
 export const knowledgeCatalogue: KnowledgeItem[] = [...sourceCatalogue, ...masteryConcepts.flatMap(c => c.variants.map(question => ({ question, topicId: `concept:${c.id}`, topicTitle: c.title, conceptId: c.id, isAssessment: true })))];
-const lessonsById = new Map(lessons.map(lesson => [lesson.id, lesson]));
 const sourceItemsByTopic = new Map<string, KnowledgeItem[]>();
 for (const item of sourceCatalogue) {
   const sources = sourceItemsByTopic.get(item.topicId);
@@ -86,7 +86,7 @@ function buildConceptState(input: KnowledgeInput, daily: DailyDocument, today: s
   // A recorded obsolete revision must not be silently reseeded from completion.
   const datedLessons = new Set<string>();
   for (const event of Object.values(input.activity)) {
-    const date = getAthensDateKey(new Date(event.at)), lesson = lessonsById.get(event.lessonId);
+    const date = getAthensDateKey(new Date(event.at)), lesson = lessonQuizById.get(event.lessonId);
     if (!lesson || date > today) continue;
     const sources = sourceItemsByTopic.get(`unit:${lesson.id}`) ?? [];
     if (!datedLessons.has(lesson.id)) {

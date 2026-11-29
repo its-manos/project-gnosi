@@ -3,7 +3,7 @@ import { learningTrophyMetrics, dailyTrophyMetrics } from "../gamification/troph
 import { countRecalledConcepts } from "../knowledge/model";
 import { mergeRewardLedgers } from "../gamification/rewards";
 import { useMemo } from "react";
-import { lessons } from "../data/lessons";
+import { lessonQuizzes } from "../data/lessonHistory";
 import { useDailyDataSnapshot, useLearningDataSnapshot } from "../state/LearningSession";
 import { dailyHistory } from "../utils/dailySyncDocument";
 import { knowledgeProfile } from "../utils/knowledgeScoring";
@@ -15,7 +15,7 @@ export function useKnowledgeProfile() {
   const today = useAthensDate();
   const profile = useMemo(() => {
     const base = knowledgeProfile(
-      lessons, completedIds, activity, weeklyReviews, dailyHistory(daily.doc), today,
+      lessonQuizzes, completedIds, activity, weeklyReviews, dailyHistory(daily.doc), today,
       mergeRewardLedgers(rewards, daily.doc.rewards),
     );
     const recalled = countRecalledConcepts({ completedIds, activity, weeklyReviews, knowledgeReviews }, daily.doc, today);
@@ -23,7 +23,7 @@ export function useKnowledgeProfile() {
       badge.id === "recall" ? { ...badge, current: recalled, unlocked: recalled >= badge.target } : badge,
     );
     const trophies = playerTrophies({
-      ...learningTrophyMetrics(lessons, completedIds, activity, rewards, today),
+      ...learningTrophyMetrics(lessonQuizzes, completedIds, activity, rewards, today),
       ...dailyTrophyMetrics(dailyHistory(daily.doc), today),
     });
     return { ...base, recalled, badges, trophies };

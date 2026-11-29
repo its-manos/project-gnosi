@@ -24,10 +24,11 @@ const jsx=(type,props)=>({type,props}),nodes=t=>t&&typeof t==='object'?[t,...[t.
 let links=[],closed=0;
 const native={Modal:'Modal',View:'View',Text:'Text',Pressable:'Pressable',ScrollView:'ScrollView',StyleSheet:{create:s=>s},Linking:{openURL:async url=>{links.push(url);}},useWindowDimensions:()=>({width:400,height:800}),PanResponder:{create:handlers=>({panHandlers:handlers})}};
 const h=harness(),Viewer=load('src/components/ImageZoomViewer.tsx',{react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':native,'react-native-safe-area-context':{SafeAreaView:'SafeArea',SafeAreaProvider:'SafeProvider'},'../utils/imageZoom':math,'./ResolvedCommonsImage':{__esModule:true,default:'Bitmap'},'../theme':{colors:{}}}).default;
-const image={uri:'offline-plan',caption:'Κάτοψη και τομή',credit:'Δημιουργός · CC BY',creditUrl:'https://example.org/source'};
+const image={uri:'offline-plan',caption:'Κάτοψη και τομή',credit:'Δημιουργός · CC BY',creditUrl:'https://example.org/source',backgroundColor:'#fffdf8'};
 const render=()=>h.render(()=>Viewer({image,onClose:()=>{closed++;}})),byLabel=(t,label)=>nodes(t).find(n=>n.props?.accessibilityLabel===label),view=t=>nodes(t).find(n=>n.props?.testID==='image-zoom-viewport');let tree=render();
 assert.equal(byLabel(tree,'Μεγέθυνση εικόνας').props.disabled,true);
 view(tree).props.onLayout({nativeEvent:{layout:{width:400,height:600}}});nodes(tree).find(n=>n.type==='Bitmap').props.onDimensions({width:1200,height:1200});tree=render();assert.equal(nodes(tree).find(n=>n.type==='Bitmap').props.resizeMode,'contain');assert.equal(nodes(tree).find(n=>n.type==='Bitmap').props.uri,image.uri);
+assert.equal(Object.assign({},...nodes(tree).find(n=>n.type==='Bitmap').props.style).backgroundColor,image.backgroundColor);
 byLabel(tree,'Μεγέθυνση εικόνας').props.onPress();tree=render();assert.equal(view(tree).props.accessibilityValue.now,150);byLabel(tree,'Επαναφορά εικόνας').props.onPress();tree=render();assert.equal(byLabel(tree,'Σμίκρυνση εικόνας').props.disabled,true);
 const touch=(x,y)=>({locationX:x,locationY:y}),evt=touches=>({nativeEvent:{touches}});
 view(tree).props.onPanResponderGrant(evt([touch(150,300),touch(250,300)]));view(tree).props.onPanResponderMove(evt([touch(100,300),touch(300,300)]));tree=render();assert.equal(view(tree).props.accessibilityValue.now,200);

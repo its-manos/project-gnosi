@@ -1,0 +1,11 @@
+{
+  "note": "Approved astronomy introductory prose, title, sources and original observation diagram. The question hash is from the published lesson before the revision.",
+  "lessons": {
+    "astronomy-introduction": {
+      "sha256": "b2a87c3acdf8960ea93baa12775c313c46341da8d9bef40bd867c9e8294207b5",
+      "learningSha256": "242d759345aae99bc2788c1a7cf8e207176a1b6c2f1b849968b49214039bafbd",
+      "figuresSha256": "b99da3a155a5712ab7c21433436f4568ff1604b184bcdb1eebd6eb9ad0c78b24",
+      "questionsSha256": "60a59b7ddb5b784c01287b8fa9dcec0aef9c9377b62cef44887a7c990fc24062"
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import { lessonPaths } from "../data/lessonPaths";
+import { lessonPathChapters, lessonPaths } from "../data/lessonPaths";
 import type { Lesson } from "../data/lessons";
 import { devLessonsUnlocked } from "./devLessonAccess";
 
@@ -6,9 +6,27 @@ export { lessonPaths };
 
 export function getSubcategoryPath(catalogue: readonly Lesson[], subcategoryId: string): Lesson[] {
   const order = lessonPaths[subcategoryId] ?? [];
-  const rank = (id: string) => { const index = order.indexOf(id); return index < 0 ? order.length : index; };
+  const rankById = new Map(order.map((id, index) => [id, index]));
+  const rank = (id: string) => rankById.get(id) ?? order.length;
   return catalogue.filter(l => l.subcategoryId === subcategoryId)
     .sort((a, b) => rank(a.id) - rank(b.id) || a.id.localeCompare(b.id));
+}
+
+export function getPathChapters(path: readonly Pick<Lesson, "id">[], subcategoryId: string) {
+  const definitions = lessonPathChapters[subcategoryId];
+  if (!definitions) return [];
+
+  const chaptersByLessonId = new Map(definitions.map(chapter => [chapter.startLessonId, chapter]));
+  const starts = path.flatMap(({ id }, startIndex) => {
+    const chapter = chaptersByLessonId.get(id);
+    return chapter ? [{ ...chapter, startIndex }] : [];
+  });
+
+  return starts.map((chapter, index) => ({
+    ...chapter,
+    number: index + 1,
+    endIndex: starts[index + 1]?.startIndex ?? path.length,
+  }));
 }
 
 function getAccessAtIndex(
@@ -19,7 +37,9 @@ function getAccessAtIndex(
   unlockAll: boolean,
 ) {
   const lesson = path[index];
-  const prerequisite = index > 0 ? path[index - 1] : null;
+  const startsChapter = lesson && lessonPathChapters[lesson.subcategoryId]
+    ?.some(chapter => chapter.startLessonId === lesson.id);
+  const prerequisite = index > 0 && !startsChapter ? path[index - 1] : null;
   // Keep existing completions and unfinished attempts accessible. Bookmarks are
   // not progress. Unlocks derive from the same account-scoped backup.
   const unlocked = Boolean(lesson && (
@@ -32,7 +52,7 @@ function getAccessAtIndex(
   return { unlocked, prerequisite, position: index + 1, total: path.length };
 }
 
-function getAccessInPath(
+export function getLessonAccessInPath(
   lesson: Lesson,
   path: readonly Lesson[],
   completed: readonly string[],
@@ -53,7 +73,7 @@ export function getOrderedPathAccess(
 }
 
 export function getLessonAccess(lesson: Lesson, catalogue: readonly Lesson[], completed: readonly string[], inProgress: readonly string[] = []) {
-  return getAccessInPath(lesson, getSubcategoryPath(catalogue, lesson.subcategoryId), completed, inProgress);
+  return getLessonAccessInPath(lesson, getSubcategoryPath(catalogue, lesson.subcategoryId), completed, inProgress);
 }
 
 /** Reuse each ordered path for one catalogue-wide selection. */
@@ -70,14 +90,17 @@ export function createLessonAccessLookup(
       path = getSubcategoryPath(catalogue, lesson.subcategoryId);
       paths.set(lesson.subcategoryId, path);
     }
-    return getAccessInPath(lesson, path, completed, inProgress);
+    return getLessonAccessInPath(lesson, path, completed, inProgress);
   };
 }
 
 export function getNextPathLesson(current: Lesson, catalogue: readonly Lesson[], completed: readonly string[], inProgress: readonly string[] = []): Lesson | null {
-  const path = getSubcategoryPath(catalogue, current.subcategoryId);
+  return getNextOrderedPathLesson(current, getSubcategoryPath(catalogue, current.subcategoryId), completed, inProgress);
+}
+
+export function getNextOrderedPathLesson(current: Lesson, path: readonly Lesson[], completed: readonly string[], inProgress: readonly string[]): Lesson | null {
   const index = path.findIndex(l => l.id === current.id);
   if (index < 0) return null;
   const candidates = [...path.slice(index + 1), ...path.slice(0, index)];
-  return candidates.find(lesson => !completed.includes(lesson.id) && getAccessInPath(lesson, path, completed, inProgress).unlocked) ?? null;
+  return candidates.find(lesson => !completed.includes(lesson.id) && getLessonAccessInPath(lesson, path, completed, inProgress).unlocked) ?? null;
 }

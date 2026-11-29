@@ -4,18 +4,16 @@ import { readerLessonStyles as styles } from "./readerLessonStyles";
 import { motionAllowed, playPreferences } from "../play/preferences";
 import { quizRewardSummary } from "../gamification/rewards";
 import { adaptInteractiveLessonQuestion, adaptLessonQuestion, projectInteractiveLessonAnswer, restoreInteractiveLessonAnswer } from "../quiz/adapters";
-import ZoomableLessonImage from "../components/ZoomableLessonImage";
 import { useBetaAnalytics } from "../state/BetaAnalytics";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { requestPracticeCue } from "../play/soundStatus";
-import { Linking, Modal, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { Modal, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
 import type { ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import type { Props } from "./LessonScreen";
 import ActionButton from "../components/ActionButton";
 import ArticleFigure from "../components/ArticleFigure";
-import ExpandableImageCaption from "../components/ExpandableImageCaption";
 import InlineQuestionCard from "../components/InlineQuestionCard";
 import QuizQuestionRenderer from "../components/QuizQuestionRenderer";
 import QuizReveal from "../components/QuizReveal";
@@ -25,12 +23,11 @@ import { useQuestionStageAction } from "../hooks/useQuestionStageAction";
 import ProfileSectionHeader from "../components/ProfileSectionHeader";
 import QuestionStageProgress from "../components/QuestionStageProgress";
 import QuestionStageFooter from "../components/QuestionStageFooter";
-import LessonCover from "../components/LessonCover";
 import NextImageWarmup from "../components/NextImageWarmup";
 import SourceLink from "../components/SourceLink";
 import ReportContentButton from "../components/ReportContentButton";
 import { lessonReportTarget } from "../utils/contentReports";
-import { inlineArticleMedia } from "../data/articleMedia";
+import { inlineArticleMedia, type InlineArticleImage } from "../data/articleMedia";
 import { nextPendingFigureUrl } from "../utils/nextFigureWarmup";
 import { colors } from "../theme";
 import { readerTextSize, READER_TEXT_SIZE_MIN, READER_TEXT_SIZE_MAX } from "../state/ReaderTextSize";
@@ -38,7 +35,7 @@ import { getParagraphCount, getParagraphId, getParagraphText, getReadingQuestion
 import { getReaderResumeAnchor, resolveReaderScrollY, type ReaderScrollAnchor } from "../utils/readerScrollPosition";
 
 /** Shared article reader. Checkpoint placement, persistence and completion use the existing learning flow. */
-export default function ReaderLessonScreen({ category, subcategory, lesson, isSaved, bookmarksLoaded,
+export default function ReaderLessonScreen({ lesson, isSaved, bookmarksLoaded,
   onToggleSaved, checkpointAnswers, typedCheckpointAnswers = {}, enableReporting = true, onAnswerCheckpoint, onFinishLesson, onBack }: Props) {
   const { analytics } = useBetaAnalytics();
   const safeArea = useSafeAreaInsets();
@@ -83,6 +80,16 @@ export default function ReaderLessonScreen({ category, subcategory, lesson, isSa
   }, [activeQuestionIndex, activeAnswered]);
   const visibleLimit = getReadingVisibleParagraphLimit(lesson, checkpointAnswers);
   const upcomingFigureUrl = nextPendingFigureUrl(lesson, visibleLimit);
+  const figures = inlineArticleMedia[lesson.id] ?? [];
+  const showOpeningFigure = lesson.subcategoryId === "space";
+  const openingCover: InlineArticleImage | null =
+    showOpeningFigure && lesson.imageUrl && lesson.imageCreditUrl &&
+    !figures.some(figure => figure.url === lesson.imageUrl) ? {
+      url: lesson.imageUrl,
+      caption: lesson.imageCaption,
+      credit: lesson.imageCredit,
+      creditUrl: lesson.imageCreditUrl,
+    } : null;
   const complete = answeredCount === questionCount;
   const resumeTarget = useRef(getReaderResumeAnchor(lesson, checkpointAnswers));
   const sections = useMemo(() => {
@@ -229,34 +236,7 @@ export default function ReaderLessonScreen({ category, subcategory, lesson, isSa
           const last = Math.max(0, ...seen);
           if (last > lastSeenParagraph.current) { lastSeenParagraph.current = last; void analytics.progress({ last_paragraph: last }); }
         }}>
-        <View style={styles.articleLabel}>
-          <View style={styles.articleLabelDot} accessible={false} />
-          <Text style={styles.eyebrow}>{category.title} / {subcategory.title}</Text>
-        </View>
-        <Text accessibilityRole="header" style={[styles.title, compactHeadings && styles.titleCompact]}>{lesson.title}</Text>
-        <View style={styles.metadata}>
-          <Text style={styles.small}>{lesson.readingMinutes}′ ανάγνωση · {sections.length} ενότητες</Text>
-          <Pressable style={styles.sourceControl} onPress={() => setSourcesOpen(v => !v)} accessibilityRole="button"
-            accessibilityLabel="Πηγές άρθρου" accessibilityState={{ expanded: sourcesOpen }}>
-            <Text style={styles.link}>{lesson.sources.length} πηγές {sourcesOpen ? "−" : "+"}</Text>
-          </Pressable>
-        </View>
-        <View style={styles.titleRule} accessible={false} />
-        {sourcesOpen ? <View style={styles.sources} testID="reader-sources">
-          <ReaderSources lesson={lesson} />
-        </View> : null}
         {lesson.contentNote ? <View style={styles.note}><Text style={styles.cardTitle}>Πριν διαβάσεις</Text><Text style={[styles.noteText, textStyle]}>{lesson.contentNote}</Text></View> : null}
-        <View style={styles.coverBlock}>
-          {lesson.coverKind !== "editorial" ? <ZoomableLessonImage image={{ uri: lesson.imageUrl, caption: lesson.imageCaption, credit: lesson.imageCredit, creditUrl: lesson.imageCreditUrl }}>
-            <LessonCover lesson={lesson} style={styles.cover} />
-          </ZoomableLessonImage> : <LessonCover lesson={lesson} style={styles.cover} />}
-          <ExpandableImageCaption key={lesson.id} caption={lesson.imageCaption} />
-          {lesson.coverKind !== "editorial" ? <Pressable style={styles.creditControl} accessibilityRole="link"
-            accessibilityLabel={`Πηγή φωτογραφίας: ${lesson.imageCredit}`}
-            onPress={() => void Linking.openURL(lesson.imageCreditUrl).catch(() => {})}>
-            <Text style={styles.link}>Φωτογραφία: {lesson.imageCredit} ↗</Text>
-          </Pressable> : null}
-        </View>
         {sections.map((section, sectionIndex) => section.start > visibleLimit ? null : (
           <View key={section.title} style={styles.section} onLayout={event => {
             sectionPositions.current[sectionIndex] = event.nativeEvent.layout.y;
@@ -265,12 +245,25 @@ export default function ReaderLessonScreen({ category, subcategory, lesson, isSa
             <View style={styles.sectionKicker}>
               <View style={styles.sectionPin} accessible={false} />
               <Text style={styles.sectionNumber}>ΕΝΟΤΗΤΑ {sectionIndex + 1} / {sections.length}</Text>
+              {sectionIndex === 0 ? (
+                <Pressable style={styles.sourceControl} onPress={() => setSourcesOpen(v => !v)} accessibilityRole="button"
+                  accessibilityLabel="Πηγές άρθρου" accessibilityState={{ expanded: sourcesOpen }}>
+                  <Text style={styles.link}>{lesson.sources.length} πηγές {sourcesOpen ? "−" : "+"}</Text>
+                </Pressable>
+              ) : null}
             </View>
             <Text accessibilityRole="header" style={[styles.sectionTitle, compactHeadings && styles.sectionTitleCompact]}>{section.title}</Text>
+            {sectionIndex === 0 && sourcesOpen ? <View style={styles.sources} testID="reader-sources">
+              <ReaderSources lesson={lesson} />
+            </View> : null}
             {section.paragraphs.map((paragraph, i) => {
               const number = section.start + i;
               if (number > visibleLimit) return null;
               const paragraphId = getParagraphId(paragraph, number);
+              const paragraphFigures = figures.filter(figure =>
+                figure.afterParagraphId ? figure.afterParagraphId === paragraphId : figure.afterParagraphCount === number);
+              const openingParagraph = number === 1 && showOpeningFigure;
+              if (openingParagraph && paragraphFigures.length === 0 && openingCover) paragraphFigures.push(openingCover);
               // Only a checkpoint gate lives in the article. Questions and feedback
               // render exclusively inside the full-screen Modal below.
               const hasGate = firstPending?.afterParagraphNumber === number;
@@ -279,8 +272,8 @@ export default function ReaderLessonScreen({ category, subcategory, lesson, isSa
                 flushScroll();
               }}>
                 <Text selectable style={[styles.paragraph, textStyle]}>{getParagraphText(paragraph)}</Text>
-                {(inlineArticleMedia[lesson.id] ?? []).filter(f => f.afterParagraphId ? f.afterParagraphId === paragraphId : f.afterParagraphCount === number)
-                  .map(figure => <ArticleFigure key={`${lesson.id}-${number}-${figure.url}`} figure={figure} />)}
+                {paragraphFigures.map(figure => <ArticleFigure key={`${lesson.id}-${number}-${figure.url}`} figure={figure}
+                  compact={openingParagraph} />)}
                 {hasGate ? <View testID={`reader-checkpoint-${firstPending.questionIndex}`}
                   style={styles.checkpoint} onLayout={event => {
                     checkpointPositions.current[number] = event.nativeEvent.layout.y;
@@ -383,5 +376,8 @@ function ReaderSources({ lesson }: { lesson: Props["lesson"] }) {
     <Text style={styles.small}>Τα τεκμήρια πίσω από το άρθρο. Οι σύνδεσμοι ανοίγουν εκτός εφαρμογής.</Text>
     {lesson.editorialReviewedAt ? <Text style={styles.small}>Έλεγχος πηγών: {new Intl.DateTimeFormat("el-GR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${lesson.editorialReviewedAt}T12:00:00Z`))}</Text> : null}
     {lesson.sources.map(source => <SourceLink key={source.url} source={source} />)}
+    {lesson.imageCreditUrl ? (
+      <SourceLink source={{ title: "Εικόνα εξωφύλλου", publisher: lesson.imageCredit, url: lesson.imageCreditUrl }} />
+    ) : null}
   </View>;
 }

@@ -63,8 +63,8 @@ assert.ok(reader.includes("style={styles.checkpointButton}"),
 assert.ok(reader.includes("checkpointHint: { color: reading.muted, fontSize: 13, lineHeight: 20 }"),
   "Compact helper text must remain readable.");
 assert.match(captions, /fontSize: 13/, "Captions should remain comfortably legible.");
-assert.ok(reader.includes("<ExpandableImageCaption key={lesson.id}"),
-  "Reader cover captions use the shared expandable component.");
+assert.doesNotMatch(reader, /<LessonCover\b|\{lesson\.title\}/,
+  "The reader opens directly on the article sections.");
 assert.ok(figures.includes("<ExpandableImageCaption caption={figure.caption}"),
   "Inline figure captions use the shared expandable component.");
 assert.match(figures, /fontSize: 12/, "Attribution should not shrink to tiny text.");

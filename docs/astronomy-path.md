@@ -2,27 +2,44 @@
 
 An original Greek introduction for general readers, following the editorial approach established in architecture. This expands the existing `science / space` subcategory; it does not create a second astronomy category.
 
-## Curriculum
+## Ενεργή διαδρομή
 
-The scope draws inspiration from the progression of introductory university astronomy: nearby systems, gravitational motion, observing methods, stars, galaxies and cosmology. Reference: [MIT 8.282J syllabus](https://ocw.mit.edu/courses/8-282j-introduction-to-astronomy-spring-2006/pages/syllabus/). The prose, examples and questions are original, and the university course's calculus prerequisites are not carried into this general-reader adaptation.
+Το κεφάλαιο «Ο ουρανός και η Σελήνη» έχει τέσσερα μαθήματα και 15 ερωτήσεις.
+
+1. Τι είναι αυτή η φωτεινή κουκκίδα;
+2. Γιατί βλέπουμε περίπου την ίδια πλευρά της Σελήνης;
+3. Γιατί μια έκλειψη φαίνεται από συγκεκριμένα μέρη;
+4. Πώς σηκώνει η Σελήνη τη στάθμη της θάλασσας;
+
+Το κεφάλαιο «Βαρύτητα και τροχιές» έχει τρία μαθήματα και έξι ερωτήσεις.
+
+1. Τι αποκάλυψαν οι φάσεις της Αφροδίτης;
+2. Πότε τρέχει πιο γρήγορα ένας πλανήτης;
+3. Η ίδια βαρύτητα στη Γη και στη Σελήνη
+
+Το πρώτο μάθημα κάθε κεφαλαίου είναι διαθέσιμο από την αρχή. Η ολοκλήρωση ενός μαθήματος ανοίγει το επόμενο μέσα στο ίδιο κεφάλαιο.
+
+## Previous catalogue
+
+The table records the earlier 13-lesson path. The ten retired lessons, their figures and the previous path are in the [reading archive](../content/archive/reading/). The [approved curriculum](content/science/space/curriculum.md) describes the planned sequence for future revisions.
 
 | Order | Lesson | Checkpoints | Purpose |
 | --- | --- | ---: | --- |
-| 1 | Εισαγωγή στην αστρονομία | 4 | Observation versus explanation; systems, projected positions and light travel time |
+| 1 | Τι είναι αυτή η φωτεινή κουκκίδα; | 4 | Choose a follow-up observation using reference stars and known times |
 | 2 | Ο ουρανός κινείται — ή εμείς; | 4 | Daily rotation, annual motion and seasons; controlled observation |
 | 3 | Ποιος «κόβει» τη Σελήνη; | 4 | Phases versus eclipses; a dated observation diary |
-| 4 | Το Ηλιακό Σύστημα χωρίς τη βιτρίνα | 4 | Planet families, scale, atmosphere and comparative reasoning |
-| 5 | Ο κόκκινος πλανήτης με τα γαλάζια ηλιοβασιλέματα | 4 | Surface dust, image processing, composition and changing landscapes |
-| 6 | Γιατί αιωρούνται οι αστροναύτες; | 4 | Orbits, common free fall and reference frames |
-| 7 | Πώς διαβάζουμε το φως ενός άστρου | 5 | Collection, spectra, flux, parallax and image interpretation |
-| 8 | Τα άστρα δεν έχουν όλα την ίδια ζωή | 5 | Fusion, mass, lifetime, remnants and testing evolutionary models |
-| 9 | Μέσα σε μια πόλη από άστρα | 4 | Mapping from inside, distributed mass and limits of dark-matter evidence |
-| 10 | Ένα σύμπαν που αλλάζει κλίμακα | 5 | Cosmological redshift, expansion, CMB and observational horizons |
-| 11 | Φάκελος εξωπλανήτη: βρες τον αόρατο κόσμο | 6 | Integrated fictional investigation: prediction, transit depth, radial velocity, false positives and selection effects |
+| 4 | Γιατί βλέπουμε περίπου την ίδια πλευρά της Σελήνης; | 4 | Reconstruct one rotation per orbit and distinguish orientation, illumination and libration |
+| 5 | Γιατί μια έκλειψη φαίνεται από συγκεκριμένα μέρη; | 4 | Orbital nodes, umbra and penumbra, and reading the 2006 eclipse path |
+| 6 | Το Ηλιακό Σύστημα χωρίς τη βιτρίνα | 4 | Planet families, scale, atmosphere and comparative reasoning |
+| 7 | Ο κόκκινος πλανήτης με τα γαλάζια ηλιοβασιλέματα | 4 | Surface dust, image processing, composition and changing landscapes |
+| 8 | Γιατί αιωρούνται οι αστροναύτες; | 4 | Orbits, common free fall and reference frames |
+| 9 | Πώς διαβάζουμε το φως ενός άστρου | 5 | Collection, spectra, flux, parallax and image interpretation |
+| 10 | Τα άστρα δεν έχουν όλα την ίδια ζωή | 5 | Fusion, mass, lifetime, remnants and testing evolutionary models |
+| 11 | Μέσα σε μια πόλη από άστρα | 4 | Mapping from inside, distributed mass and limits of dark-matter evidence |
+| 12 | Ένα σύμπαν που αλλάζει κλίμακα | 5 | Cosmological redshift, expansion, CMB and observational horizons |
+| 13 | Φάκελος εξωπλανήτη: βρες τον αόρατο κόσμο | 6 | Integrated fictional investigation: prediction, transit depth, radial velocity, false positives and selection effects |
 
-Eight new lessons and 37 new questions join the three expanded existing articles and their 12 unchanged questions: 11 lessons, 49 checkpoints. New articles range from roughly 520 to 820 Greek words; reading estimates exclude quiz time. Each pair of body paragraphs teaches the material for its checkpoint. Article length follows the subject rather than a fixed template.
-
-## Scientific and editorial checks
+## Scientific and editorial checks for the previous catalogue
 
 Each lesson includes direct primary-source links. Core sources are NASA's solar-system, Earth, Moon, stars, galaxies and Hubble/Webb spectroscopy resources, plus the existing ESA/NASA Mars references. Source statements were compared with the teaching claims; the content validator only checks structure and is not a fact checker.
 
@@ -39,18 +56,18 @@ Each lesson includes direct primary-source links. Core sources are NASA's solar-
 
 ## Images
 
-Eight new raster assets are bundled and fully decoded during verification. Seven inline placements use existing cover assets at full aspect ratio where viewing the complete image matters. The three older covers and existing Mars figure remain in place. Credits, licence links and resizing notes are in [ASTRONOMY-ATTRIBUTION.md](../assets/lesson-images/ASTRONOMY-ATTRIBUTION.md).
+Original diagrams are bundled for offline reading. Photos and other third-party illustrations load from their source URLs. Figures use contain sizing where the full image matters. Credits, licence links and notes about archival copies are in [ASTRONOMY-ATTRIBUTION.md](../assets/lesson-images/ASTRONOMY-ATTRIBUTION.md).
+
+The reader starts with the first body paragraph. It uses a compact opening illustration when one is placed there, or the lesson cover when the cover has no authored position in the article. The Venus photograph appears beside the explanation of phase and apparent diameter, before the first question.
 
 The CMB map is labelled as a temperature map; the spectrum is a schematic; the Kepler-186f cover is labelled as an artist's concept and separated from the fictional case. These are retrieved images, not generated scientific evidence.
 
 ## Compatibility and verification
 
-Existing lesson IDs, category links, quizzes, answer ordering, explanations and compatible quiz keys are retained. `astronomyRevisions` only permits prose/reading metadata changes. The old 53-item catalogue order remains, with eight new items appended; `lessonPath.ts` supplies the explicit learning order. Existing completions and partial attempts remain accessible even when introductory lessons are inserted ahead of them.
+The introduction, synchronous rotation and eclipse lessons retain their IDs and quiz keys. Historical quiz records preserve previous completions and attempts. Archived lessons are excluded from the active catalogue and lesson navigation.
 
-`node scripts/test-astronomy-path.cjs` checks historical hashes for all 53 pre-update lessons (full content outside the three revised astronomy articles, exact questions inside them), old persisted completion/partial progress and review eligibility, sequential unlocking even after a zero score, all 49 reachable checkpoints, incomplete-attempt rejection, offline persistence and the sixth question's weekly-review eligibility.
+Update devices that share an account before syncing progress for AST-03 through AST-06. Builds with an earlier catalogue reject progress or bookmarks for lesson IDs they do not recognize.
 
-Also run typecheck, content validation, the reader/editorial/path/architecture/image/sync/results/review regression scripts, lint and an Android export. Native phone appearance still needs an on-device pass. This content update adds no native dependency, config or database migration. It can be published through the existing preview update channel only for an installed build with a compatible runtime and Expo Updates configured.
-
-Local verification completed 2026-10-30: typecheck, content structure validation, lint of changed code, and 14 regression scripts passed (astronomy, architecture, lesson path, reader, editorial compatibility, bundled images, article images, learning backup, automatic sync, home layout, reading discovery, lesson results, weekly review and daily challenge). The final Android export includes all 82 raster assets. Runtime fingerprint `a1d1355d85f2aab128743386fad4506ee050aa48` matches the prior OTA-enabled beta configuration. No signed build or update was published from this workspace.
+`node scripts/test-astronomy-path.cjs` verifies the two chapters and 21 active checkpoints, plus historical quiz snapshots, saved progress and scoring. Use `npm run --silent content:index -- science space` to inspect the active sequence.
 
 See [guided-content-standard.md](guided-content-standard.md) for future categories.

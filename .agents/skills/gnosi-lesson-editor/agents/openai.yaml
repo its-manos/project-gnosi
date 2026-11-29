@@ -1,0 +1,4 @@
+interface:
+  display_name: "Gnosi Lesson Editor"
+  short_description: "Research and polish one Greek lesson for editorial review"
+  default_prompt: "Use $gnosi-lesson-editor to research and draft the assigned lesson from my approved Gnosi curriculum. Deliver prose and source notes for review before the separate question pass."

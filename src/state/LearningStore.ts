@@ -14,9 +14,9 @@ import type { DailyDocument } from "../utils/dailySyncDocument";
 import { awardGame, awardQuiz, hasReward, mergeRewardLedgers, quizRewardSummary, totalRewardXP, type RewardLedger } from "../gamification/rewards";
 import { migrateLearningRewards } from "../gamification/migration";
 import { REWARD_RULES } from "../gamification/rules";
-import { adaptLessonQuestion, adaptInteractiveLessonQuestion, restoreInteractiveLessonAnswer } from "../quiz/adapters";
+import { adaptLessonQuestion, adaptInteractiveLessonQuestion, projectInteractiveLessonAnswer, restoreInteractiveLessonAnswer } from "../quiz/adapters";
 import { advanceQuizSession, submitQuizAnswer, calculateChoiceResults, evaluateChoice, createQuizSession, evaluateAnswer } from "../quiz/engine";
-import { lessons } from "../data/lessons";
+import { lessonQuizById, lessonQuizzes } from "../data/lessonHistory";
 import { mergeCompletionEvents, parseCompletionEvents, quizFingerprint, lessonQuizMatches, type CompletionEvents } from "../utils/learningActivity";
 import { getInlineQuestionCount } from "../utils/lessonProgress";
 import { getAthensDateKey } from "../utils/dailyChallenge";
@@ -41,7 +41,6 @@ function retainSections(next: SyncDocument, input: SyncDocument, previous: SyncD
   retain("knowledgeReviews"); retain("knowledgeSession"); retain("mistakes"); retain("mistakeSession");
   return next;
 }
-const known = new Set(lessons.map(l => l.id));
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 export class LearningStore {
   readonly key: string;
@@ -131,11 +130,11 @@ export class LearningStore {
         stage = "L08";
         const completedIds = parseCompletedLessonIds(completedRaw);
         const saved: unknown = savedRaw ? JSON.parse(savedRaw) : [];
-        const savedIds = Array.isArray(saved) ? saved.filter((id): id is string => typeof id === "string" && known.has(id)) : [];
+        const savedIds = Array.isArray(saved) ? saved.filter((id): id is string => typeof id === "string" && lessonQuizById.has(id)) : [];
         this.doc = seedSyncBackup({ schemaVersion: 1, completedIds, savedIds, attempts: parseSavedAttempts(attemptsRaw, completedIds) });
       }
       stage = "L09";
-      this.doc.rewards = migrateLearningRewards(lessons, syncBackup(this.doc).completedIds, this.doc.activity, this.doc.weeklyReviews ?? {}, this.doc.rewards);
+      this.doc.rewards = migrateLearningRewards(lessonQuizzes, syncBackup(this.doc).completedIds, this.doc.activity, this.doc.weeklyReviews ?? {}, this.doc.rewards);
       await this.persist();
       this.ready = true; this.status = this.userId ? "queued" : "local"; this.error = ""; this.emit();
     } catch (error) {
@@ -161,11 +160,11 @@ export class LearningStore {
   private change(doc: SyncDocument, localTrophies = false) {
     if (!this.ready) throw new Error("local_not_ready");
     const today = localTrophies && this.active ? getAthensDateKey() : "";
-    const before = today ? learningTrophyMetrics(lessons, this.getSnapshot().backup.completedIds, this.doc.activity, this.doc.rewards, today) : null;
-    if (doc.rewards !== undefined) doc = { ...doc, rewards: migrateLearningRewards(lessons, syncBackup(doc).completedIds, doc.activity, doc.weeklyReviews ?? {}, doc.rewards) };
+    const before = today ? learningTrophyMetrics(lessonQuizzes, this.getSnapshot().backup.completedIds, this.doc.activity, this.doc.rewards, today) : null;
+    if (doc.rewards !== undefined) doc = { ...doc, rewards: migrateLearningRewards(lessonQuizzes, syncBackup(doc).completedIds, doc.activity, doc.weeklyReviews ?? {}, doc.rewards) };
     this.doc = retainSections(parseSyncDocument(doc), doc, this.doc); this.dirty = Boolean(this.userId); this.status = this.userId ? "queued" : "local"; this.error = "";
     this.emit(); void this.persist(); this.schedule();
-    if (before) announceTrophyCrossings(this.userId ?? "guest", before, learningTrophyMetrics(lessons, this.getSnapshot().backup.completedIds, this.doc.activity, this.doc.rewards, today));
+    if (before) announceTrophyCrossings(this.userId ?? "guest", before, learningTrophyMetrics(lessonQuizzes, this.getSnapshot().backup.completedIds, this.doc.activity, this.doc.rewards, today));
   }
   private stamp(): [number, string] {
     if (!Number.isSafeInteger(this.doc.clock + 1)) throw new Error("invalid_sync");
@@ -175,27 +174,26 @@ export class LearningStore {
     if (this.active) emitPlayFeedback({ kind, id, scope: this.userId ?? "guest", xp, label, answerXP, pendingXP });
   }
   setProgress(id: string, value: ProgressValue, mistakes = this.doc.mistakes) {
-    if (!known.has(id)) return;
+    if (!lessonQuizById.has(id)) return;
     const stamp = this.stamp();
     this.change({ ...this.doc, clock: stamp[0], ...(mistakes ? { mistakes } : {}), progress: { ...this.doc.progress, [id]: { stamp, value } } });
   }
   setBookmark(id: string, value: boolean) {
-    if (!known.has(id) || this.doc.bookmarks[id]?.value === value) return;
+    if (!lessonQuizById.has(id) || this.doc.bookmarks[id]?.value === value) return;
     const stamp = this.stamp();
     this.change({ ...this.doc, clock: stamp[0], bookmarks: { ...this.doc.bookmarks, [id]: { stamp, value } } });
   }
   answer(id: string, attempt: BackupAttempt) {
     const previous = this.doc.progress[id]?.value.attempt?.checkpointAnswers ?? {};
     let mistakes = this.doc.mistakes ?? {};
-    const lessonForMistakes = lessons.find(l => l.id === id);
-    if (lessonForMistakes) for (const [slot, value] of Object.entries(attempt.checkpointAnswers)) {
+    const lesson = lessonQuizById.get(id);
+    if (lesson) for (const [slot, value] of Object.entries(attempt.checkpointAnswers)) {
       if (previous[Number(slot)] !== undefined) continue;
-      const index = Number(slot), question = adaptInteractiveLessonQuestion(lessonForMistakes, index) ?? adaptLessonQuestion(lessonForMistakes, index);
-      const typed = restoreInteractiveLessonAnswer(lessonForMistakes, index, value, attempt.typedCheckpointAnswers?.[index]);
+      const index = Number(slot), question = adaptInteractiveLessonQuestion(lesson, index) ?? adaptLessonQuestion(lesson, index);
+      const typed = restoreInteractiveLessonAnswer(lesson, index, value, attempt.typedCheckpointAnswers?.[index]);
       if (typed !== undefined) mistakes = recordMistakeAnswer(mistakes, question, typed, attempt.updatedAt);
     }
     this.setProgress(id, { completed: this.doc.progress[id]?.value.completed ?? false, attempt }, mistakes);
-    const lesson = lessons.find(l => l.id === id);
     if (!lesson) return;
     const ledger = this.doc.rewards ?? {};
     const rows = quizRewardSummary(lesson.questions.map((_, i) => adaptLessonQuestion(lesson, i)), attempt.checkpointAnswers, "lesson", ledger).rows;
@@ -208,7 +206,7 @@ export class LearningStore {
   }
   complete(id: string, run?: { id: string; answers: Record<number, number> }) {
     if (!run) { this.setProgress(id, { completed: true, attempt: null }); return 0; }
-    const lesson = lessons.find(item => item.id === id);
+    const lesson = lessonQuizById.get(id);
     if (!lesson || !/^[a-zA-Z0-9_-]{1,100}$/.test(run.id)) throw new Error("invalid_completion");
     const eventId = `${this.device}_${run.id}`;
     // The completion button may fire twice before navigation. One run is one event.
@@ -233,26 +231,33 @@ export class LearningStore {
     return earned;
   }
   clearAttempt(id: string) { this.setProgress(id, { completed: this.doc.progress[id]?.value.completed ?? false, attempt: null }); }
-  answerWeekly(id: string, answerIndex: number): boolean {
-    if (this.doc.weeklyReviews?.[id]) return false;
-    const item = weeklyPlan(this.doc.activity, this.doc.weeklyReviews, getAthensDateKey()).find(q => q.id === id);
-    if (!item || !evaluateChoice(item.lesson.questions[item.questionIndex], answerIndex).valid) return false;
+  answerWeekly(id: string, value: unknown): boolean {
+    if (!this.ready || !this.active || this.doc.weeklyReviews?.[id]) return false;
+    const at = Date.now(), today = getAthensDateKey(new Date(at));
+    const item = weeklyPlan(this.doc.activity, this.doc.weeklyReviews, today).find(q => q.id === id);
+    if (!item) return false;
+    const { lesson, questionIndex } = item;
+    const interactive = adaptInteractiveLessonQuestion(lesson, questionIndex);
+    const question = interactive ?? adaptLessonQuestion(lesson, questionIndex);
+    const answerIndex = interactive ? projectInteractiveLessonAnswer(lesson, questionIndex, value)
+      : typeof value === "number" && evaluateAnswer(question, value).valid ? value : null;
+    if (answerIndex === null) return false;
     const beforeXP = totalRewardXP(this.doc.rewards ?? {});
     const stamp = this.stamp();
     const weeklyReviews = { ...this.doc.weeklyReviews, [id]: {
-      sourceId: item.sourceId, questionIndex: item.questionIndex, week: item.week, answerIndex, at: Date.now(),
+      sourceId: item.sourceId, questionIndex, week: item.week, answerIndex, at,
     } };
     const rewards = { ...this.doc.rewards };
-    const ordered = Object.entries(weeklyReviews).filter(([, a]) => { const source = this.doc.activity[a.sourceId], lesson = source && lessons.find(l => l.id === source.lessonId); return a.week === item.week && lesson && lessonQuizMatches(lesson, source.quizKey) && lesson.questions[a.questionIndex]; }).sort(([aId, a], [bId, b]) => a.at - b.at || (aId < bId ? -1 : aId > bId ? 1 : 0));
-    const normalized = ordered.map(([, a]) => { const source = this.doc.activity[a.sourceId]; const lesson = lessons.find(l => l.id === source.lessonId)!; return adaptLessonQuestion(lesson, a.questionIndex); });
+    const ordered = Object.entries(weeklyReviews).filter(([, a]) => { const source = this.doc.activity[a.sourceId], lesson = source && lessonQuizById.get(source.lessonId); return a.week === item.week && lesson && lessonQuizMatches(lesson, source.quizKey) && lesson.questions[a.questionIndex]; }).sort(([aId, a], [bId, b]) => a.at - b.at || (aId < bId ? -1 : aId > bId ? 1 : 0));
+    const normalized = ordered.map(([, a]) => { const source = this.doc.activity[a.sourceId]; const lesson = lessonQuizById.get(source.lessonId)!; return adaptLessonQuestion(lesson, a.questionIndex); });
     const answers = Object.fromEntries(ordered.map(([, a], i) => [i, a.answerIndex]));
     const summary = quizRewardSummary(normalized, answers, "review");
     const row = summary.rows[ordered.findIndex(([key]) => key === id)];
     const recallKey = `recall:${item.lesson.id}:${item.questionIndex}`;
     if (row?.correct && !hasReward(rewards, recallKey)) rewards[recallKey] = row.baseXP + row.comboXP;
-    const plan = weeklyPlan(this.doc.activity, weeklyReviews, getAthensDateKey());
+    const plan = weeklyPlan(this.doc.activity, weeklyReviews, today);
     if (plan.length && plan.every(q => weeklyReviews[q.id]) && !hasReward(rewards, `review:${item.week}`)) rewards[`review:${item.week}`] = REWARD_RULES.review;
-    const mistakes = this.projectLessonReview(item.lesson.id, item.questionIndex, answerIndex);
+    const mistakes = this.recordReviewAnswer(question, value, at);
     this.change({ ...this.doc, clock: stamp[0], weeklyReviews, rewards, mistakes }, true);
     const earned = totalRewardXP(this.doc.rewards ?? {}) - beforeXP;
     this.feedback(row?.correct ? "correct" : "incorrect", `weekly-answer:${id}`, earned, undefined, earned);
@@ -264,19 +269,17 @@ export class LearningStore {
     if (same(mistakes, this.doc.mistakes ?? {})) return;
     const stamp = this.stamp(); this.change({ ...this.doc, clock: stamp[0], mistakes });
   }
-  private projectLessonReview(lessonId: string, index: number, value: number): Mistakes {
-    const lesson = lessons.find(l => l.id === lessonId);
-    if (!lesson || !lesson.questions[index] || !evaluateChoice(lesson.questions[index], value).valid) return this.doc.mistakes ?? EMPTY_MISTAKES;
-    const q = adaptInteractiveLessonQuestion(lesson, index) ?? adaptLessonQuestion(lesson, index);
-    const previous = this.doc.mistakes?.[mistakeKey(q)];
-    const at = Math.max(Date.now(), (previous?.wrong?.at ?? 0) + 1, (previous?.correctAt ?? 0) + 1);
-    const correct = value === lesson.questions[index].correctIndex;
-    return mergeMistakes(this.doc.mistakes, { [mistakeKey(q)]: { questionId: q.id, version: q.version,
-      wrong: correct ? null : { at, value: q.type === "multiple-choice" ? value : null }, correctAt: correct ? at : 0 } });
+  private recordReviewAnswer(question: QuizQuestion, value: unknown, now: number): Mistakes {
+    const previous = this.doc.mistakes?.[mistakeKey(question)];
+    const at = Math.max(now, (previous?.wrong?.at ?? 0) + 1, (previous?.correctAt ?? 0) + 1);
+    return recordMistakeAnswer(this.doc.mistakes ?? EMPTY_MISTAKES, question, value, at);
   }
-  recordLessonReview(lessonId: string, index: number, value: number) {
+  recordLessonReview(lessonId: string, index: number, value: unknown) {
     if (!this.ready || !this.active) return;
-    this.importMistakes(this.projectLessonReview(lessonId, index, value));
+    const lesson = lessonQuizById.get(lessonId);
+    if (!lesson?.questions[index]) return;
+    const question = adaptInteractiveLessonQuestion(lesson, index) ?? adaptLessonQuestion(lesson, index);
+    this.importMistakes(this.recordReviewAnswer(question, value, Date.now()));
   }
   recordQuestionAnswer(question: QuizQuestion, value: unknown, at?: number, source: "practice" | "quick" = "practice"): boolean {
     if (!this.ready || !this.active) return false;

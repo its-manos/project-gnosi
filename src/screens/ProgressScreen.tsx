@@ -2,7 +2,8 @@ import { availableScreenHeight, stableLayoutHeight } from "../utils/screenLayout
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
-import { categories, type Lesson } from "../data/lessons";
+import type { Lesson } from "../data/lessons";
+import { readingCategoriesWithLessons } from "../data/readingCatalogue";
 import type { LearningInsightsView } from "./LearningInsightsScreen";
 import { useMistakesModel } from "../hooks/useMistakesModel";
 import AppBackground from "../components/AppBackground";
@@ -121,7 +122,7 @@ export default function ProgressScreen({
             <MotionCounter progressKey={`worlds-${lessonProgressLoaded ? exploredCount : "loading"}`}
               style={styles.metricValue} numberOfLines={1}>
               {lessonProgressLoaded ? exploredCount : "—"}
-              <Text style={styles.metricTotal}> / {categories.length}</Text>
+              <Text style={styles.metricTotal}> / {readingCategoriesWithLessons.length}</Text>
             </MotionCounter>
             <Text style={styles.metricLabel}>κόσμοι</Text>
           </View>

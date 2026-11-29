@@ -60,9 +60,10 @@ function connection() {
  await a.sync();await b.sync();assert.deepEqual(copy(a.getSnapshot().mistakes),copy(b.getSnapshot().mistakes));
  await a.flushLocal();a.stop();b.stop();
  // A legacy weekly answer, its reward and its correction persist together.
- const source=mistakeCatalogue.find(i=>i.lesson&&i.index===0),lesson=source.lesson;
+ const source=mistakeCatalogue.find(i=>i.lesson&&i.question.type==='multiple-choice'),lesson=source.lesson;
  const weeklyDisk=disk('weekly');
- const event={lessonId:lesson.id,at:Date.now()-8*86400000,wasCompleted:false,correctCount:0,questionCount:1,quizKey:quizFingerprint(lesson.questions),missedQuestionIndices:[0]};
+ const questionCount=source.index+1;
+ const event={lessonId:lesson.id,at:Date.now()-8*86400000,wasCompleted:false,correctCount:questionCount-1,questionCount,quizKey:quizFingerprint(lesson.questions),missedQuestionIndices:[source.index]};
  weeklyDisk.data.set('@gnosi/learning-v2/guest',JSON.stringify({format:1,userId:null,dirty:false,doc:{...emptySyncDocument(),activity:{old:event}}}));
  const weekly=new LearningStore(null,weeklyDisk);await weekly.start();
  const item=weeklyPlan(weekly.getSnapshot().activity,{},getAthensDateKey())[0];assert.ok(item);

@@ -5,7 +5,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { containSize, FIT_ZOOM, ImageZoomController, MAX_IMAGE_ZOOM, type Point, type Size } from '../utils/imageZoom';
 import ResolvedCommonsImage from './ResolvedCommonsImage';
 import { colors } from '../theme';
-export type ZoomImage = { uri: string; caption: string; credit: string; creditUrl: string };
+export type ZoomImage = { uri: string; caption: string; credit: string; creditUrl: string; backgroundColor?: string };
 export default function ImageZoomViewer({ image, onClose }: { image: ZoomImage; onClose: () => void }) {
   const { height: windowHeight } = useWindowDimensions();
   const viewport = useRef<Size>({ width: 0, height: 0 }), natural = useRef<Size>({ width: 0, height: 0 });
@@ -54,7 +54,8 @@ export default function ImageZoomViewer({ image, onClose }: { image: ZoomImage; 
           accessibilityActions={[{ name: 'increment', label: 'Μεγέθυνση' }, { name: 'decrement', label: 'Σμίκρυνση' }, { name: 'activate', label: 'Επαναφορά' }]}
           onAccessibilityAction={event => { if (!ready) return; if (event.nativeEvent.actionName === 'increment') zoomBy(1.5); else if (event.nativeEvent.actionName === 'decrement') zoomBy(1 / 1.5); else reset(); }}>
           <View pointerEvents="none" style={[styles.imagePosition, { width: ready ? fit.width : '100%', height: ready ? fit.height : '100%', transform: [{ translateX: transform.x }, { translateY: transform.y }, { scale: transform.scale }] }]}>
-            <ResolvedCommonsImage uri={image.uri} resizeMode="contain" style={styles.image}
+            <ResolvedCommonsImage uri={image.uri} resizeMode="contain"
+              style={[styles.image, image.backgroundColor ? { backgroundColor: image.backgroundColor } : undefined]}
               onDimensions={size => {
                 if (size.width === natural.current.width && size.height === natural.current.height) return;
                 natural.current = size; setDimensions(size); configure();

@@ -2,6 +2,8 @@
 
 **Date:** 2026-11-02 · **Branch:** `content/curriculum-v1` · **Status:** code change integrated; device/HTTP verification required before release.
 
+**Current delivery policy (2026-11-24).** Astronomy uses verified direct Wikimedia and NASA image URLs on Android and iOS. Wikimedia's standard thumbnail redirect is available as a fallback. Android continues to resolve the remaining Commons thumbnails through the Commons API. The app bundles original Gnosi illustrations. The packaging proposal and commands below record the earlier investigation. The current Commons utility downloads editorial archive copies only.
+
 ## Report
 
 Android Expo bundled successfully, but `ResilientImage` logged repeated `Unexpected HTTP code 403` responses for dozens of Ancient Greece covers and inline pictures. The requests all used `commons.wikimedia.org/wiki/Special:FilePath/...jpg?width=1200` or `...png?width=1200`. The failures are widespread rather than specific to lessons 2–5 or their revised prose.

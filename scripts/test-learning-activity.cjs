@@ -21,7 +21,8 @@ const plain=value=>JSON.parse(JSON.stringify(value));
 function disk(device) {const map=new Map([['@gnosi/sync-device-id',device]]), writes=[];let full=false;return{map,writes,setFull:value=>{full=value;},getItem:async key=>map.get(key)??null,setItem:async(key,value)=>{if(full)throw Error('disk full');map.set(key,value);writes.push([key,value]);}};}
 function makeStore(user,d,transport=null){const s=new LearningStore(user,d,transport);stores.push(s);return s;}
 const answers=lesson=>Object.fromEntries(lesson.questions.map((q,i)=>[i,q.correctIndex]));
-const lesson=data.lessons.find(l=>l.id==='why-mars-is-red'), other=data.lessons[1];
+const { lessonQuizById } = load('src/data/lessonHistory.ts');
+const lesson=lessonQuizById.get('why-mars-is-red'), other=lessonQuizById.get('astronomy-sky-motion');
 assert.equal(lesson.questions.length,4,'historical 4-question activity fixture');
 const event=(id,at,replay=false)=>({lessonId:id,at:Date.parse(at),wasCompleted:replay,correctCount:3,questionCount:4,quizKey:'q_test'});
 const flush=async()=>{for(let i=0;i<100;i++)await Promise.resolve();};
@@ -110,7 +111,8 @@ const flush=async()=>{for(let i=0;i<100;i++)await Promise.resolve();};
   let tree=render();assert.equal(nodes(tree).filter(n=>n.props?.accessibilityLabel?.includes('πρώτες ολοκληρώσεις')).length,7);
   nodes(tree).find(n=>n.props?.children?.props?.children==='Ανά εβδομάδα').props.onPress();tree=render();
   const bars=nodes(tree).filter(n=>n.props?.accessibilityLabel?.includes('πρώτες ολοκληρώσεις'));assert.equal(bars.length,8);bars[0].props.onPress();tree=render();assert.equal(nodes(tree).filter(n=>n.props?.accessibilityState?.selected===true).length,2);
-  assert.equal(nodes(component.CategoryProgress()).filter(n=>n.props?.accessibilityRole==='progressbar').length,7);
+  const {readingCategoriesWithLessons}=load('src/data/readingCatalogue.ts');
+  assert.equal(nodes(component.CategoryProgress()).filter(n=>n.props?.accessibilityRole==='progressbar').length,readingCategoriesWithLessons.length);
   // The Statistics dashboard is a compact variant of the same activity data and chart.
   slots=[];cursor=0;
   const dashboardTree=component.default({todayKey:'2026-10-30',dashboard:true});
@@ -143,5 +145,5 @@ const flush=async()=>{for(let i=0;i<100;i++)await Promise.resolve();};
   button(importTree,'Ακύρωση εισαγωγής').props.onPress();importTree=renderImport();assert.equal(Object.keys(importUI.getSnapshot().activity).length,0);
   button(importTree,'Προεπισκόπηση εισαγωγής προόδου επισκέπτη').props.onPress();await flush();importTree=renderImport();
   button(importTree,'Προσθήκη στον λογαριασμό').props.onPress();await flush();assert.equal(Object.keys(importUI.getSnapshot().activity).length,2);
-  console.log('Learning activity checks passed: migration, atomic completion/event writes, duplicate taps, replays, frozen scores, imports, offline restart/sync, lost acknowledgement, account isolation, immutable merge, storage recovery, Athens/DST/year boundaries, chart controls and seven category bars. Native views and transport mocked.');
+  console.log('Learning activity checks passed: migration, atomic completion/event writes, duplicate taps, replays, frozen scores, imports, offline restart/sync, lost acknowledgement, account isolation, immutable merge, storage recovery, Athens/DST/year boundaries, chart controls and catalogue category bars. Native views and transport mocked.');
 })().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>stores.forEach(s=>s.stop()));

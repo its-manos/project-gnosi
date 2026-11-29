@@ -1,5 +1,5 @@
 import { getReadingState } from "../utils/readingDiscovery";
-import { getLessonAccess } from "../utils/lessonPath";
+import { getReadingLessonAccess } from "../data/readingCatalogue";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import type { Lesson } from "../data/lessons";
@@ -14,7 +14,6 @@ type Props = {
   inProgressLessonIds: string[];
   progressLoaded: boolean;
   lessons: Lesson[];
-  catalogue: Lesson[];
   onBack: () => void;
   onOpenLesson: (lessonId: string) => void;
   onRemoveSavedLesson: (lessonId: string) => void;
@@ -25,7 +24,6 @@ export default function SavedLessonsScreen({
   inProgressLessonIds,
   progressLoaded,
   lessons,
-  catalogue,
   onBack,
   onOpenLesson,
   onRemoveSavedLesson,
@@ -42,7 +40,7 @@ export default function SavedLessonsScreen({
         data={lessons}
         keyExtractor={(lesson) => lesson.id}
         renderItem={({ item: lesson }) => {
-          const access = getLessonAccess(lesson, catalogue, completedLessonIds, inProgressLessonIds);
+          const access = getReadingLessonAccess(lesson, completedLessonIds, inProgressLessonIds);
           return (
             <View style={styles.lessonItem}>
               <LessonCard lesson={lesson}

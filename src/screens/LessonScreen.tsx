@@ -1,10 +1,8 @@
-import type { Category, Lesson, Subcategory } from "../data/lessons";
+import type { Lesson } from "../data/lessons";
 import type { QuizAnswer } from "../quiz/types";
 import ReaderLessonScreen from "./ReaderLessonScreen";
 
 export type Props = {
-  category: Category;
-  subcategory: Subcategory;
   lesson: Lesson;
   isSaved: boolean;
   bookmarksLoaded: boolean;

@@ -2,11 +2,10 @@ import { requestPracticeCue } from "../play/soundStatus";
 import { emitPlayFeedback } from "../play/events";
 import { hasReward, quizRewardSummary } from "../gamification/rewards";
 import { adaptLessonQuestion, adaptInteractiveLessonQuestion, projectInteractiveLessonAnswer } from "../quiz/adapters";
-import { advanceQuizSession, calculateQuizResults, createQuizSession, evaluateChoice, submitQuizAnswer } from "../quiz/engine";
+import { advanceQuizSession, calculateQuizResults, createQuizSession, evaluateAnswer, evaluateChoice, submitQuizAnswer } from "../quiz/engine";
 import { legacyAnswerSlots, restoreLegacySession } from "../quiz/compatibility";
 import type { QuizSession } from "../quiz/types";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { lessons } from "../data/lessons";
 import type { LearningBackup } from "../utils/learningBackup";
 import { calculateScore } from "../utils/legacyLearning";
 import { getInlineQuestionCount } from "../utils/lessonProgress";
@@ -14,8 +13,8 @@ import { quizFingerprint } from "../utils/learningActivity";
 import { useLearningSession, useLearningSnapshot } from "../state/LearningSession";
 import { lessonReview } from "../utils/lessonReview";
 import { lessonScores } from "../utils/weeklyReview";
-import { getLessonAccess } from "../utils/lessonPath";
-function countInlineQuestions(id: string): number { const lesson = lessons.find(l => l.id === id); return lesson ? getInlineQuestionCount(lesson) : 0; }
+import { getReadingLessonAccess, readingLessonById, readingLessons } from "../data/readingCatalogue";
+function countInlineQuestions(id: string): number { const lesson = readingLessonById.get(id); return lesson ? getInlineQuestionCount(lesson) : 0; }
 
 export type AppScreen =
   | "home"
@@ -48,7 +47,7 @@ export function useLearningApp() {
   const [screen, setScreen] = useState<AppScreen>("home");
   const [activeCategoryId, setActiveCategoryId] = useState("history");
   const [activeSubcategoryId, setActiveSubcategoryId] = useState("ancient-greece");
-  const [activeLessonId, setActiveLessonId] = useState(lessons[0]?.id ?? "");
+  const [activeLessonId, setActiveLessonId] = useState(readingLessons[0]?.id ?? "");
   const [pendingOpenLessonId, setPendingOpenLessonId] = useState<string | null>(null);
 
   // Kept for the legacy standalone QuizScreen. The primary learning flow uses
@@ -62,15 +61,15 @@ export function useLearningApp() {
   const [resultMode, setResultMode] = useState<"finished" | "returning">("finished");
   const [reviewIndices, setReviewIndices] = useState<number[]>([]);
   const [reviewIndex, setReviewIndex] = useState(0);
-  const [reviewAnswer, setReviewAnswer] = useState<number | null>(null);
+  const [reviewAnswer, setReviewAnswer] = useState<unknown>(null);
   const [practiceComplete, setPracticeComplete] = useState(false);
-  const reviewSession = useRef<{ lessonId: string; index: number; answer: number | null }>({ lessonId: "", index: 0, answer: null });
+  const reviewSession = useRef<{ lessonId: string; index: number; answer: unknown }>({ lessonId: "", index: 0, answer: null });
   const { store } = useLearningSession();
   const snapshot = useLearningSnapshot();
   const completedLessonIds = snapshot.backup.completedIds;
   const lessonAttempts = snapshot.backup.attempts;
   const progressLoaded = snapshot.ready;
-  const activeLesson = lessons.find(lesson => lesson.id === activeLessonId) ?? lessons[0];
+  const activeLesson = readingLessonById.get(activeLessonId) ?? readingLessons[0];
   const activeQuizQuestions = useMemo(
     () => activeLesson.questions.map((_, index) => adaptLessonQuestion(activeLesson, index)),
     [activeLesson],
@@ -83,6 +82,10 @@ export function useLearningApp() {
     () => lessonReview(activeLesson, snapshot.activity),
     [activeLesson, snapshot.activity],
   );
+  const reviewQuestionIndex = reviewIndices[reviewIndex];
+  const reviewQuestion = useMemo(() => activeLesson.questions[reviewQuestionIndex]
+    ? adaptInteractiveLessonQuestion(activeLesson, reviewQuestionIndex) ?? adaptLessonQuestion(activeLesson, reviewQuestionIndex)
+    : null, [activeLesson, reviewQuestionIndex]);
   const scores = useMemo(
     () => lessonScores(activeLesson, snapshot.activity, snapshot.weeklyReviews),
     [activeLesson, snapshot.activity, snapshot.weeklyReviews],
@@ -96,10 +99,10 @@ export function useLearningApp() {
   }
 
   function activateLesson(lessonId: string) {
-    const lesson = lessons.find((item) => item.id === lessonId);
+    const lesson = readingLessonById.get(lessonId);
     if (!lesson) return;
     const backup = store.getSnapshot().backup;
-    if (!getLessonAccess(lesson, lessons, backup.completedIds, Object.keys(backup.attempts)).unlocked) {
+    if (!getReadingLessonAccess(lesson, backup.completedIds, Object.keys(backup.attempts)).unlocked) {
       setActiveCategoryId(lesson.categoryId);
       setActiveSubcategoryId(lesson.subcategoryId);
       setScreen("subcategory");
@@ -177,7 +180,7 @@ export function useLearningApp() {
   }
 
   function openLesson(lessonId: string) {
-    const lesson = lessons.find((item) => item.id === lessonId);
+    const lesson = readingLessonById.get(lessonId);
     if (!lesson) return;
 
     if (!progressLoaded) {
@@ -241,7 +244,7 @@ export function useLearningApp() {
     typedValue?: unknown,
   ) {
     if (renderRun !== completionRun.current) return;
-    const lesson = lessons.find(item => item.id === activeLessonId);
+    const lesson = readingLessonById.get(activeLessonId);
     if (!lesson) return;
     const current = store.getSnapshot().backup;
     const previous = current.attempts[activeLessonId]?.checkpointAnswers ?? checkpointAnswers;
@@ -313,20 +316,20 @@ export function useLearningApp() {
     setScreen("review");
     requestPracticeCue("question-open");
   }
-  function answerReview(answer: number) {
-    const question = activeLesson.questions[reviewIndices[reviewIndex]];
+  function answerReview(answer: unknown) {
     const session = reviewSession.current;
-    if (!question || session.lessonId !== activeLessonId || session.index !== reviewIndex || session.answer !== null || !evaluateChoice(question, answer).valid) return;
+    if (!reviewQuestion || session.lessonId !== activeLessonId || session.index !== reviewIndex || session.answer !== null) return;
+    const evaluation = evaluateAnswer(reviewQuestion, answer);
+    if (!evaluation.valid) return;
     session.answer = answer;
-    store.recordLessonReview(activeLesson.id, reviewIndices[reviewIndex], answer);
+    store.recordLessonReview(activeLesson.id, reviewQuestionIndex, answer);
     feedbackAttempt.current++;
-    emitPlayFeedback({ scope: store.userId ?? "guest", id: `mistake:${activeLessonId}:${reviewIndex}:${completionRun.current}:${feedbackAttempt.current}`, kind: evaluateChoice(question, answer).correct ? "correct" : "incorrect", answerXP: 0 });
+    emitPlayFeedback({ scope: store.userId ?? "guest", id: `mistake:${activeLessonId}:${reviewIndex}:${completionRun.current}:${feedbackAttempt.current}`, kind: evaluation.correct ? "correct" : "incorrect", answerXP: 0 });
     setReviewAnswer(answer);
   }
   function nextReviewQuestion() {
-    const question = activeLesson.questions[reviewIndices[reviewIndex]];
     const session = reviewSession.current;
-    if (!question || session.lessonId !== activeLessonId || session.index !== reviewIndex || !evaluateChoice(question, session.answer).correct) return;
+    if (!reviewQuestion || session.lessonId !== activeLessonId || session.index !== reviewIndex || !evaluateAnswer(reviewQuestion, session.answer).correct) return;
     session.index++;
     session.answer = null;
     setReviewIndex(session.index);
@@ -334,8 +337,8 @@ export function useLearningApp() {
     requestPracticeCue(session.index === reviewIndices.length ? "complete" : "question-open");
   }
   function retryReviewQuestion() {
-    const session = reviewSession.current, question = activeLesson.questions[reviewIndices[reviewIndex]];
-    if (!question || session.lessonId !== activeLessonId || session.index !== reviewIndex || session.answer === null || evaluateChoice(question, session.answer).correct) return;
+    const session = reviewSession.current;
+    if (!reviewQuestion || session.lessonId !== activeLessonId || session.index !== reviewIndex || session.answer === null || evaluateAnswer(reviewQuestion, session.answer).correct) return;
     session.answer = null;
     setReviewAnswer(null);
     requestPracticeCue("question-open");
@@ -361,7 +364,7 @@ export function useLearningApp() {
     let latestAttemptId: string | null = null;
     let latestAttempt: LearningBackup["attempts"][string] | undefined;
     for (const [id, attempt] of Object.entries(lessonAttempts)) {
-      if (completed.has(id) && !attempt.replayOfCompletedLesson) continue;
+      if (!readingLessonById.has(id) || (completed.has(id) && !attempt.replayOfCompletedLesson)) continue;
       inProgressLessonIds.push(id);
       if (!latestAttempt || attempt.updatedAt > latestAttempt.updatedAt) {
         latestAttemptId = id;

@@ -56,11 +56,12 @@ src/
   utils/                        Content, progress, image and sync utilities
   theme.ts                      Shared design tokens
 assets/                          Branding, bundled lesson images, sound effects
-scripts/                         Validators, 83 Node regression tests and test fixtures
+scripts/                         Validators, Node regression tests and test fixtures
 supabase/migrations/             Ordered database schema, RPC and policy migrations
 supabase/reports/                Analytics SQL
 supabase/templates/              Signup confirmation email template
-docs/                            Curriculum, editorial, architecture and beta guides
+docs/                            Curriculum briefs and current project guides
+content/archive/                 Retired reading and historical editorial references
 ~~~
 
 ## Local setup (Ubuntu / Linux)
@@ -115,29 +116,30 @@ for test in scripts/test-*.cjs; do
 done
 ~~~
 
-There are **83** checked-in **scripts/test-*.cjs** files at the time of this README update. SQL integration tests use the PGlite development dependency. Expo's separate dependency/configuration diagnostic can be run with **npx expo-doctor@latest** after installing dependencies. **npm run beta:check** additionally requires configured beta environment variables. There is no configured **npm test**, ESLint script or GitHub Actions workflow in this repository; don't assume they ran.
+SQL integration tests use the PGlite development dependency. Run **npx expo-doctor@latest** after installing dependencies for Expo's separate dependency and configuration checks. **npm run beta:check** additionally requires configured beta environment variables. Use the Node scripts above for regression testing.
 
 Most Node tests mock native components, storage, network, or Supabase. A passing suite does not prove image accessibility, live email delivery, actual EAS Update behavior, permissions, typography or Android/iOS device behavior. Test those on real hardware.
 
 ## Content, questions and paths
 
-- **src/data/lessons.ts** defines the category/subcategory catalogue, shared lesson types and lesson aggregation. Topic files alongside it provide the individual lesson content.
+- **src/data/lessons.ts** aggregates the active reading articles. **src/data/readingCatalogue.ts** indexes them by ID, category and path. See [the reading index](CONTENT-CATALOGUE.md) for commands that locate individual articles.
+- **content/archive/reading/** preserves retired articles and media attribution. The app includes their historical quiz records for backup validation, XP and reviews.
 - Each lesson has a stable ID, category/subcategory IDs, sections/paragraphs, questions, image metadata and cited sources. Some lessons provide explicit paragraph-anchored checkpoints; older ones use the legacy placement scheme.
-- **src/data/articleMedia.ts** and topic media files hold inline figures and attribution; **src/data/bundledLessonImages.ts** maps supported remote source strings to static Metro asset **require()** calls.
+- **src/data/articleMedia.ts** and topic media files hold inline figures and attribution. **src/data/bundledLessonImages.ts** maps original Gnosi lesson illustrations to static Metro assets.
 - **src/quiz/** implements shared evaluation, scoring and historical compatibility across lesson and daily contexts; **src/utils/lessonPath.ts** controls path ordering and unlocks.
 - **src/knowledge/**, **src/gamification/** and the scoped stores retain reviews, XP, history and attempts. Stable IDs, question revisions and compatibility fixtures matter for existing users.
 
-Follow [Curriculum](docs/CONTENT-CURRICULUM-v1.md), [Guided-content standard](docs/guided-content-standard.md), [Editorial tracker](docs/LESSON-EDITORIAL-TRACKER.md), [Lesson paths and results](docs/lesson-path-and-results.md) and [Quiz engine](docs/unified-quiz-engine.md). Run content validation and relevant legacy-regression tests whenever editing published questions or path order. Do not regenerate an existing question ID casually.
+For new lessons, use the approved briefs under `docs/content/` and the [guided-content standard](docs/guided-content-standard.md). The [reading index](CONTENT-CATALOGUE.md) locates current lessons, retired content and editorial references. See [lesson paths and results](docs/lesson-path-and-results.md) and the [quiz engine](docs/unified-quiz-engine.md) before editing published questions or path order. Run content validation and the relevant compatibility tests after making changes.
 
 ## Images and licensing
 
 Player characters and category icons follow Gnosi’s [faceted visual identity](docs/visual-identity.md), with shared colours, silhouettes and compact transparent WebP assets.
 
-Gnosi currently uses a **hybrid** approach. Existing local JPEG/PNG assets are packaged through Metro's static **require()** mapping; other Wikimedia Commons cover and inline figures remain remote. **ResilientImage** checks the bundled mapping first and handles remote loading/fallbacks. For unbundled Commons **Special:FilePath** images on Android, **ResolvedCommonsImage** resolves a direct Wikimedia thumbnail using the Commons API, then renders it through **expo-image** with memory/disk caching. Other image paths may use React Native's image loader. Image frames reserve space and figures retain captions and credit/source links.
+Gnosi packages original lesson illustrations through Metro. Third-party covers and figures load from their source URLs. **ResilientImage** provides loading and error states. For Commons **Special:FilePath** images on Android, **ResolvedCommonsImage** resolves a direct Wikimedia thumbnail using the Commons API, then renders it through **expo-image** with memory/disk caching. Other image paths may use React Native's image loader. Image frames reserve space and figures retain captions and credit/source links.
 
-An offline device can show bundled images, **not** necessarily remote ones. Remote availability and licences must be checked independently; an automated structural test is not a copyright or native-HTTP audit. See [Commons 403 / Android delivery notes](docs/COMMONS-IMAGE-DELIVERY-403.md), [Supplementary images](docs/supplementary-lesson-images.md) and **assets/lesson-images/** attribution manifests.
+Original illustrations are available offline. A remote image requires a connection when its thumbnail is absent from the device cache. Remote availability and licences require independent checks. See [Commons 403 / Android delivery notes](docs/COMMONS-IMAGE-DELIVERY-403.md), [Supplementary images](docs/supplementary-lesson-images.md) and the attribution manifests in **assets/lesson-images/**.
 
-The opt-in **npm run images:commons:status**, **images:commons:bundle** and **images:commons:verify** scripts inspect or package more Commons images. **bundle** downloads files and increases the native app size; it is **not** part of the routine install or development workflow. Do not remove local assets or licence manifests based on filename-only searches.
+The opt-in **npm run images:commons:status**, **images:commons:bundle** and **images:commons:verify** commands manage local editorial copies and their attribution manifest. The `bundle` command retains its existing name for archival downloads. Runtime packaging is determined by the original-illustration registry.
 
 ## Local progress and cloud synchronization
 
@@ -170,5 +172,3 @@ For iOS distribution, **npm run beta:ios** and the EAS submit workflow require A
 5. Review **git diff --check**, confirm no secrets or generated outputs are staged, and open a PR. Merge only after review and release acceptance.
 
 Known release gates: real Android/iOS image loading and zoom, external-account signup emails, offline/reconnect transitions, cross-device identity isolation and EAS Update on an installed APK.
-
-For the evidence-backed November 2026 cleanup, retained-file decisions and unexecuted checks, see [Repository maintenance audit](docs/repository-maintenance-audit.md).

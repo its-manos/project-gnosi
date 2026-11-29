@@ -3,7 +3,7 @@ const {buildKnowledgeModel,countRecalledConcepts,scheduleConcept,knowledgeCatalo
 const {masteryConcepts}=load('src/knowledge/concepts.ts');
 const {parseKnowledgeReviews,mergeKnowledgeReviews,parseKnowledgeSession}=load('src/knowledge/records.ts');
 const {emptyDailyDocument}=load('src/utils/dailySyncDocument.ts'),{shiftDateKey,quizFingerprint}=load('src/utils/learningActivity.ts');
-const {lessons}=load('src/data/lessons.ts'),{getAthensDateKey}=load('src/utils/dailyChallenge.ts');
+const {lessons}=require('./helpers/historical-reading.cjs'),{getAthensDateKey}=load('src/utils/dailyChallenge.ts');
 const bank=masteryConcepts.flatMap(c=>c.variants);assert.equal(load('src/quiz/engine.ts').createQuizSession('transfer-bank','review',bank).questions.length,96);
 for(const concept of masteryConcepts)for(const id of concept.sourceQuestionIds)assert.ok(knowledgeById.has(id),'known source mapping '+id);
 const c=masteryConcepts[0],q=c.variants[0],baseline={date:'2026-10-20'},reviews={};

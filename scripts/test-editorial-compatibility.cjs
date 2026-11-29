@@ -3,7 +3,8 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),ts=require('typescript');
 require.extensions['.ts']=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText,f);
 const root=path.resolve(__dirname,'..');
-const {lessons,categories,subcategories}=require(root+'/src/data/lessons.ts');
+const {categories,subcategories}=require(root+'/src/data/lessons.ts');
+const {lessons}=require('./helpers/historical-reading.cjs');
 const activity=require(root+'/src/utils/learningActivity.ts');
 const {lessonReview}=require(root+'/src/utils/lessonReview.ts');
 const weekly=require(root+'/src/utils/weeklyReview.ts');
@@ -15,7 +16,10 @@ const stores=[];
 const at=Date.parse('2026-10-15T12:00:00Z'),answeredAt=Date.parse('2026-10-20T12:00:00Z');
 const event=(l,key,missed,time=at)=>({lessonId:l.id,at:time,wasCompleted:false,questionCount:4,correctCount:4-missed.length,quizKey:key,missedQuestionIndices:missed});
 (async()=>{
- assert.ok(lessons.length >= before.length);assert.equal(categories.length,7);assert.ok(subcategories.length >= 21);
+ assert.ok(lessons.length >= before.length);assert.ok(subcategories.length >= 21);
+ for(const categoryId of new Set(before.map(lesson=>lesson.categoryId))){
+  assert.ok(categories.some(category=>category.id===categoryId),'published category remains available: '+categoryId);
+ }
  assert.deepEqual(lessons.filter(l=>before.some(old=>old.id===l.id)).map(l=>l.id),before.map(l=>l.id),'all existing catalogue IDs and their relative ordering survive additions');
  // Several shipped quizzes were substantially rewritten: retain historical activity, not old question indices.
  const revisedQuizzes={

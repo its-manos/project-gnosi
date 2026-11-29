@@ -4,38 +4,31 @@ import Animated, { Easing, cancelAnimation, scrollTo, useAnimatedReaction, useAn
   useSharedValue, withTiming } from "react-native-reanimated";
 import type { ScrollViewInstance } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
+import { scheduleOnUI } from "react-native-worklets";
 import type { Category, Lesson, Subcategory } from "../data/lessons";
 import { colors } from "../theme";
 import AdventureAtlasBackground from "../components/AdventureAtlasBackground";
+import AdventureChapterPicker from "../components/AdventureChapterPicker";
 import { AdventureActiveHalo, AdventureContinueAccent, AdventureContinueArrow, AdventureProgressFill } from "../components/AdventureMotion";
 import { MotionCounter, MotionIcon, MotionPressable, MotionView } from "../components/HomeMotion";
 import AtlasContinueCard, { atlasContinueStyles } from "../components/AtlasContinueCard";
-import { getOrderedPathAccess, getSubcategoryPath } from "../utils/lessonPath";
+import { getOrderedPathAccess, getPathChapters, getSubcategoryPath } from "../utils/lessonPath";
 import { devLessonsUnlocked } from "../utils/devLessonAccess";
 
 type Props = {
   completedLessonIds: string[];
   inProgressLessonIds: string[];
+  preferredLessonId?: string;
   progressLoaded: boolean;
   category: Category;
   subcategory: Subcategory;
-  lessons: Lesson[];
+  lessons: readonly Lesson[];
   onBack: () => void;
   onOpenLesson: (lessonId: string) => void;
 };
 
-// Display-only markers: curriculum positions and unlock rules remain unchanged.
-const ancientGreeceChapters: Record<number, string> = {
-  0: "ΚΕΦΑΛΑΙΟ I",
-  5: "ΚΕΦΑΛΑΙΟ II",
-  11: "ΚΕΦΑΛΑΙΟ III",
-  18: "ΚΕΦΑΛΑΙΟ IV",
-  24: "ΚΕΦΑΛΑΙΟ V",
-};
-const chapterStarts = [5, 11, 18, 24];
 const NODE_SPACING = 142;
-// Chapter markers need clearance for three-line Greek titles,
-// but no longer need room for a redundant status caption.
+// Allow chapter markers to clear the preceding three-line lesson title.
 const CHAPTER_GAP = 40;
 const NODE_WIDTH = 148;
 const MAP_BOTTOM_PADDING = 32;
@@ -60,12 +53,10 @@ export function getAdventureScrollDuration(distance: number) {
   return Math.round(Math.min(5200, Math.max(1500, Math.abs(distance) * 1.25)));
 }
 
-function pointFor(index: number, width: number, isAncientGreece: boolean) {
+function pointFor(index: number, width: number, chapterOffset: number) {
   // Mirror the turns to create a winding trail, but keep every 148pt label
   // within the map even on narrow devices.
   const lane = [0.27, 0.69, 0.72, 0.31][index % 4];
-  const chapterOffset = isAncientGreece
-    ? chapterStarts.filter(start => start <= index).length * CHAPTER_GAP : 0;
   return { x: Math.round(width * lane), y: 75 + index * NODE_SPACING + chapterOffset };
 }
 
@@ -88,7 +79,7 @@ function AndroidLockedCheckpoint({ pressScale: _pressScale,
 
 export default function SubcategoryScreen({
   category, subcategory, lessons, onBack, onOpenLesson,
-  completedLessonIds, inProgressLessonIds, progressLoaded,
+  completedLessonIds, inProgressLessonIds, preferredLessonId, progressLoaded,
 }: Props) {
   const { width: viewportWidth } = useWindowDimensions();
   const scrollRef = useAnimatedRef<ScrollViewInstance>();
@@ -101,9 +92,13 @@ export default function SubcategoryScreen({
   const [mapContentHeight, setMapContentHeight] = useState(0);
   const [reduceMotion, setReduceMotion] = useState<boolean | null>(null);
   const [atlasSize, setAtlasSize] = useState<{ width: number; height: number } | null>(null);
+  const [chaptersOpen, setChaptersOpen] = useState(false);
+  const [selectedChapterId, setSelectedChapterId] = useState<string | null>(null);
   const autoFocusedRef = useRef<string | null>(null);
   const userInteractedRef = useRef(false);
   const path = useMemo(() => getSubcategoryPath(lessons, subcategory.id), [lessons, subcategory.id]);
+  const chapters = useMemo(() => getPathChapters(path, subcategory.id), [path, subcategory.id]);
+  const chaptersByStart = useMemo(() => new Map(chapters.map(chapter => [chapter.startIndex, chapter])), [chapters]);
   const completedIds = useMemo(() => new Set(completedLessonIds), [completedLessonIds]);
   const inProgressIds = useMemo(() => new Set(inProgressLessonIds), [inProgressLessonIds]);
   const completed = useMemo(() => path.reduce((count, lesson) => count + Number(completedIds.has(lesson.id)), 0), [path, completedIds]);
@@ -115,26 +110,52 @@ export default function SubcategoryScreen({
   const nextIndex = useMemo(() => {
     const available = (lesson: Lesson, index: number) =>
       accessByIndex[index].unlocked && !completedIds.has(lesson.id);
+    const selected = chapters.find(chapter => chapter.startLessonId === selectedChapterId);
+    if (selected) {
+      const availableInChapter = (lesson: Lesson, index: number) =>
+        index >= selected.startIndex && index < selected.endIndex && available(lesson, index);
+      const startedInChapter = path.findIndex((lesson, index) =>
+        inProgressIds.has(lesson.id) && availableInChapter(lesson, index),
+      );
+      if (startedInChapter >= 0) return startedInChapter;
+      const nextInChapter = path.findIndex(availableInChapter);
+      if (nextInChapter >= 0) return nextInChapter;
+    }
+    if (preferredLessonId && chapters.length > 1) {
+      const preferred = path.findIndex((lesson, index) => lesson.id === preferredLessonId && available(lesson, index));
+      if (preferred >= 0) return preferred;
+    }
     const started = path.findIndex((lesson, index) =>
       inProgressIds.has(lesson.id) && available(lesson, index),
     );
     return started >= 0 ? started : path.findIndex(available);
-  }, [path, accessByIndex, completedIds, inProgressIds]);
+  }, [path, accessByIndex, chapters, completedIds, inProgressIds, preferredLessonId, selectedChapterId]);
   const nextLesson = path[nextIndex];
-  const isAncientGreece = subcategory.id === "ancient-greece";
   const mapWidth = Math.max(1, Math.min(420, viewportWidth - 40));
   // Labels can extend slightly past the 148pt checkpoint touch target without
   // crossing the map edge, even in the outermost 27% / 72% lanes.
   const labelWidth = Math.min(170, mapWidth * 0.51);
-  const points = useMemo(() => path.map((_lesson, index) => pointFor(index, mapWidth, isAncientGreece)), [path, mapWidth, isAncientGreece]);
+  const points = useMemo(() => {
+    let chapterOffset = 0;
+    return path.map((_lesson, index) => {
+      if (index > 0 && chaptersByStart.has(index)) chapterOffset += CHAPTER_GAP;
+      return pointFor(index, mapWidth, chapterOffset);
+    });
+  }, [path, mapWidth, chaptersByStart]);
   const mapHeight = points.length ? points[points.length - 1].y + 115 : 0;
-  const segments = useMemo(() => points.slice(1).map((point, index) => ({
-    d: segmentBetween(points[index], point),
-    done: completedIds.has(path[index].id) &&
-      completedIds.has(path[index + 1].id),
-    toNext: path[index + 1].id === nextLesson?.id &&
-      completedIds.has(path[index].id),
-  })), [points, path, completedIds, nextLesson?.id]);
+  const mapReady = mapViewportHeight > 0 &&
+    mapContentHeight + 2 >= mapHeight + MAP_BOTTOM_PADDING;
+  const segments = useMemo(() => points.flatMap((point, index) => {
+    if (index === 0 || chaptersByStart.has(index)) return [];
+    const destinationId = path[index].id;
+    const previousCompleted = completedIds.has(path[index - 1].id);
+    return [{
+      destinationId,
+      d: segmentBetween(points[index - 1], point),
+      done: previousCompleted && completedIds.has(destinationId),
+      toNext: previousCompleted && destinationId === nextLesson?.id,
+    }];
+  }), [points, path, chaptersByStart, completedIds, nextLesson?.id]);
   const progressPercent = path.length ? Math.round(completed / path.length * 100) : 0;
 
   useEffect(() => {
@@ -162,18 +183,39 @@ export default function SubcategoryScreen({
       : target;
   };
 
+  const closeChapters = () => setChaptersOpen(false);
+  const jumpToChapter = (index: number) => {
+    setSelectedChapterId(path[index].id);
+    const target = getAdventureEntryOffset(points[index].y, mapHeight, mapViewportHeight);
+    const animated = reduceMotion === false;
+    userInteractedRef.current = true;
+    closeChapters();
+    scheduleOnUI(() => {
+      "worklet";
+      cancelAnimation(scrollPosition);
+      scrollTo(scrollRef, 0, target, animated);
+    });
+  };
+
   // The Continue card stays pinned. After progress and map measurements are
   // ready, focus once on the next checkpoint. Dragging before hydration wins.
   useEffect(() => {
-    if (!progressLoaded || reduceMotion === null || !mapViewportHeight ||
-      mapContentHeight < mapViewportHeight ||
-      mapContentHeight + 2 < mapHeight + MAP_BOTTOM_PADDING ||
+    if (!progressLoaded || reduceMotion === null || !mapReady || mapContentHeight < mapViewportHeight ||
       !points.length ||
       autoFocusedRef.current === subcategory.id || userInteractedRef.current) return;
     autoFocusedRef.current = subcategory.id;
     scrollToCurrent(!reduceMotion);
-  }, [progressLoaded, reduceMotion, mapViewportHeight, mapContentHeight,
+  }, [progressLoaded, reduceMotion, mapReady, mapViewportHeight, mapContentHeight,
     subcategory.id, nextIndex, mapHeight, path.length]);
+
+  const chapterOptions = chaptersOpen ? chapters.map(({ endIndex, ...chapter }) => ({
+    ...chapter,
+    lessonCount: endIndex - chapter.startIndex,
+    completedCount: progressLoaded
+      ? path.slice(chapter.startIndex, endIndex).filter(lesson => completedIds.has(lesson.id)).length
+      : null,
+    current: progressLoaded && nextIndex >= chapter.startIndex && nextIndex < endIndex,
+  })) : [];
 
   return (
     <View testID="subcategory-adventure-path" style={styles.screen}
@@ -193,8 +235,7 @@ export default function SubcategoryScreen({
           hitSlop={8}>
           <Text style={styles.backText}>‹ ΠΙΣΩ</Text>
         </MotionPressable>
-        <Text testID="adventure-category-title" style={styles.categoryTitle}
-          numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+        <Text testID="adventure-category-title" accessibilityRole="header" style={styles.categoryTitle}>
           {category.title.toLocaleUpperCase("el-GR")}
         </Text>
         <View style={styles.headerMark} accessible={false}>
@@ -240,6 +281,16 @@ export default function SubcategoryScreen({
           </View>
         </AtlasContinueCard> : null}
 
+      {chapters.length > 1 ? (
+        <Pressable testID="adventure-chapters" accessibilityRole="button" accessibilityLabel="Κεφάλαια"
+          accessibilityState={{ expanded: chaptersOpen, disabled: !mapReady }} disabled={!mapReady}
+          onPress={() => setChaptersOpen(true)}
+          style={({ pressed }) => [styles.chapterTrigger, pressed && styles.chapterTriggerPressed]}>
+          <Text style={styles.chapterTriggerText}>Κεφάλαια</Text>
+          <Text accessible={false} importantForAccessibility="no" style={styles.chapterTriggerText}>▾</Text>
+        </Pressable>
+      ) : null}
+
       {isTesting && path.length > 1 ?
         <Text style={styles.devHint}>Δοκιμή: όλοι οι σταθμοί ξεκλείδωτοι.</Text> : null}
 
@@ -268,21 +319,21 @@ export default function SubcategoryScreen({
           <Svg width={mapWidth} height={mapHeight} style={styles.pathSvg} pointerEvents="none">
             {/* An engraved double stroke keeps the path visible on sea and land.
                 The short glow is static: no per-segment animations or extra layers. */}
-            {segments.map((segment, index) => (
-              <Path key={"route-etch-" + index} d={segment.d} fill="none"
+            {segments.map(segment => (
+              <Path key={"route-etch-" + segment.destinationId} d={segment.d} fill="none"
                 stroke="#BBA889" strokeWidth={17} strokeLinecap="round" opacity={0.16} />
             ))}
-            {segments.map((segment, index) => (
-              <Path key={"route-base-" + index} d={segment.d} fill="none"
+            {segments.map(segment => (
+              <Path key={"route-base-" + segment.destinationId} d={segment.d} fill="none"
                 stroke="#101929" strokeWidth={13} strokeLinecap="round" opacity={0.94} />
             ))}
-            {segments.map((segment, index) =>
+            {segments.map(segment =>
               segment.done || segment.toNext ?
-                <Path key={"route-halo-" + index} d={segment.d} fill="none"
+                <Path key={"route-halo-" + segment.destinationId} d={segment.d} fill="none"
                   stroke={segment.done ? "#3F9A7C" : "#AD9FFB"} strokeWidth={8}
                   strokeLinecap="round" opacity={segment.done ? 0.20 : 0.25} /> : null)}
-            {segments.map((segment, index) => (
-              <Path key={"route-line-" + index} d={segment.d} fill="none"
+            {segments.map(segment => (
+              <Path key={"route-line-" + segment.destinationId} d={segment.d} fill="none"
                 stroke={segment.done ? "#2E9A7E" : segment.toNext ? "#A89BFF" : "#82778F"}
                 strokeWidth={segment.done ? 4.5 : segment.toNext ? 3.5 : 2.8}
                 strokeLinecap="round"
@@ -298,7 +349,7 @@ export default function SubcategoryScreen({
             const started = inProgressIds.has(lesson.id) && !done;
             const disabled = !progressLoaded || !access.unlocked;
             const active = progressLoaded && nextLesson?.id === lesson.id;
-            const chapter = isAncientGreece ? ancientGreeceChapters[index] : undefined;
+            const chapter = chaptersByStart.get(index);
             // Locked destinations have no press feedback. On Android they
             // should not each mount Reanimated shared values, worklets and
             // entrance bookkeeping inside a long scrollable path.
@@ -308,7 +359,8 @@ export default function SubcategoryScreen({
               <View key={lesson.id} style={[styles.stopPosition, {
                 left: point.x - NODE_WIDTH / 2, top: point.y - 36,
               }]}>
-                {chapter ? <Text style={styles.chapterBadge}>{chapter}</Text> : null}
+                {chapter ? <Text accessibilityRole="header" accessibilityLabel={chapter.title}
+                  style={styles.chapterBadge}>{"ΚΕΦΑΛΑΙΟ " + chapter.number}</Text> : null}
                 <NodePressable pressScale={0.96} testID={"adventure-node-" + lesson.id}
                   style={styles.nodePressable}
                   onPress={() => onOpenLesson(lesson.id)} disabled={disabled}
@@ -349,6 +401,10 @@ export default function SubcategoryScreen({
             </View>
           </Animated.ScrollView>
         </View>}
+      {chaptersOpen ? (
+        <AdventureChapterPicker chapters={chapterOptions} animated={reduceMotion === false}
+          canJump={mapReady} onClose={closeChapters} onSelect={jumpToChapter} />
+      ) : null}
     </View>
   );
 }
@@ -385,6 +441,13 @@ const styles = StyleSheet.create({
     fontWeight: "900", lineHeight: 19,
   },
   progressCount: { color: "#C9C3E0", fontSize: 12, fontWeight: "900" },
+  chapterTrigger: {
+    alignSelf: "flex-end", flexDirection: "row", alignItems: "center", gap: 8,
+    minHeight: 44, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1,
+    borderColor: "#62597D", backgroundColor: "#1B2034",
+  },
+  chapterTriggerText: { color: colors.accentLight, fontSize: 13, fontWeight: "800" },
+  chapterTriggerPressed: { backgroundColor: "#302A48" },
   map: { alignSelf: "center", position: "relative", marginTop: 2 },
   pathSvg: { position: "absolute", top: 0, left: 0 },
   stopPosition: { position: "absolute", width: NODE_WIDTH, alignItems: "center" },

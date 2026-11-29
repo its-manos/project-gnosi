@@ -5,6 +5,7 @@ import type { ImageResizeMode, StyleProp, ViewStyle } from "react-native";
 import ResilientImage, { ImageStatusPlaceholder } from "./ResilientImage";
 import { remoteImageCandidates } from "../utils/commonsImage";
 import { bundledLessonImages } from "../data/bundledLessonImages";
+import { astronomyRemoteImageUrls } from "../data/astronomyRemoteImages";
 import { commonsFilename, isCommonsFilePath, resolveCommonsThumbnail } from "../utils/commonsImageResolver";
 import { colors } from "../theme";
 
@@ -18,39 +19,51 @@ type Props = {
   onDimensions?: (size: { width: number; height: number }) => void;
 };
 type Resolution = { uri: string; url: string | null; failed: boolean };
-type LoadState = { url: string; status: "loading" | "loaded" | "error" };
+type LoadState = { url: string; status: "loading" | "loaded" | "error"; usingFallback?: boolean };
 
 /**
- * Android Wikimedia thumbnails use Expo Image/Glide. Fresco's native Image
- * returned HTTP 403 for the same CDN URL that Expo Image loaded on-device.
- * Non-Wikimedia images and bundled assets continue through ResilientImage.
+ * Android Wikimedia thumbnails and direct Astronomy images use Expo Image.
+ * Fresco's native Image returned HTTP 403 for a Wikimedia CDN URL that
+ * Expo Image loaded on-device.
  */
-function AndroidWikimediaThumbnail({ url, ...props }: Props & { url: string }) {
+function ExpoRemoteImage({ url, fallbackUrl, fallbackToNative, ...props }: Props & {
+  url: string;
+  fallbackUrl?: string;
+  fallbackToNative?: boolean;
+}) {
   const [lastLoad, setLastLoad] = useState<LoadState>({ url, status: "loading" });
-  const status = lastLoad.url === url ? lastLoad.status : "loading";
-  // Read identification headers from the original Commons FilePath request:
-  // direct thumb.wikimedia.org URLs are not given headers by remoteImageCandidates.
+  const current = lastLoad.url === url ? lastLoad : undefined;
+  const status = current?.status ?? "loading";
+  const usingFallback = current?.usingFallback ?? false;
+  const requestUrl = usingFallback && fallbackUrl ? fallbackUrl : url;
+  // Preserve application identification for direct and redirected Wikimedia requests.
   const headers = props.uri ? remoteImageCandidates(props.uri)[0]?.headers : undefined;
+
+  if (status === "error" && fallbackToNative) return <ResilientImage {...props} />;
 
   return <View style={[styles.frame, props.style]}>
     <ExpoImage
-      key={url}
-      source={{ uri: url, ...(headers ? { headers } : {}) }}
+      key={requestUrl}
+      source={{ uri: requestUrl, ...(headers ? { headers } : {}) }}
       contentFit={props.resizeMode === "contain" ? "contain" : props.resizeMode === "stretch" ? "fill" : "cover"}
       cachePolicy="memory-disk"
       style={styles.image}
       accessible={Boolean(props.accessibilityLabel)}
       accessibilityLabel={props.accessibilityLabel}
       onLoad={event => {
-        setLastLoad({ url, status: "loaded" });
+        setLastLoad({ url, status: "loaded", usingFallback });
         const { width, height } = event.source;
         if (Number.isFinite(width) && Number.isFinite(height) && width > 0 && height > 0) {
           props.onDimensions?.({ width, height });
         }
       }}
       onError={event => {
-        console.warn(`[ΓΝΩΣΗ] Expo Image failed to load Wikimedia thumbnail: ${url}`, event.error);
-        setLastLoad({ url, status: "error" });
+        if (!usingFallback && fallbackUrl && fallbackUrl !== url) {
+          setLastLoad({ url, status: "loading", usingFallback: true });
+          return;
+        }
+        console.warn(`[ΓΝΩΣΗ] Expo Image failed to load: ${requestUrl}`, event.error);
+        setLastLoad({ url, status: "error", usingFallback });
       }}
     />
     {status === "loading" ? <View pointerEvents="none" style={styles.loadingBadge}
@@ -62,10 +75,12 @@ function AndroidWikimediaThumbnail({ url, ...props }: Props & { url: string }) {
   </View>;
 }
 
-/** Android-only workaround for Wikimedia's 403 responses on redirect endpoints. */
+/** Route verified Astronomy images directly and resolve other Commons thumbnails on Android. */
 export default function ResolvedCommonsImage(props: Props) {
   const uri = props.uri?.trim() ?? "";
-  const resolve = Platform.OS === "android" && isCommonsFilePath(uri) && !bundledLessonImages[uri];
+  const bundled = bundledLessonImages[uri];
+  const astronomyUrl = bundled ? undefined : astronomyRemoteImageUrls[uri];
+  const resolve = !bundled && !astronomyUrl && Platform.OS === "android" && isCommonsFilePath(uri);
   const [resolution, setResolution] = useState<Resolution | null>(null);
 
   useEffect(() => {
@@ -82,13 +97,18 @@ export default function ResolvedCommonsImage(props: Props) {
     return () => { active = false; };
   }, [uri, resolve]);
 
+  if (astronomyUrl) {
+    const fallbackUrl = astronomyUrl !== uri ? remoteImageCandidates(uri)[0]?.uri : undefined;
+    return <ExpoRemoteImage key={uri} {...props} url={astronomyUrl} fallbackUrl={fallbackUrl}
+      fallbackToNative={astronomyUrl === uri} />;
+  }
   if (!resolve) return <ResilientImage {...props} />;
   if (resolution?.uri === uri) {
     if (resolution.failed || !resolution.url) {
       // Don't re-request the known-failing Commons redirect URLs after an API failure.
       return <ResilientImage {...props} uri={null} />;
     }
-    return <AndroidWikimediaThumbnail {...props} url={resolution.url} />;
+    return <ExpoRemoteImage {...props} url={resolution.url} />;
   }
   // Reserved frame prevents jumps in article scroll position while metadata loads.
   return <View style={[styles.placeholder, props.style]} accessible accessibilityRole="image"

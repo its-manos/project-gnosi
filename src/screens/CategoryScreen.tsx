@@ -12,8 +12,8 @@ import { getAtlasCategoryProgress, getAtlasRegionProgress } from "../utils/categ
 
 type Props = {
   category: Category;
-  subcategories: Subcategory[];
-  lessons: Lesson[];
+  subcategories: readonly Subcategory[];
+  lessons: readonly Lesson[];
   completedLessonIds: string[];
   inProgressLessonIds: string[];
   progressLoaded: boolean;
@@ -89,8 +89,7 @@ export default function CategoryScreen({
           hitSlop={8}>
           <Text style={styles.backText}>‹ ΠΙΣΩ</Text>
         </MotionPressable>
-        <Text testID="category-atlas-title" style={styles.categoryTitle}
-          numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+        <Text testID="category-atlas-title" accessibilityRole="header" style={styles.categoryTitle}>
           {category.title.toLocaleUpperCase("el-GR")}
         </Text>
         <View style={styles.headerMark} accessible={false}>
@@ -147,7 +146,7 @@ export default function CategoryScreen({
         </AtlasContinueCard>
       ) : null}
 
-      <View testID="category-atlas-map-viewport" style={styles.mapViewport}
+      {mapRegions.length > 0 ? <View testID="category-atlas-map-viewport" style={styles.mapViewport}
         onLayout={event => {
           const { width, height } = event.nativeEvent.layout;
           if (width <= 0 || height <= 0) return;
@@ -164,7 +163,12 @@ export default function CategoryScreen({
             />
           </View>
         ) : null}
-      </View>
+      </View> : (
+        <MotionView entranceDelay={75} testID="category-atlas-empty" style={styles.emptyWorld}>
+          <Text accessibilityRole="header" style={styles.emptyTitle}>Τα μαθήματα ετοιμάζονται</Text>
+          <Text style={styles.emptyDescription}>{category.description}</Text>
+        </MotionView>
+      )}
     </View>
   );
 }
@@ -188,6 +192,13 @@ const styles = StyleSheet.create({
   },
   headerMark: { width: 66, minHeight: 44, justifyContent: "center", alignItems: "flex-end" },
   sparkle: { color: colors.accentLight, fontSize: 22 },
+  emptyWorld: {
+    width: "100%", maxWidth: 420, alignSelf: "center", marginTop: 12,
+    padding: 18, gap: 8, borderWidth: 1, borderColor: "#494565",
+    borderRadius: 16, backgroundColor: "#20243A",
+  },
+  emptyTitle: { color: colors.text, fontWeight: "800", fontSize: 19, lineHeight: 25 },
+  emptyDescription: { color: colors.textBody, fontSize: 14, lineHeight: 22 },
   cardCategory: {
     flex: 1, color: colors.accentLight, fontSize: 13, lineHeight: 19,
     fontWeight: "900", letterSpacing: 0.15,

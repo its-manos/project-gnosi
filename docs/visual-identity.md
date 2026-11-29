@@ -22,12 +22,13 @@ Gnosi uses original faceted illustrations as its shared visual identity. Player 
 | Τεχνολογία | Microchip |
 | Γεωγραφία & Κοινωνία | Navigation compass |
 | Δύσκολη Ιστορία | Sealed archive folder |
+| Φιλοσοφία | Open book with ivory pages and a brass ribbon bookmark |
 
 The orrery is a decorative symbol, not an instructional astronomical diagram. Exact scientific relationships belong in the lesson's verified diagrams and text.
 
 ## Asset delivery
 
-The category illustrations live under `assets/category-world-icons/faceted/`. `CategoryArtworkIcons` statically requires the seven WebP files and `categoryIconMap` supplies the same illustrations to Home, Category headers and onboarding. Use the existing dimensions, `contentFit="contain"`, zero transition and memory caching. Keep route IDs, card sizing, labels, touch targets and animations independent of the artwork.
+The category illustrations live under `assets/category-world-icons/faceted/`. `CategoryArtworkIcons` statically requires the WebP files and `categoryIconMap` supplies the same illustrations to Home, Category headers and onboarding. Use the existing dimensions, `contentFit="contain"`, zero transition and memory caching. Keep route IDs, card sizing, labels, touch targets and animations independent of the artwork.
 
 Exports fit the transparent subject to 176px, add an 8px transparent margin on all sides, and encode a 192×192 WebP at quality 85, alpha quality 100 and effort 6. These assets cover the app's compact category icons without decoding large source artwork. The previous set remains in the repository; only the faceted set is referenced by the current category registry.
 
@@ -38,6 +39,15 @@ The built-in image generator created each category illustration using its previo
 Shared prompt: reillustrate the established category motif with the character's bold faceted polygon language, large angular colour planes, clean edges, matte illustrated surfaces and restrained warm highlights. Center a standalone subject on true transparency, readable at 40–64px. Use midnight navy, muted teal, lavender, warm ivory and antique brass with subject-specific accents. Exclude typography, frames, scenery, external shadows, photorealism, material grain, shiny 3D rendering, glow and excessive tiny decoration.
 
 Individual subjects: warm limestone Ionic column; brass orrery with central sun and eight planets; sage/teal luna moth; ivory/terracotta/indigo Oni mask with brass horns; indigo/lavender microchip with brass pins; brass compass with teal face and cream/lavender needle; layered parchment archive with tied cord and terracotta wax seal.
+
+The Philosophy icon was generated using the built-in ImageGen tool and exported as `faceted/gnosi_philosophy.webp`.
+
+<details>
+<summary>Philosophy generation prompt</summary>
+
+Create one original small category illustration for the ΓΝΩΣΗ mobile learning app, the Philosophy knowledge world. Canvas square with genuine alpha transparency. Show an OPEN BOOK as the single dominant silhouette, viewed from slightly above at a quiet three-quarter angle, a deep midnight-navy and muted teal cover, warm ivory pages with large flat matte planes, and one small antique-brass ribbon bookmark. No writing, no lines suggesting readable words, no text, no other objects. Match the existing Gnosi Midnight Atlas object language: hand-shaped precise faceted planes, few large angular facets, crisp compact outline, modest warm highlights and deep, cool edge shadows, readable when reduced to 40px. Keep book centered with breathing space; no frame, scenery, surface, glow, cast shadow or gradient, genuine transparent cutout. This is a flat illustrated collectible, not a vector logo or shiny 3D render.
+
+</details>
 
 Device review should compare Home and all Category headers at small and large text sizes, with attention to silhouette, contrast, consistent optical size and clear subject recognition.
 

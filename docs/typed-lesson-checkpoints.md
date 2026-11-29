@@ -10,9 +10,11 @@ Existing lesson records continue to use `checkpointAnswers[index]: number` for p
 
 The existing Spot the Mistake and Fill in the Blank formats continue to accept older numeric-only attempts, reconstructing their `option-N` identifiers.
 
+Weekly review and the practice drill from lesson results use the reader's cards and scoring rules for typed questions. Multiple select requires the complete set of correct choices, in any order. Weekly review stores its existing numeric outcome for compatibility with saved results, mastery, XP and sync. The mistake history records the actual submitted response when it is wrong.
+
 ## Authoring
 
-Keep the existing `LessonQuestion` identity, paragraph checkpoint, `answers`, `correctIndex`, explanation, sources and difficulty. Add exactly one `presentation` object for a nonstandard interaction. The legacy choice answer must remain a meaningful standalone question: `answers` and `correctIndex` are still the fallback visible in older weekly review and provide the numeric compatibility score. Do **not** use nonsensical placeholders purely to satisfy the numeric schema.
+Keep the existing `LessonQuestion` identity, paragraph checkpoint, `answers`, `correctIndex`, explanation, sources and difficulty. Add one `presentation` object for a typed interaction. Preserve meaningful legacy options for older clients and numeric compatibility. For multiple select, use the displayed choices as `answers`, put the complete key in `correctIndices`, and set `correctIndex` to one of those indices for the numeric outcome.
 
 New typed presentations:
 
@@ -52,7 +54,7 @@ Avoid changing an existing question's meaning merely to switch formats. For an e
 - All existing completed lesson IDs, immutable activity events, reward ledger entries, historical XP and bookmarks stay unchanged.
 - A changed presentation changes the editorial `quizFingerprint`, so incompatible **in-progress attempts for that lesson** may be dropped from active resume. This prevents old single-choice answers from being silently treated as multi-part answers; it does **not** delete completed-history records.
 - The numeric slot is only a score/weekly-review projection. For rich formats, the original selected set/order/mapping is held in `typedCheckpointAnswers`. Never reconstruct a rich answer from a numeric slot.
-- The older weekly mistake review still uses the canonical multiple-choice question wording/options. Before publishing new types in a lesson, verify the fallback is pedagogically equivalent; full typed weekly-review playback is separate follow-up work.
+- Saved weekly results retain the score recorded by the client that submitted them. Current clients grade new submissions using the authored format.
 - Older installed clients do not understand the new typed sidecar and may discard it when rewriting synchronized progress. Keep rollout gated until supported app versions are in use, or migrate/version the sync protocol before broad release.
 - A **development-only, local-state article pilot** is accessible from Daily Quiz → "Δοκίμασε τα νέα είδη ερωτήσεων (dev)" → "Δοκίμασε τα νέα είδη μέσα σε άρθρο (dev)". It uses a temporary copy of the Ancient Athens article with Multiple Select, Ordering and Matching checkpoints, without writing `LearningStore` progress/XP/completion or enabling reports for synthetic content. The production catalogue is unchanged. This is for Android/iOS reader QA only; do not publish these synthetic questions as editorial content.
 
@@ -62,6 +64,8 @@ Avoid changing an existing question's meaning merely to switch formats. For an e
 npm run typecheck
 npm run test:typed-lesson-audio
 npm run test:typed-lesson-integration
+node scripts/test-weekly-review.cjs
+node scripts/test-lesson-mistakes.cjs
 node scripts/test-reader-pilot.cjs
 node scripts/test-learning-backup.cjs
 node scripts/test-editorial-compatibility.cjs

@@ -1,9 +1,9 @@
-import type { Lesson, LessonQuestion } from "../data/lessons";
+import type { LessonQuiz, LessonQuestion } from "../data/lessons";
 import type { GeneralKnowledgeQuestion } from "../data/questions";
 import { contentVersion, evaluateAnswer } from "./engine";
 import type { ChoiceQuestion } from "./types";
 
-export function adaptLessonQuestion(lesson: Lesson, index: number): ChoiceQuestion {
+export function adaptLessonQuestion(lesson: LessonQuiz, index: number): ChoiceQuestion {
   const question: LessonQuestion | undefined = lesson.questions[index];
   if (!question) throw new Error("unknown_question");
   const id = question.id ?? `lesson:${lesson.id}:q${index + 1}`;
@@ -30,7 +30,7 @@ export function adaptDailyQuestion(question: GeneralKnowledgeQuestion): ChoiceQu
  * Never change lesson.question IDs or historical answer slots.
  */
 export function adaptInteractiveLessonQuestion(
-  lesson: Lesson, index: number,
+  lesson: LessonQuiz, index: number,
 ): import("./types").BuiltinQuizQuestion | null {
   const question = lesson.questions[index];
   const format = question?.presentation;
@@ -73,7 +73,7 @@ export function adaptInteractiveLessonQuestion(
  * shadow is used for historical XP, completion and mistake summaries only.
  * The original typed value is persisted separately for accurate restoration.
  */
-export function projectInteractiveLessonAnswer(lesson: Lesson, index: number, value: unknown): number | null {
+export function projectInteractiveLessonAnswer(lesson: LessonQuiz, index: number, value: unknown): number | null {
   const question = lesson.questions[index];
   if (!question?.presentation) return null;
   const typed = adaptInteractiveLessonQuestion(lesson, index);
@@ -94,7 +94,7 @@ export function projectInteractiveLessonAnswer(lesson: Lesson, index: number, va
  * render as their original string IDs. The richer types must have typed saves.
  */
 export function restoreInteractiveLessonAnswer(
-  lesson: Lesson, index: number, numeric: number | undefined,
+  lesson: LessonQuiz, index: number, numeric: number | undefined,
   typed?: import("./types").QuizAnswer,
 ): unknown {
   if (numeric === undefined) return undefined;

@@ -29,8 +29,8 @@ const stubs={react,'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'Fragment'},'react
 const {lessons}=load('src/data/lessons.ts');
 const {getSubcategoryPath}=load('src/utils/lessonPath.ts');
 const Screen=load('src/screens/ResultsScreen.tsx',stubs).default;
-const [lesson,next,locked]=getSubcategoryPath(lessons,'ancient-greece').slice(3,6);
-assert.deepEqual([lesson.id,next.id,locked.id],['greek-chronology','greek-geography-seas','aegean-bronze-age']);
+const [lesson,next,chapterStart,locked]=getSubcategoryPath(lessons,'ancient-greece').slice(3,7);
+assert.deepEqual([lesson.id,next.id,chapterStart.id,locked.id],['greek-chronology','greek-geography-seas','aegean-bronze-age','minoan-crete']);
 assert.equal(lesson.questions.length,4,'results fixture requires an actual four-question lesson');
 const nodes=t=>t&&typeof t==='object'?[t,...[t.props?.children].flat(Infinity).flatMap(nodes)]:[];
 const text=t=>typeof t==='string'||typeof t==='number'?String(t):Array.isArray(t)?t.map(text).join(''):t&&typeof t==='object'?text(t.props?.children):'';
@@ -131,8 +131,9 @@ const Chart=load('src/components/LessonResultChart.tsx',{...stubs,'react-native-
 for(const correct of [0,1,3,4]){const graph=Chart({correct,total:4,label:'Αυτή η προσπάθεια'});assert.ok(graph.props.accessibilityLabel.includes(`${correct} από 4`));for(const circle of nodes(graph).filter(n=>n.type==='Circle'&&n.props.strokeDasharray))assert.ok(!circle.props.strokeDasharray.includes('NaN'));assert.equal(nodes(graph).filter(n=>n.type==='Circle').length,correct?2:1);}
 // Full-catalogue access rules also apply when only a later lesson was bookmarked.
 const Saved=load('src/screens/SavedLessonsScreen.tsx',stubs).default;
-const base={lessons:[locked],catalogue:lessons,completedLessonIds:[],inProgressLessonIds:[],progressLoaded:true,onBack(){},onOpenLesson(){},onRemoveSavedLesson(){}};
-tree=Saved(base);assert.ok(virtualCards(tree).find(n=>n.type==='LessonCard').props.lockedReason.includes(next.title));
+const base={lessons:[locked],completedLessonIds:[],inProgressLessonIds:[],progressLoaded:true,onBack(){},onOpenLesson(){},onRemoveSavedLesson(){}};
+tree=Saved({...base,lessons:[chapterStart]});assert.equal(virtualCards(tree).find(n=>n.type==='LessonCard').props.lockedReason,undefined);
+tree=Saved(base);assert.ok(virtualCards(tree).find(n=>n.type==='LessonCard').props.lockedReason.includes(chapterStart.title));
 tree=Saved({...base,inProgressLessonIds:[locked.id]});assert.equal(virtualCards(tree).find(n=>n.type==='LessonCard').props.lockedReason,undefined);
 // Adventure-path layout and unlock behavior are independently covered by test-home-layout and test-lesson-path.
 const Card=load('src/components/LessonCard.tsx',{...stubs,'./LessonCover':{__esModule:true,default:'Cover'}}).default;

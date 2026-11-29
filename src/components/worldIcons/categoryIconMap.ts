@@ -8,6 +8,7 @@ import {
   GeographyWorldIcon,
   HistoryWorldIcon,
   NatureWorldIcon,
+  PhilosophyWorldIcon,
   ScienceWorldIcon,
   TechnologyWorldIcon,
   type WorldIconId,
@@ -21,6 +22,7 @@ export const categoryWorldIcons: Record<WorldIconId, typeof HistoryWorldIcon> = 
   culture: CultureWorldIcon,
   geography: GeographyWorldIcon,
   "difficult-history": DifficultHistoryWorldIcon,
+  philosophy: PhilosophyWorldIcon,
 };
 
 export function getCategoryWorldIcon(categoryId: string) {

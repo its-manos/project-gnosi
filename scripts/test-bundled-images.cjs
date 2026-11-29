@@ -19,7 +19,7 @@ function load(file, imports = {}) {
   vm.runInNewContext(code, { module: mod, exports: mod.exports, console, require: id => {
     if (id in imports) return imports[id];
     const resolved = path.normalize(path.join(path.dirname(file), id));
-    if (/\.(?:jpe?g|png)$/i.test(id)) {
+    if (/\.(?:jpe?g|png|webp)$/i.test(id)) {
       const filePath = path.resolve(root, resolved);
       assert.ok(filePath.startsWith(path.resolve(root, 'assets') + path.sep), `bundled image stays under assets/: ${resolved}`);
       const bytes = fs.readFileSync(filePath);
@@ -29,6 +29,10 @@ function load(file, imports = {}) {
         assert.equal(bytes.toString('ascii', 12, 16), 'IHDR', `PNG has IHDR: ${resolved}`);
         assert.ok(bytes.readUInt32BE(16) > 0 && bytes.readUInt32BE(20) > 0, `PNG has positive dimensions: ${resolved}`);
         assert.equal(bytes.subarray(-8).toString('hex'), '49454e44ae426082', `PNG ends with IEND: ${resolved}`);
+      } else if (/\.webp$/i.test(id)) {
+        assert.equal(bytes.toString('ascii', 0, 4), 'RIFF', `WebP uses the RIFF container: ${resolved}`);
+        assert.equal(bytes.toString('ascii', 8, 12), 'WEBP', `valid WebP signature: ${resolved}`);
+        assert.equal(bytes.readUInt32LE(4) + 8, bytes.length, `complete WebP container: ${resolved}`);
       } else {
         assert.ok(bytes.subarray(0, 3).equals(Buffer.from([255, 216, 255])), `valid JPEG header: ${resolved}`);
         assert.ok(bytes.includes(Buffer.from([255, 218])), `JPEG has start-of-scan marker: ${resolved}`);
@@ -55,7 +59,7 @@ const figures = Object.values(inlineArticleMedia).flat().map(figure => figure.ur
 const urls = [...new Set([...covers, ...figures])];
 const bundledUrls = urls.filter(urlIsBundled);
 const remoteUrls = urls.filter(url => !urlIsBundled(url));
-const originalDiagrams = figures.filter(url => typeof url === 'string' && /^#gnosi-(?:diagram|supplementary)-[a-z0-9-]+$/.test(new URL(url).hash));
+const originalImages = urls.filter(url => typeof url === 'string' && /^#gnosi-(?:cover|diagram|supplementary)-[a-z0-9-]+$/.test(new URL(url).hash));
 
 function httpsUrl(value, context) {
   assert.equal(typeof value, 'string', `${context}: URL is a string`);
@@ -70,16 +74,15 @@ function httpsUrl(value, context) {
 
 assert.ok(urls.length > 0 && bundledUrls.length > 0 && remoteUrls.length > 0, 'catalogue has both bundled and remote images');
 assert.equal(new Set(assets).size, assets.length, 'bundled paths are unique');
-assert.equal(assets.length, Object.keys(bundledLessonImages).length, 'each bundle entry resolves to a checked JPEG/PNG');
+assert.equal(assets.length, Object.keys(bundledLessonImages).length, 'each bundle entry resolves to a checked image');
 for (const [url, source] of Object.entries(bundledLessonImages)) {
   httpsUrl(url, 'bundled source key');
   assert.ok(Number.isInteger(source) && source > 0, `bundled source is a native image asset: ${url}`);
 }
 for (const url of urls) httpsUrl(url, `catalogue image ${url}`);
-for (const url of originalDiagrams) {
-  assert.ok(urlIsBundled(url), `original Gnosi diagram must remain locally bundled: ${url}`);
-}
-assert.ok(originalDiagrams.length > 0, 'original Gnosi diagrams are checked');
+assert.ok(originalImages.length > 0, 'original Gnosi images are checked');
+assert.deepEqual(Object.keys(bundledLessonImages).sort(), [...originalImages].sort(),
+  'only original Gnosi lesson images are packaged; all third-party images load remotely');
 for (const url of remoteUrls) {
   const parsed = httpsUrl(url, 'remote image');
   const candidates = remoteImageCandidates(url);
@@ -132,9 +135,11 @@ const restart = () => { slots = []; cursor = 0; };
 const getImage = tree => nodes(tree).find(node => node.type === 'Image');
 const loading = tree => nodes(tree).some(node => node.type === 'Spinner');
 const errorPlaceholder = tree => nodes(tree).find(node => typeof node.type === 'function' && node.type.name === 'ImageStatusPlaceholder');
-const bundled = bundledUrls.find(url => url.startsWith(commonsPrefix)) ?? bundledUrls[0];
+const bundled = bundledUrls[0];
 const remoteCommons = remoteUrls.find(url => url.startsWith(commonsPrefix));
+const directRemote = covers.find(url => url.startsWith('https://assets.science.nasa.gov/'));
 assert.ok(remoteCommons, 'at least one catalogue Commons URL uses remote delivery');
+assert.ok(directRemote, 'a catalogue NASA cover uses direct remote delivery');
 
 // Packaged assets win even when the key is an HTTPS URL.
 restart();
@@ -201,13 +206,12 @@ try {
   tree = render(remoteCommons);
   assert.equal(getImage(tree).props.source.uri, remoteImageCandidates(remoteCommons)[0].uri, 'returning to remote URI resets fallback attempt');
 
-  // A future non-Commons image keeps its original HTTPS URL and fails once.
+  // A real non-Commons cover keeps its direct HTTPS URL and fails once.
   restart();
-  const future = 'https://example.org/future.jpg';
-  tree = render(future);
-  assert.equal(getImage(tree).props.source.uri, future, 'non-Commons remote images keep direct URI');
+  tree = render(directRemote);
+  assert.equal(getImage(tree).props.source.uri, directRemote, 'non-Commons remote images keep direct URI');
   getImage(tree).props.onError({ nativeEvent: { error: 'HTTP 404' } });
-  tree = render(future);
+  tree = render(directRemote);
   assert.equal(warnings.length, 2, 'non-Commons remote failure does not retry');
   assert.ok(errorPlaceholder(tree), 'non-Commons failure has placeholder');
 
@@ -231,5 +235,5 @@ for (const missing of [null, undefined, '', '   ']) {
 }
 
 console.log(`Hybrid image delivery passed: ${urls.length} unique catalogue URLs (${bundledUrls.length} bundled, ${remoteUrls.length} remote); ` +
-  `${assets.length} local JPEG/PNG assets verified; ${originalDiagrams.length} original diagram references remain local; ` +
+  `${assets.length} local JPEG, PNG and WebP assets verified; all ${originalImages.length} original image references remain local; ` +
   'HTTPS candidates, Commons fallback, bundled priority, URI changes, dimensions and error/missing placeholders checked. Native rendering mocked.');

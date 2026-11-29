@@ -5,14 +5,16 @@ function compile(file,imports={}) {
  const m={exports:{}};const code=ts.transpileModule(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,jsx:ts.JsxEmit.ReactJSX}}).outputText;
  vm.runInNewContext(code,{module:m,exports:m.exports,console,setTimeout,clearTimeout,setInterval,clearInterval,__DEV__:true,require:id=>{if(id in imports)return imports[id];if(id.startsWith('.')){const target=path.normalize(path.join(path.dirname(file),id));return compile(fs.existsSync(path.join(__dirname,'..',target+'.ts'))?target+'.ts':target+'.tsx');}throw Error(id);}});return m.exports;
 }
-const data=compile('src/data/lessons.ts',{'./additionalLessons':compile('src/data/additionalLessons.ts'),'./catalogueExpansion':compile('src/data/catalogueExpansion.ts'),'./architectureLessons':compile('src/data/architectureLessons.ts'),'./astronomyLessons':compile('src/data/astronomyLessons.ts'),'./worldHistoryLessons':compile('src/data/worldHistoryLessons.ts')});
+const {load}=require('./helpers/load-typescript.cjs');
+const data=load('src/data/lessons.ts');
+const history=load('src/data/lessonHistory.ts');
 const progress=compile('src/utils/lessonProgress.ts');
 const {quizFingerprint}=compile('src/utils/learningActivity.ts');
-const backup=compile('src/utils/learningBackup.ts',{'../data/lessons':data,'./lessonProgress':progress});
-const legacy=compile('src/utils/legacyLearning.ts',{'../data/lessons':data,'./lessonProgress':progress});
-const doc=compile('src/utils/syncDocument.ts',{'../data/lessons':data,'./learningBackup':backup});
-const {LearningStore}=compile('src/state/LearningStore.ts',{'../data/lessons':data,'../utils/learningBackup':backup,'../utils/legacyLearning':legacy,'../utils/syncDocument':doc});
-const [a,b,c]=data.lessons;
+const backup=compile('src/utils/learningBackup.ts',{'../data/lessonHistory':history,'./lessonProgress':progress});
+const legacy=compile('src/utils/legacyLearning.ts',{'../data/lessonHistory':history,'./lessonProgress':progress});
+const doc=compile('src/utils/syncDocument.ts',{'../data/lessonHistory':history,'./learningBackup':backup});
+const {LearningStore}=compile('src/state/LearningStore.ts',{'../data/lessonHistory':history,'../utils/learningBackup':backup,'../utils/legacyLearning':legacy,'../utils/syncDocument':doc});
+const a=data.lessons[0], b=history.lessonQuizById.get('world-universe-earth'), c=data.lessons[1];
 const typedAdapter=compile('src/quiz/adapters.ts',{'./engine':compile('src/quiz/engine.ts')});
 const plain=x=>JSON.parse(JSON.stringify(x));
 const empty=()=>({schemaVersion:1,completedIds:[],savedIds:[],attempts:{}});
@@ -101,7 +103,7 @@ function state(s) {return s.getSnapshot();}
   };
   const react={useMemo,useRef:init=>{const i=cursor++;if(!(i in slots))slots[i]={current:init};return slots[i];},useState:init=>{const i=cursor++;if(!(i in slots))slots[i]=typeof init==='function'?init():init;return[slots[i],v=>{slots[i]=typeof v==='function'?v(slots[i]):v;}];},useEffect:(fn,d)=>{const i=cursor++;if(!deps[i]||d.some((v,j)=>v!==deps[i][j])){deps[i]=d;effects.push(fn);}}};
   const session={useLearningSession:()=>({store:s}),useLearningSnapshot:()=>s.getSnapshot()};
-  const m=compile(file,{react,'../data/lessons':data,'../utils/legacyLearning':legacy,'../utils/lessonProgress':progress,'../state/LearningSession':session});const invoke=Object.values(m)[0];
+  const m=compile(file,{react,'../data/lessonHistory':history,'../utils/legacyLearning':legacy,'../utils/lessonProgress':progress,'../state/LearningSession':session});const invoke=Object.values(m)[0];
   return ()=>{cursor=0;const result=invoke();const run=effects;effects=[];for(const e of run)e();return result;};
  }
  const pilotTyped=i=>a.questions[i].presentation?.type==='multiple-select'?[...a.questions[i].presentation.correctIndices]:undefined;

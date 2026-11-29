@@ -1,15 +1,14 @@
 import { calculateChoiceResults } from "../quiz/engine";
-import { lessons } from "../data/lessons";
+import { lessonQuizById } from "../data/lessonHistory";
 import { getInlineQuestionCount } from "./lessonProgress";
 import { quizFingerprint } from "./learningActivity";
 import type { BackupAttempt } from "./learningBackup";
 type SavedLessonAttempts = Record<string, BackupAttempt>;
-function countInlineQuestions(id: string) { const lesson = lessons.find(l => l.id === id); return lesson ? getInlineQuestionCount(lesson) : 0; }
 export function calculateScore(
   lessonId: string,
   checkpointAnswers: Record<number, number>
 ): number {
-  const lesson = lessons.find((item) => item.id === lessonId);
+  const lesson = lessonQuizById.get(lessonId);
   if (!lesson) return 0;
 
   return calculateChoiceResults(lesson.questions, checkpointAnswers).correctCount;
@@ -28,8 +27,7 @@ export function parseCompletedLessonIds(value: string | null): string[] {
       return [];
     }
 
-    const knownIds = new Set(lessons.map((lesson) => lesson.id));
-    return [...new Set(parsed.filter((id: string) => knownIds.has(id)))];
+    return [...new Set(parsed.filter((id: string) => lessonQuizById.has(id)))];
   } catch {
     return [];
   }
@@ -49,7 +47,7 @@ export function parseSavedAttempts(
     const validAttempts: SavedLessonAttempts = {};
 
     for (const [lessonId, rawAttempt] of Object.entries(parsed)) {
-      const lesson = lessons.find((item) => item.id === lessonId);
+      const lesson = lessonQuizById.get(lessonId);
       if (!lesson || !isRecord(rawAttempt)) continue;
 
       const replayOfCompletedLesson = rawAttempt.replayOfCompletedLesson === true;
@@ -63,7 +61,7 @@ export function parseSavedAttempts(
       const rawAnswers = rawAttempt.checkpointAnswers;
       if (!isRecord(rawAnswers)) continue;
 
-      const maxInlineQuestions = countInlineQuestions(lessonId);
+      const maxInlineQuestions = getInlineQuestionCount(lesson);
       const checkpointAnswers: Record<number, number> = {};
 
       for (const [rawIndex, rawAnswer] of Object.entries(rawAnswers)) {

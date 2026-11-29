@@ -456,3 +456,21 @@ G. Edward Johnson / Wikimedia Commons · CC BY 4.0
 
 - Attribution/licence page: https://commons.wikimedia.org/wiki/File:Observation_deck_view_Thingvellir_Iceland_2026-02-06_06-08-21.jpg
 - Original request URL: https://commons.wikimedia.org/wiki/Special:FilePath/Observation%20deck%20view%20Thingvellir%20Iceland%202026-02-06%2006-08-21.jpg?width=1200
+
+## phi-16-socrates-cover.jpg
+
+Jastrow / Wikimedia Commons · Public domain
+
+- Object: marble portrait of Socrates, Museo Pio-Clementino, Vatican Museums, Inv. 314.
+- Attribution/licence page: https://commons.wikimedia.org/wiki/File:Socrates_Pio-Clementino_Inv314.jpg
+- Original image: https://upload.wikimedia.org/wikipedia/commons/9/92/Socrates_Pio-Clementino_Inv314.jpg
+- App asset resized and recompressed without cropping.
+
+## phi-16-euthyphro-manuscript.jpg
+
+John the Calligrapher · Bodleian Libraries / Wikimedia Commons · Public domain
+
+- Object: first page of Plato's Euthyphro, MS. E. D. Clarke 39, folio 1r, 895 CE.
+- Attribution/licence page: https://commons.wikimedia.org/wiki/File:Clarke_Plato_page_1_recto.jpg
+- Original image: https://upload.wikimedia.org/wikipedia/commons/7/75/Clarke_Plato_page_1_recto.jpg
+- App asset resized and recompressed without cropping.

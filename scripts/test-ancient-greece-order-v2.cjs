@@ -47,16 +47,17 @@ assert.deepEqual(Array.from(lessonPaths['ancient-greece']),expected,'the approve
 const seq=getSubcategoryPath(lessons,'ancient-greece');
 assert.deepEqual(seq.map(x=>x.id),expected,'catalogue resolves the same IDs exactly once');
 assert.deepEqual(getSubcategoryPath([...lessons].reverse(),'ancient-greece').map(x=>x.id),expected,'path independent of catalogue ordering');
+const chapterStarts=new Set([0,5,11,18,24]);
 for(let i=0;i<seq.length;i++){
  const l=seq[i];
  const access=getLessonAccess(l,lessons,[]);
  assert.equal(access.position,i+1,'slot '+(i+1));
  assert.equal(access.total,30);
- assert.equal(access.prerequisite?.id,seq[i-1]?.id??undefined,'prerequisite for '+l.id);
- assert.equal(access.unlocked,i===0,'locked without prerequisites except first');
+ assert.equal(access.prerequisite?.id,chapterStarts.has(i)?undefined:seq[i-1].id,'prerequisite for '+l.id);
+ assert.equal(access.unlocked,chapterStarts.has(i),'each chapter opens with its first lesson');
  assert.ok(getLessonAccess(l,lessons,[l.id]).unlocked,'previously completed lesson remains open: '+l.id);
  if(i>0){
-  assert.ok(getLessonAccess(l,lessons,[seq[i-1].id]).unlocked,'preceding lesson unlocks: '+l.id);
+  if(!chapterStarts.has(i))assert.ok(getLessonAccess(l,lessons,[seq[i-1].id]).unlocked,'preceding lesson unlocks: '+l.id);
   assert.equal(getNextPathLesson(seq[i-1],lessons,[seq[i-1].id])?.id,l.id,'next lesson from '+seq[i-1].id);
  }
 }
@@ -69,7 +70,7 @@ for(const id of formerlyCompleted){
  assert.ok(getLessonAccess(lessons.find(l=>l.id===id),lessons,backup.completedIds).unlocked,'completed lesson accessible: '+id);
 }
 assert.deepEqual(backup.savedIds.slice().sort(),['antikythera-gears','hellenistic-kingdoms-cities'].sort());
-assert.ok(getLessonAccess(seq[24],lessons,backup.completedIds).unlocked,'new Hellenistic slot unlocked by prior Alexander completion');
+assert.ok(getLessonAccess(seq[24],lessons,[]).unlocked,'the Hellenistic chapter is open with no prior completions');
 assert.equal(getNextPathLesson(seq[23],lessons,backup.completedIds)?.id,'hellenistic-kingdoms-cities','old pathway progresses into the first uncompleted new slot');
 assert.ok(getLessonAccess(seq[26],lessons,[],['greek-images-sculpture']).unlocked,'previously in-progress lesson stays accessible');
 // No lesson content, question IDs, XP, saved records, or sync payloads are transformed.

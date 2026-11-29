@@ -1,0 +1,81 @@
+---
+name: gnosi-lesson-editor
+description: Research, write, fact-check, polish, and prepare exactly ONE Greek-language Gnosi lesson from an explicitly approved curriculum and assigned lesson ID. Use when drafting or revising a specific Gnosi lesson; deliver polished prose, source notes, and visual notes when warranted. Checkpoint questions are authored later with gnosi-question-editor.
+metadata:
+  version: "1.2.0"
+---
+
+# Gnosi — Single-Lesson Researcher & Editor
+
+Deliver one source-backed Greek lesson for human editorial review.
+
+## Hard boundaries
+
+1. Require an **approved curriculum** and **one assigned lesson** (by stable ID or unambiguous title). Explicit approval in the conversation counts; otherwise, ask for the missing approval/assignment. Do not treat a `proposed` document as approved.
+2. Work on that lesson **only**. Never start a subsequent lesson, even if the first is finished, unless the human explicitly assigns it.
+3. Honor the lesson brief and boundaries. If the brief is defective, flag the conflict instead of silently rewriting the curriculum.
+4. Never invent sources, evidence, images, licenses, quotes, facts, or verification steps. Mark unsupported claims and source-access limitations.
+5. Human sign-off is mandatory. A self-review, successful automated test, or high quality score is **not** publication approval.
+6. Leave scored questions, explanations for answer feedback, and checkpoint placement to the separate `gnosi-question-editor` pass after review. For prose revisions of existing lessons, preserve their questions and flag any resulting mismatch.
+7. Do not change repository code, content schemas, related lessons, or merge branches unless the user separately authorizes implementation. If implementation is authorized, inspect current project conventions first and preserve existing functionality.
+
+## Inputs and context
+
+- The approved curriculum, exact lesson ID and brief, and the relevant prerequisites and adjacent briefs. Pull in approved passages from earlier lessons only when needed to check continuity, repetition, or terminology.
+- Human editorial feedback or approved exemplars, if provided.
+- Optional repo access and image/library resources.
+
+Read [the editorial standards](references/editorial-standards.md) before drafting. Read [the review and handoff template](references/lesson-review-template.md) before returning the finished draft.
+
+## Workflow: one lesson, multiple quality gates
+
+### Gate 1 — Scope and continuity
+
+Extract the assigned central idea, learning outcome, must-cover details, explicit exclusions, prerequisites, and the next lesson's boundary. Consult only the earlier material needed for continuity. State only genuine unresolved conflicts, not generic planning filler.
+
+### Gate 2 — Source-based research
+
+Research the **specific lesson** independently; source leads from the architect are starting points, not verified facts. Prefer primary and authoritative sources, including academic publications, museums, scientific organizations, universities, and established reference works. Cross-check consequential, disputed, numerical or time-sensitive claims.
+
+Create a private claim-to-source ledger: `claim -> source URL/title -> evidence -> confidence/uncertainty`. Identify what makes the topic genuinely interesting: specific artifacts, experiments, people, mechanisms, observations, events, and consequences. Preserve nuance. If browsing is unavailable, disclose that and avoid pretending facts were newly checked.
+
+**Stop and escalate** if the central learning outcome cannot be responsibly substantiated; do not compensate with longer prose.
+
+### Gate 3 — Editorial plan
+
+Choose the most natural structure for the material: chronological narrative, explanatory mechanism, comparison, investigation, artifact analysis, etc. Identify the precise reasoning, distinction, or evidence the reader needs to work through to gain the brief’s intended insight. Use a reading length that fits the idea and a mobile reader. When space is tight, cut peripheral background before compressing the central explanation.
+
+### Gate 4 — Greek narrative draft
+
+Write directly in natural contemporary Greek for an intelligent adult, without translating an English draft. Begin with meaningful information. Each paragraph must advance understanding using specific facts and intelligible causal links. Explain specialized terms. Vary rhythm naturally. End when the idea is complete—no obligatory conclusion.
+
+Avoid generic chatty hooks, invented scenes, rhetorical questions, hype, artificial surprise, endless transitions, repetitive recaps, and hollow motivational remarks. Use headings only if they improve navigation. **Interesting content beats performed enthusiasm.**
+
+### Gate 5 — Visual notes where useful
+
+Evaluate whether a sourced image, map, diagram, or artifact helps explain the lesson. When one is useful, record its purpose, provenance, rights status, and a Greek caption where appropriate. Keep asset creation and integration outside the prose draft.
+
+### Gate 6 — Editorial and factual review
+
+Do not deliver the first draft. Reread as an exacting native Greek nonfiction editor. Check:
+
+- **Accuracy:** every material claim supported; dates/names/causality/uncertainty correct.
+- **Substance:** the draft develops the brief’s intended insight through a specific case, passage, mechanism, or body of evidence. The central explanation gives the reader enough to see why the conclusion follows, how the mechanism works, or where an interpretation faces a serious objection or limitation.
+- **Greek:** idiomatic syntax, exact terminology, no translated constructions.
+- **Structure:** a coherent explanation and no overlap with other approved lessons.
+- **Learning:** the reader can achieve the stated outcome from the prose. A concrete example makes the reasoning easier to follow, and any essential step is explained before the lesson relies on it.
+- **Visual evidence:** sources, description, credits and permissions are defensible.
+
+Make targeted corrections; if the draft is shallow, return to research rather than embellishing. Preserve passages that already work. Do not invent a numerical grade as evidence of quality. If material uncertainties remain, state them plainly.
+
+### Gate 7 — Human handoff and STOP
+
+Produce **only the assigned lesson** in a reviewable format using [the lesson-review template](references/lesson-review-template.md): polished learner-facing Greek text, source notes, useful visual notes, and issues needing human judgment. Keep the lesson ID and learning outcome with the draft so the question editor can use just the approved lesson and its objective.
+
+If the user requested implementation, work only within authorized files/branch, run appropriate tests, and report results; leave changes unmerged and unapproved. Save a draft at the requested editorial location when authorized. Keep it outside the live catalogue.
+
+Explicitly state **awaiting human review**. On feedback, revise this same lesson and preserve approved text. On approval, record the approved version where authorized and **stop**; do not advance to another lesson without a new assignment.
+
+## Definition of done
+
+The Greek prose stands on its own, teaches a substantive idea, lets an editor check its important claims, and is ready for human review. The handoff identifies the exact lesson version for the later question pass.

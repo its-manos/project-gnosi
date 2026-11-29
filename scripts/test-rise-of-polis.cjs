@@ -21,8 +21,8 @@ assert.deepEqual(inlineArticleMedia[l.id].map(x=>x.afterParagraphId),['polis-11'
 assert.ok(inlineArticleMedia[l.id].every(x=>x.creditUrl.includes('commons.wikimedia.org/wiki/File:')&&x.resizeMode==='contain'));
 const seq=pathUtils.getSubcategoryPath(lessons,'ancient-greece');
 assert.equal(seq[10].id,'geometric-greece');assert.equal(seq[11].id,l.id);assert.equal(seq[12].id,'greek-settlements-networks');assert.equal(seq[13].id,'sparta-society');assert.equal(seq[14].id,'athens-who-voted');
-assert.equal(pathUtils.getLessonAccess(l,lessons,[]).unlocked,false);
-assert.equal(pathUtils.getLessonAccess(l,lessons,['geometric-greece']).unlocked,true);
+assert.equal(pathUtils.getLessonAccess(l,lessons,[]).unlocked,true);
+assert.equal(pathUtils.getLessonAccess(l,lessons,[]).prerequisite,null);
 assert.equal(pathUtils.getLessonAccess(seq[10],lessons,['palace-collapse']).unlocked,true);
 assert.equal(pathUtils.getLessonAccess(l,lessons,[l.id]).unlocked,true);
 console.log('Rise of polis structural, checkpoint, media and access tests passed (Node only).');

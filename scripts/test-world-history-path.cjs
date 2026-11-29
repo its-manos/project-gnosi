@@ -7,10 +7,16 @@ require.extensions['.ts'] = (module, file) => module._compile(ts.transpileModule
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
 }).outputText, file);
 const root = path.resolve(__dirname, '..');
-const { lessons, subcategories } = require(root + '/src/data/lessons.ts');
-const { worldHistoryLessons } = require(root + '/src/data/worldHistoryLessons.ts');
-const { worldHistoryArticleMedia } = require(root + '/src/data/worldHistoryMedia.ts');
-const { getSubcategoryPath, getLessonAccess, getNextPathLesson } = require(root + '/src/utils/lessonPath.ts');
+const { subcategories } = require(root + '/src/data/lessons.ts');
+const { lessons, archivedPath, imageMappingSource } = require('./helpers/historical-reading.cjs');
+const { worldHistoryLessons } = require(root + '/content/archive/reading/worldHistoryLessons.ts');
+const { worldHistoryArticleMedia } = require(root + '/content/archive/reading/worldHistoryMedia.ts');
+const { load } = require('./helpers/load-typescript.cjs');
+const { lessonPaths, lessonPathChapters } = load('src/data/lessonPaths.ts');
+const { archivedLessonPaths } = load('content/archive/reading/lessonPaths.ts');
+const { getLessonAccess, getNextPathLesson } = load('src/utils/lessonPath.ts', {
+  '../data/lessonPaths': { lessonPaths: { ...lessonPaths, ...archivedLessonPaths }, lessonPathChapters },
+});
 const { getParagraphCount, getInlineQuestionCount, getResumeParagraphNumber } = require(root + '/src/utils/lessonProgress.ts');
 const { quizFingerprint } = require(root + '/src/utils/learningActivity.ts');
 const { lessonReview } = require(root + '/src/utils/lessonReview.ts');
@@ -27,7 +33,7 @@ assert.deepEqual(lessons.filter(l=>oldIds.has(l.id)).map(l=>l.id),before.map(l=>
   'all 61 historical lesson IDs retain their relative catalogue order');
 assertPremergeCurriculum(lessons);
 assert.ok(subcategories.some(s => s.id === 'world-history' && s.categoryId === 'history'));
-const sequence = getSubcategoryPath([...lessons].reverse(), 'world-history');
+const sequence = archivedPath('world-history');
 assert.equal(sequence.length, 22);
 assert.equal(sequence[0].id, 'world-introduction');
 assert.equal(sequence.at(-1).id, 'world-connected-present');
@@ -35,7 +41,7 @@ assert.equal(sequence.reduce((sum, l) => sum + l.questions.length, 0), 88);
 assert.equal(sequence[sequence.findIndex(l => l.id === 'world-empires') + 1].id, 'pompeii-everyday-life');
 assert.equal(sequence[sequence.findIndex(l => l.id === 'world-beliefs') + 1].id, 'silk-roads-ideas');
 const positions = [0, 0, 0, 0];
-const imageMap = fs.readFileSync(root + '/src/data/bundledLessonImages.ts', 'utf8');
+const imageMap = imageMappingSource();
 for (const l of worldHistoryLessons) {
   assert.equal(l.categoryId, 'history'); assert.equal(l.subcategoryId, 'world-history');
   assert.equal(getParagraphCount(l), 8); assert.equal(getInlineQuestionCount(l), 4);

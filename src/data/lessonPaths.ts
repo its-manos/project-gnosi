@@ -1,27 +1,23 @@
 // Stable editorial order. New lessons are appended until explicitly placed here.
 export const lessonPaths: Record<string, readonly string[]> = {
   "ancient-greece": ["ancient-athens", "greek-world-not-a-country", "greek-history-through-evidence", "greek-chronology", "greek-geography-seas", "aegean-bronze-age", "minoan-crete", "mycenaean-palaces", "linear-b-decipherment", "palace-collapse", "geometric-greece", "rise-of-polis", "greek-settlements-networks", "sparta-society", "athens-who-voted", "athens-law-courts", "greek-war-hoplites", "greek-sanctuaries-games", "persian-wars-greek-world", "athenian-empire", "peloponnesian-war", "greek-crises-fourth-century", "macedon-philip", "alexander-conquests-context", "hellenistic-kingdoms-cities", "greek-stage-tragedy", "greek-images-sculpture", "greek-philosophy-in-context", "greek-science-knowledge", "antikythera-gears"],
-  "world-history": ["world-introduction", "world-universe-earth", "world-life", "world-humans", "world-farming", "world-cities-writing", "world-bronze-networks", "world-empires", "pompeii-everyday-life", "world-beliefs", "silk-roads-ideas", "world-medieval-networks", "world-many-centres", "world-mongols-plague", "world-ocean-connections", "world-slavery-capital", "world-ideas-revolutions", "world-industry", "world-imperialism-resistance", "world-world-wars", "world-cold-war-decolonization", "world-connected-present"],
-  "brain-perception": ["perception-eyes-not-cameras", "perception-blind-spot", "perception-color-context", "perception-depth-two-eyes", "perception-gestalt-whole", "perception-inattentional-blindness", "perception-expectations", "perception-multitasking", "perception-hidden-whole"],
-  "geology-hidden-earth": ["geology-introduction", "geology-what-is-rock", "geology-rock-cycle", "geology-deep-time", "geology-fossil-evidence"],
-  mythology: ["osiris-afterlife"],
-  space: ["astronomy-introduction", "astronomy-sky-motion", "moon-phases-not-shadow", "astronomy-solar-system", "why-mars-is-red", "orbit-continuous-fall", "astronomy-light", "astronomy-stars", "astronomy-galaxies", "astronomy-expanding-universe", "astronomy-exoplanet-evidence"],
-  "human-body": ["sleep-and-memory", "dna-cell-instructions"],
-  physics: ["sound-to-brain", "blue-sky-red-sunset"],
-  wildlife: ["octopus-intelligence", "migration-rest-stops"],
-  oceans: ["life-at-hydrothermal-vents", "corals-are-animals", "whales-nutrient-pump"],
-  ecosystems: ["flowers-hidden-couriers", "fungi-under-forest"],
-  "artificial-intelligence": ["how-language-models-generate-text", "ai-bias-context"],
-  internet: ["what-happens-when-you-open-a-website", "dns-address-book", "public-private-keys"],
-  inventions: ["printing-before-gutenberg", "transistor-small-switch"],
-  architecture: ["architecture-introduction", "architecture-reading-drawings", "architecture-space-light", "architecture-structure", "architecture-materials", "architecture-climate", "architecture-city", "architecture-reuse"],
-  "visual-arts": ["impressionism-and-light", "lascaux-looking-back"],
-  music: ["jazz-conversation", "blues-beyond-sadness"],
-  cinema: ["editing-builds-meaning", "foley-invisible-performance"],
-  countries: ["iceland-two-plates", "netherlands-room-for-water"],
-  "unusual-places": ["dead-sea-changing-lake", "caves-water-carves"],
-  societies: ["uruk-city-landscape", "city-boundaries-counting"],
-  "genocide-memory": ["holocaust-evidence-exclusion"],
-  "colonialism-slavery": ["atlantic-slavery-records", "congo-colonial-memory"],
-  "power-exclusion": ["eugenics-scientific-authority", "dictatorship-censorship-greece"],
+  space: ["astronomy-introduction", "moon-synchronous-rotation", "AST-02", "AST-03", "AST-04", "AST-05", "AST-06"],
+};
+
+// Each chapter starts a new sequence of lessons.
+export const lessonPathChapters: Partial<Record<string, readonly {
+  startLessonId: string;
+  title: string;
+}[]>> = {
+  "ancient-greece": [
+    { startLessonId: "ancient-athens", title: "Ο ελληνικός κόσμος και οι πηγές" },
+    { startLessonId: "aegean-bronze-age", title: "Το Αιγαίο της Εποχής του Χαλκού" },
+    { startLessonId: "rise-of-polis", title: "Η εποχή των πόλεων" },
+    { startLessonId: "persian-wars-greek-world", title: "Πόλεμοι και ηγεμονίες" },
+    { startLessonId: "hellenistic-kingdoms-cities", title: "Ελληνιστικός κόσμος, τέχνη και γνώση" },
+  ],
+  space: [
+    { startLessonId: "astronomy-introduction", title: "Ο ουρανός και η Σελήνη" },
+    { startLessonId: "AST-04", title: "Βαρύτητα και τροχιές" },
+  ],
 };

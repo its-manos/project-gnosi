@@ -1,12 +1,12 @@
 import { LEGACY_REWARD_RULES } from "./rules";
-import type { Lesson } from "../data/lessons";
+import type { LessonQuiz } from "../data/lessons";
 import type { DailyChallengeHistoryEntry } from "../utils/dailyChallengeHistory";
 import { lessonQuizMatches, type CompletionEvents } from "../utils/learningActivity";
 import { type WeeklyAnswers, weeklyPlan } from "../utils/weeklyReview";
 import { adaptLessonQuestion } from "../quiz/adapters";
 import { hasReward, type RewardLedger } from "./rewards";
 /** Frozen v1 credit. Missing receipts from old clients are credited only once. */
-export function migrateLearningRewards(catalogue: readonly Lesson[], completed: readonly string[], events: CompletionEvents, reviews: WeeklyAnswers, previous: RewardLedger = {}): RewardLedger {
+export function migrateLearningRewards(catalogue: readonly LessonQuiz[], completed: readonly string[], events: CompletionEvents, reviews: WeeklyAnswers, previous: RewardLedger = {}): RewardLedger {
   const ledger = { ...previous }, first = new Map<string, CompletionEvents[string]>();
   for (const [, event] of Object.entries(events).sort(([aId, a], [bId, b]) => a.at - b.at || aId.localeCompare(bId))) if (!first.has(event.lessonId)) first.set(event.lessonId, event);
   for (const id of new Set([...completed, ...first.keys()])) {

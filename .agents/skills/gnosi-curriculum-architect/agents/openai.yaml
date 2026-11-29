@@ -1,0 +1,4 @@
+interface:
+  display_name: "Gnosi Curriculum Architect"
+  short_description: "Build a source-backed Greek curriculum and lesson briefs"
+  default_prompt: "Use $gnosi-curriculum-architect to research this subject and propose a sequenced Gnosi curriculum and lesson briefs for review."

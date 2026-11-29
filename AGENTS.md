@@ -9,6 +9,12 @@
 - Questions and historical compatibility live in **src/quiz/**, XP in **src/gamification/** and knowledge reviews in **src/knowledge/**. Do not bypass the shared scoring/session model.
 - The image pipeline is hybrid: **src/data/bundledLessonImages.ts** maps local Metro assets; **ResilientImage** and **ResolvedCommonsImage** handle remote loading and Android Wikimedia compatibility. Preserve attribution manifests.
 
+## Reading catalogue
+
+- Run `npm run --silent content:index` for category IDs. Add a category, then a subcategory, then an optional lesson ID after `--` to narrow the output. For example, `npm run --silent content:index -- science space AST-02` returns the source file and line range for that lesson.
+- For content work, start with this index and read only the relevant source range and approved curriculum brief. **content/archive/reading/** and **src/data/retiredLessonQuizzes.ts** are needed for archive and compatibility work.
+- For new lessons, follow the batch review workflow in **docs/guided-content-standard.md**. Deliver one HTML file with the complete lessons, embedded images and inline questions for editorial approval. Integrate the approved lessons together, then check the batch in the app.
+
 ## Visual identity
 
 Use the approved faceted illustration language in **docs/visual-identity.md** for new UI artwork. Player characters and category objects share crisp silhouettes, restrained angular shading and the Midnight Atlas palette. Reuse **categoryIconMap** for category illustrations and bundle compact transparent WebP assets through the existing image renderer.

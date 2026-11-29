@@ -1,0 +1,4 @@
+interface:
+  display_name: "Gnosi Lesson Question Editor"
+  short_description: "Write Greek lesson checkpoints across six reader formats"
+  default_prompt: "Use $gnosi-question-editor to review these Gnosi checkpoints and choose the reader format that best tests each objective."

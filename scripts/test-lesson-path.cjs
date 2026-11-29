@@ -24,19 +24,24 @@ function harness(store){
  const ids=Object.values(paths.lessonPaths).flat();assert.equal(ids.length,data.lessons.length);assert.equal(new Set(ids).size,data.lessons.length);
  assert.deepEqual([...ids].sort(),plain(data.lessons.map(l=>l.id).sort()));
  let initial=0;
- for(const sub of data.subcategories){
+ let expectedInitial=0;
+ for(const sub of load('src/data/readingCatalogue.ts').readingSubcategories){
   const sequence=paths.getSubcategoryPath(data.lessons,sub.id);assert.ok(sequence.length);
+  const starts=new Set([0,...paths.getPathChapters(sequence,sub.id).map(chapter=>chapter.startIndex)]);
+  expectedInitial+=starts.size;
   assert.deepEqual(plain(paths.getSubcategoryPath([...data.lessons].reverse(),sub.id)),plain(sequence),'order independent of catalogue input');
   sequence.forEach((lesson,i)=>{
    const access=paths.getLessonAccess(lesson,data.lessons,[]);if(access.unlocked)initial++;
-   assert.equal(access.unlocked,i===0);assert.equal(access.position,i+1);
-   if(i){assert.equal(access.prerequisite.id,sequence[i-1].id);assert.ok(paths.getLessonAccess(lesson,data.lessons,[sequence[i-1].id]).unlocked);}
+   const isEntry=starts.has(i);
+   assert.equal(access.unlocked,isEntry);assert.equal(access.position,i+1);
+   if(isEntry)assert.equal(access.prerequisite,null);
+   else{assert.equal(access.prerequisite.id,sequence[i-1].id);assert.ok(paths.getLessonAccess(lesson,data.lessons,[sequence[i-1].id]).unlocked);}
    assert.ok(paths.getLessonAccess(lesson,data.lessons,[lesson.id]).unlocked,'existing completion always accessible');
    assert.ok(paths.getLessonAccess(lesson,data.lessons,[],[lesson.id]).unlocked,'old unfinished attempt remains accessible');
   });
   const finished=sequence.map(l=>l.id);assert.equal(paths.getNextPathLesson(sequence.at(-1),data.lessons,finished),null);
  }
- assert.equal(initial,data.subcategories.length,'every subcategory has an independent starting point');
+ assert.equal(initial,expectedInitial,'only the regular and chapter starting points are unlocked');
  const sequence=paths.getSubcategoryPath(data.lessons,'ancient-greece'),[first,second,third,fourth]=sequence;
  const memory=new Map([['@gnosi/sync-device-id','pathtest']]);
  const storage={getItem:async key=>memory.get(key)??null,setItem:async(key,value)=>{memory.set(key,value);}};
@@ -71,6 +76,25 @@ function harness(store){
  const resumed=harness(reopened);let old=resumed();old.openLesson(third.id);old=resumed();assert.equal(old.screen,'lesson');assert.equal(old.checkpointAnswers[0],third.questions[0].correctIndex);
  assert.ok(!paths.getLessonAccess(fourth,data.lessons,old.completedLessonIds,old.inProgressLessonIds).unlocked,'started predecessor is insufficient');
  const other=new LearningStore('different-account',storage);stores.push(other);await other.start();assert.ok(!paths.getLessonAccess(second,data.lessons,other.getSnapshot().backup.completedIds).unlocked,'unlock cannot leak between accounts');
+ const freshApp=harness(other);
+ freshApp().openLesson('astronomy-introduction');
+ assert.equal(freshApp().activeLessonId,'astronomy-introduction','the astronomy chapter opens with no reading history');
+ freshApp().openLesson('moon-synchronous-rotation');
+ assert.equal(freshApp().screen,'subcategory','opening astronomy does not skip its first lesson');
+ const retiredBookmark='world-universe-earth';
+ other.setBookmark(retiredBookmark,true);
+ const retiredQuiz=load('src/data/lessonHistory.ts').lessonQuizById.get(retiredBookmark);
+ other.answer(retiredBookmark,{checkpointAnswers:{0:retiredQuiz.questions[0].correctIndex},
+  score:1,updatedAt:Date.now(),replayOfCompletedLesson:false});
+ const beforeRetiredOpen=freshApp();
+ for(const id of [retiredBookmark,'phi-16','astronomy-light','geology-introduction']) {
+  freshApp().openLesson(id);
+  assert.equal(freshApp().screen,beforeRetiredOpen.screen,'retired articles cannot be opened from saved progress');
+  assert.equal(freshApp().activeLessonId,beforeRetiredOpen.activeLessonId);
+ }
+ assert.ok(other.getSnapshot().backup.savedIds.includes(retiredBookmark));
+ assert.equal(other.getSnapshot().backup.attempts[retiredBookmark].score,1);
+ assert.ok(!freshApp().inProgressLessonIds.includes(retiredBookmark),'retired attempts are preserved for sync and absent from reading shortcuts');
  await reopened.resetGuestProgress();assert.ok(!paths.getLessonAccess(second,data.lessons,reopened.getSnapshot().backup.completedIds).unlocked,'reset restores the initial path');
  for(const day of ['2026-10-30','2026-10-31']){
   const picks=discovery.getHomeDiscovery(data.lessons,[],[],day);

@@ -26,9 +26,15 @@ const pathRules = compile('src/utils/lessonPath.ts', {
   './devLessonAccess': { devLessonsUnlocked: () => false },
 });
 const discovery = compile('src/utils/readingDiscovery.ts', { './lessonPath': pathRules });
+const ids = pathRules.lessonPaths['ancient-greece'];
+assert.ok(ids.length >= 20, 'use a genuine long editorial path');
+const catalogue = ids.map((id, index) => ({ id, title: `Lesson ${index + 1}`, categoryId: 'history', subcategoryId: 'ancient-greece' }));
 const common = {
   '../utils/readingDiscovery': discovery,
-  '../utils/lessonPath': pathRules,
+  '../data/readingCatalogue': compile('src/data/readingCatalogue.ts', {
+    '../utils/lessonPath': pathRules,
+    './lessons': { lessons: catalogue, subcategories: [{ id: 'ancient-greece', categoryId: 'history' }] },
+  }),
   'react/jsx-runtime': { jsx, jsxs: jsx },
   'react-native': native,
   '../components/AppBackground': { __esModule: true, default: 'AppBackground' },
@@ -55,14 +61,11 @@ function list(tree, testID, length) {
     'only FlatList may mount image cards');
   return flatList.props;
 }
-const ids = pathRules.lessonPaths['ancient-greece'];
-assert.ok(ids.length >= 20, 'use a genuine long editorial path');
-const catalogue = ids.map((id, index) => ({ id, title: `Lesson ${index + 1}`, categoryId: 'history', subcategoryId: 'ancient-greece' }));
 const opened = [], removed = [], backs = [];
 const base = { completedLessonIds: [ids[0]], inProgressLessonIds: [ids[3]], progressLoaded: true,
   onBack: () => backs.push('back'), onOpenLesson: id => opened.push(id) };
 const saved = [catalogue[0], catalogue[4], catalogue[3]];
-const savedProps = { ...base, lessons: saved, catalogue: [...catalogue].reverse(), onRemoveSavedLesson: id => removed.push(id) };
+const savedProps = { ...base, lessons: saved, onRemoveSavedLesson: id => removed.push(id) };
 const tree = SavedLessonsScreen(savedProps);
 assert.equal(tree.props.testID, 'saved-lessons-screen');
 assert.ok(nodes(tree).some(node => node.type === 'AppBackground'));

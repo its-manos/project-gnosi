@@ -8,7 +8,7 @@ import KnowledgeReviewScreen from "../screens/KnowledgeReviewScreen";
 import { useNavigationAnalytics } from "./useNavigationAnalytics";
 import { parseLearningBackup } from "../utils/learningBackup";
 import { getHomeDiscovery } from "../utils/readingDiscovery";
-import { getLessonAccess, getNextPathLesson, getSubcategoryPath } from "../utils/lessonPath";
+import { getNextOrderedPathLesson } from "../utils/lessonPath";
 import { devLessonsUnlocked, setDevLessonUnlockAll } from "../utils/devLessonAccess";
 import { useAthensDate } from "../hooks/useAthensDate";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -16,7 +16,10 @@ import { ActivityIndicator, Alert, BackHandler, StyleSheet, Text, View } from "r
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { ReactNode } from "react";
 
-import { categories, lessons, subcategories } from "../data/lessons";
+import {
+  getReadingCategoryLessons, getReadingCategorySubcategories, getReadingLessonAccess, getReadingPath,
+  readingCategories, readingCategoriesWithLessons, readingLessonById, readingLessons, readingSubcategories,
+} from "../data/readingCatalogue";
 import { useLearningApp, type AppScreen } from "../hooks/useLearningApp";
 import { useSavedLessons } from "../hooks/useSavedLessons";
 import { useDailyChallengePreferences } from "../hooks/useDailyChallengePreferences";
@@ -54,7 +57,7 @@ export default function AppNavigator() {
   const browseTapOrigin = useRef<AppScreen | null>(null);
   function openWorld(categoryId: string) {
     if (app.screen !== "home" || browseTapOrigin.current === app.screen ||
-      !categories.some(category => category.id === categoryId)) return;
+      !readingCategories.some(category => category.id === categoryId)) return;
     browseTapOrigin.current = app.screen;
     setBrowseEntrance("category");
     app.openCategory(categoryId);
@@ -63,7 +66,7 @@ export default function AppNavigator() {
   function openIsland(subcategoryId: string, categoryId: string) {
     if (app.screen !== "category" || browseTapOrigin.current === app.screen ||
       categoryId !== app.activeCategoryId ||
-      !subcategories.some(region => region.id === subcategoryId && region.categoryId === categoryId)) return;
+      !readingSubcategories.some(region => region.id === subcategoryId && region.categoryId === categoryId)) return;
     browseTapOrigin.current = app.screen;
     setBrowseEntrance("subcategory");
     app.openSubcategory(subcategoryId, categoryId);
@@ -85,13 +88,13 @@ export default function AppNavigator() {
     setLessonPreview(null);
   }
   function previewLesson(id: string) {
-    const lesson = lessons.find(item => item.id === id);
+    const lesson = readingLessonById.get(id);
     if (!lesson) return;
     // Selection must not start a session or change the reader's saved position.
-    if (app.progressLoaded && !getLessonAccess(lesson, lessons, app.completedLessonIds, app.inProgressLessonIds).unlocked) return;
+    if (app.progressLoaded && !getReadingLessonAccess(lesson, app.completedLessonIds, app.inProgressLessonIds).unlocked) return;
     presentLessonPreview({ id });
   }
-  const preview = lessonPreview ? lessons.find(item => item.id === lessonPreview.id) : undefined;
+  const preview = lessonPreview ? readingLessonById.get(lessonPreview.id) : undefined;
   function previewActionLabel() {
     if (lessonPreview?.reread) return "Διάβασε ξανά";
     if (preview && app.lessonAttempts[preview.id]) return "Συνέχεια μαθήματος";
@@ -110,7 +113,7 @@ export default function AppNavigator() {
   const { dailyStore } = useLearningSession();
   const daily = useDailySnapshot();
   const quickQuiz = useQuickQuiz(daily.userId);
-  const hasActivity = app.completedLessonIds.length > 0 || app.inProgressLessonCount > 0 || bookmarks.savedLessonIds.length > 0 || daily.doc.preferences !== null || Object.keys(daily.doc.days).length > 0;
+  const hasActivity = app.completedLessonIds.length > 0 || Object.keys(app.lessonAttempts).length > 0 || bookmarks.savedLessonIds.length > 0 || daily.doc.preferences !== null || Object.keys(daily.doc.days).length > 0;
   const welcome = useWelcome(daily.userId, hasActivity);
   const [isDailyChallengeOpen, setIsDailyChallengeOpen] = useState(false);
   async function startPreviewLesson() {
@@ -153,38 +156,33 @@ export default function AppNavigator() {
   }, [savePreferences]);
 
   const activeCategory =
-    categories.find((item) => item.id === app.activeCategoryId) ?? categories[0];
+    readingCategories.find(item => item.id === app.activeCategoryId) ?? readingCategories[0];
   const activeSubcategory =
-    subcategories.find((item) => item.id === app.activeSubcategoryId) ?? subcategories[0];
-  const activeLesson =
-    lessons.find((item) => item.id === app.activeLessonId) ?? lessons[0];
+    readingSubcategories.find(item => item.id === app.activeSubcategoryId) ?? readingSubcategories[0];
+  const activeLesson = readingLessonById.get(app.activeLessonId) ?? readingLessons[0];
 
-  const categorySubcategories = useMemo(
-    () => subcategories.filter((item) => item.categoryId === app.activeCategoryId),
-    [app.activeCategoryId]
-  );
-  const subcategoryLessons = useMemo(
-    () => getSubcategoryPath(lessons, app.activeSubcategoryId),
-    [app.activeSubcategoryId]
-  );
+  const categorySubcategories = getReadingCategorySubcategories(app.activeCategoryId);
+  const subcategoryLessons = getReadingPath(app.activeSubcategoryId);
   // Catalogue order is stable; Set membership avoids scanning saved/completed
   // ID arrays once for every lesson whenever these lists change.
   const savedLessons = useMemo(() => {
     const savedIds = new Set(bookmarks.savedLessonIds);
-    return lessons.filter(lesson => savedIds.has(lesson.id));
+    return readingLessons.filter(lesson => savedIds.has(lesson.id));
   }, [bookmarks.savedLessonIds]);
   const completedIds = useMemo(() => new Set(app.completedLessonIds), [app.completedLessonIds]);
   const completedLessons = useMemo(
-    () => lessons.filter(lesson => completedIds.has(lesson.id)),
+    () => readingLessons.filter(lesson => completedIds.has(lesson.id)),
     [completedIds],
   );
+  const inProgressLessons = useMemo(() => {
+    const inProgressIds = new Set(app.inProgressLessonIds);
+    return readingLessons.filter(lesson => inProgressIds.has(lesson.id));
+  }, [app.inProgressLessonIds]);
   const completedSubcategoryCount = useMemo(
     () => subcategoryLessons.reduce((count, lesson) => count + Number(completedIds.has(lesson.id)), 0),
     [subcategoryLessons, completedIds],
   );
-  const inProgressLesson = lessons.find(
-    (lesson) => lesson.id === app.inProgressLessonId
-  ) ?? null;
+  const inProgressLesson = app.inProgressLessonId ? readingLessonById.get(app.inProgressLessonId) ?? null : null;
 
   const latestAttemptAt = app.inProgressLessonId
     ? app.lessonAttempts[app.inProgressLessonId]?.updatedAt ?? 0
@@ -193,20 +191,20 @@ export default function AppNavigator() {
     // An unfinished lesson stays first if it was worked on after the last completion.
     let latestCompletion;
     for (const event of Object.values(app.completionEvents)) {
-      if (event.at >= latestAttemptAt && completedIds.has(event.lessonId) &&
+      if (event.at >= latestAttemptAt && readingLessonById.has(event.lessonId) && completedIds.has(event.lessonId) &&
         (!latestCompletion || event.at > latestCompletion.at)) {
         latestCompletion = event;
       }
     }
-    const finishedLesson = latestCompletion && lessons.find(lesson => lesson.id === latestCompletion.lessonId);
-    return finishedLesson ? getNextPathLesson(finishedLesson, lessons, app.completedLessonIds, app.inProgressLessonIds) : null;
+    const finishedLesson = latestCompletion && readingLessonById.get(latestCompletion.lessonId);
+    return finishedLesson ? getNextOrderedPathLesson(finishedLesson, getReadingPath(finishedLesson.subcategoryId), app.completedLessonIds, app.inProgressLessonIds) : null;
   }, [app.completionEvents, completedIds, latestAttemptAt, app.completedLessonIds, app.inProgressLessonIds, allLessonsUnlockedForTesting]);
   const featuredLesson = useMemo(
-    () => homePathLesson ?? getHomeDiscovery(lessons, app.completedLessonIds, app.inProgressLessonIds, discoveryDate).featured,
+    () => homePathLesson ?? getHomeDiscovery(readingLessons, app.completedLessonIds, app.inProgressLessonIds, discoveryDate).featured,
     [homePathLesson, app.completedLessonIds, app.inProgressLessonIds, discoveryDate],
   );
   const nextLesson = useMemo(
-    () => activeLesson ? getNextPathLesson(activeLesson, lessons, app.completedLessonIds, app.inProgressLessonIds) : null,
+    () => activeLesson ? getNextOrderedPathLesson(activeLesson, getReadingPath(activeLesson.subcategoryId), app.completedLessonIds, app.inProgressLessonIds) : null,
     [activeLesson, app.completedLessonIds, app.inProgressLessonIds],
   );
 
@@ -325,9 +323,9 @@ export default function AppNavigator() {
     return welcome.advance("choose");
   }
   async function beginWelcomeLesson(categoryId: string) {
-    const lesson = lessons.find(l => l.id === ONBOARDING_INTRO_LESSON_ID);
-    if (!lesson || !categories.some(category => category.id === categoryId) ||
-      !getLessonAccess(lesson, lessons, app.completedLessonIds, app.inProgressLessonIds).unlocked) return false;
+    const lesson = readingLessonById.get(ONBOARDING_INTRO_LESSON_ID);
+    if (!lesson || !readingCategoriesWithLessons.some(category => category.id === categoryId) ||
+      !getReadingLessonAccess(lesson, app.completedLessonIds, app.inProgressLessonIds).unlocked) return false;
     presentLessonPreview({ id: lesson.id, welcomeCategoryId: categoryId });
     return true;
   }
@@ -349,7 +347,7 @@ export default function AppNavigator() {
   if (welcome.visible && (welcome.phase !== "lesson" || app.screen !== "results")) {
     if (welcome.phase === "lesson") {
       screenContent = <LessonScreen
-        category={activeCategory} subcategory={activeSubcategory} lesson={activeLesson}
+        lesson={activeLesson}
         isSaved={bookmarks.savedLessonIds.includes(activeLesson.id)}
         bookmarksLoaded={bookmarks.isSavedLessonsLoaded}
         onToggleSaved={bookmarks.toggleSavedLesson}
@@ -363,7 +361,8 @@ export default function AppNavigator() {
         }} />;
     } else {
       screenContent = <WelcomeScreen phase={welcome.phase} replay={welcome.replay}
-        categories={categories} selectedCategoryId={welcome.categoryId}
+        categories={readingCategoriesWithLessons}
+        selectedCategoryId={readingCategoriesWithLessons.some(category => category.id === welcome.categoryId) ? welcome.categoryId : null}
         preferences={dailyPreferences.preferences} preferencesLoaded={!dailyPreferences.isLoading}
         onAdvance={advanceWelcome} onSaveInterests={saveWelcomeInterests}
         onBeginLesson={beginWelcomeLesson} onSkip={skipWelcome} />;
@@ -398,11 +397,11 @@ export default function AppNavigator() {
           onOpenPvp={() => app.setScreen("pvp")}
           quickQuizInProgress={Boolean(quickQuiz.progress?.round && !quickQuiz.progress.round.completed)}
           onOpenProfile={() => openProfile("home")}
-          categories={categories}
-          subcategories={subcategories}
+          categories={readingCategories}
+          subcategories={readingSubcategories}
           featuredLesson={featuredLesson}
           progressLoaded={app.progressLoaded}
-          completedCount={app.completedLessonIds.length}
+          completedCount={completedLessons.length}
           inProgressLesson={!homePathLesson || homePathLesson.id === inProgressLesson?.id ? inProgressLesson : null}
           inProgressAnsweredCount={app.inProgressAnsweredCount}
           inProgressQuestionCount={app.inProgressQuestionCount}
@@ -465,7 +464,7 @@ export default function AppNavigator() {
           inProgressAnsweredCount={app.inProgressAnsweredCount}
           inProgressQuestionCount={app.inProgressQuestionCount}
           inProgressLessonCount={app.inProgressLessonCount}
-          totalLessonCount={lessons.length}
+          totalLessonCount={readingLessons.length}
           lessonProgressLoaded={app.progressLoaded}
           onOpenLesson={previewLesson}
         />
@@ -479,7 +478,9 @@ export default function AppNavigator() {
           onBack={() => app.setScreen("progress")}
           onKnowledgeReview={() => openKnowledgeReview("progress")}
           completedLessons={completedLessons}
-          totalLessonCount={lessons.length}
+          completedReadingLessonCount={completedLessons.length}
+          inProgressLessons={inProgressLessons}
+          totalLessonCount={readingLessons.length}
           lessonProgressLoaded={app.progressLoaded}
           onOpenLesson={previewLesson}
         />
@@ -489,7 +490,6 @@ export default function AppNavigator() {
     case "saved":
       screenContent = (
         <SavedLessonsScreen
-          catalogue={lessons}
           completedLessonIds={app.completedLessonIds}
           inProgressLessonIds={app.inProgressLessonIds}
           progressLoaded={app.progressLoaded}
@@ -508,7 +508,7 @@ export default function AppNavigator() {
           <CategoryScreen
             category={activeCategory}
             subcategories={categorySubcategories}
-            lessons={lessons}
+            lessons={getReadingCategoryLessons(activeCategory.id)}
             completedLessonIds={app.completedLessonIds}
             inProgressLessonIds={app.inProgressLessonIds}
             progressLoaded={app.progressLoaded}
@@ -526,6 +526,7 @@ export default function AppNavigator() {
           <SubcategoryScreen
             completedLessonIds={app.completedLessonIds}
             inProgressLessonIds={app.inProgressLessonIds}
+            preferredLessonId={homePathLesson?.id ?? app.inProgressLessonId ?? undefined}
             progressLoaded={app.progressLoaded}
             category={activeCategory}
             subcategory={activeSubcategory}
@@ -540,8 +541,6 @@ export default function AppNavigator() {
     case "lesson":
       screenContent = (
         <LessonScreen
-          category={activeCategory}
-          subcategory={activeSubcategory}
           lesson={activeLesson}
           isSaved={bookmarks.savedLessonIds.includes(activeLesson.id)}
           bookmarksLoaded={bookmarks.isSavedLessonsLoaded}
@@ -613,7 +612,7 @@ export default function AppNavigator() {
   return (
     <View style={styles.container}>
       {preview ? <LessonIntroductionModal key={preview.id} lesson={preview}
-        subcategoryTitle={subcategories.find(item => item.id === preview.subcategoryId)?.title}
+        subcategoryTitle={readingSubcategories.find(item => item.id === preview.subcategoryId)?.title}
         actionLabel={previewActionLabel()}
         onDismiss={dismissLessonPreview} onStart={startPreviewLesson} /> : null}
       <SafeAreaView

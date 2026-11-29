@@ -1,11 +1,26 @@
-import { lessons, type Lesson } from "../data/lessons";
+import { lessonQuizById, lessonQuizzes } from "../data/lessonHistory";
+import type { LessonQuestion, LessonQuiz } from "../data/lessons";
 import { getAthensDateKey } from "./dailyChallenge";
 import { lessonQuizMatches, mondayOf, quizFingerprint, type CompletionEvents } from "./learningActivity";
 
 export type WeeklyAnswer = { sourceId: string; questionIndex: number; week: string; answerIndex: number; at: number };
 export type WeeklyAnswers = Record<string, WeeklyAnswer>;
-export type WeeklyItem = { id: string; sourceId: string; lesson: Lesson; questionIndex: number; week: string };
+export type WeeklyItem = { id: string; sourceId: string; lesson: LessonQuiz; questionIndex: number; week: string };
 export const weeklyId = (week: string, lessonId: string, quizKey: string, index: number) => `${week}_${lessonId}_${quizKey}_${index}`;
+
+export function weeklyAnswerSolution(question: LessonQuestion): string {
+  const format = question.presentation;
+  switch (format?.type) {
+    case "multiple-select":
+      return format.correctIndices.map(index => question.answers[index]).join(" · ");
+    case "ordering":
+      return format.correctOrder.map(id => format.items.find(item => item.id === id)?.label).join(" → ");
+    case "matching":
+      return format.pairs.map(pair => `${pair.leftLabel} → ${pair.rightLabel}`).join(" · ");
+    default:
+      return question.answers[question.correctIndex];
+  }
+}
 
 export function parseWeeklyAnswers(raw: unknown, events: CompletionEvents): WeeklyAnswers {
   if (raw === undefined) return {};
@@ -36,7 +51,7 @@ export function mergeWeeklyAnswers(a: WeeklyAnswers = {}, b: WeeklyAnswers = {})
   return result;
 }
 
-function evidence(lesson: Lesson, events: CompletionEvents, answers: WeeklyAnswers, before = "9999-12-31") {
+function evidence(lesson: LessonQuiz, events: CompletionEvents, answers: WeeklyAnswers, before = "9999-12-31") {
   const known = new Set<number>();
   const matching = Object.entries(events).filter(([, e]) => e.lessonId === lesson.id && lessonQuizMatches(lesson, e.quizKey) && getAthensDateKey(new Date(e.at)) < before);
   for (const [, event] of matching) {
@@ -51,7 +66,7 @@ function evidence(lesson: Lesson, events: CompletionEvents, answers: WeeklyAnswe
   return { matching, known };
 }
 
-export function lessonScores(lesson: Lesson, events: CompletionEvents, answers: WeeklyAnswers = {}) {
+export function lessonScores(lesson: LessonQuiz, events: CompletionEvents, answers: WeeklyAnswers = {}) {
   const { matching, known } = evidence(lesson, events, answers);
   const best = matching.length ? Math.max(...matching.map(([, e]) => e.correctCount)) : null;
   return { best, mastered: known.size, total: lesson.questions.length, hasDetails: matching.some(([, e]) => e.missedQuestionIndices !== undefined || e.correctCount === e.questionCount) };
@@ -60,7 +75,7 @@ export function lessonScores(lesson: Lesson, events: CompletionEvents, answers: 
 /** Freeze eligibility at Monday: this week's lessons/practice cannot refill the quiz. */
 export function weeklyPlan(events: CompletionEvents, answers: WeeklyAnswers = {}, today = getAthensDateKey()): WeeklyItem[] {
   const week = mondayOf(today), candidates: (WeeklyItem & { priority: string })[] = [];
-  for (const lesson of lessons) {
+  for (const lesson of lessonQuizzes) {
     const { matching, known } = evidence(lesson, events, answers, week);
     const seen = new Set<number>();
     matching.sort(([aId, a], [bId, b]) => a.at - b.at || aId.localeCompare(bId));
@@ -74,7 +89,7 @@ export function weeklyPlan(events: CompletionEvents, answers: WeeklyAnswers = {}
   }
   // Keep answered items even if an older offline attempt arrives midweek.
   const answered: WeeklyItem[] = Object.entries(answers).filter(([, a]) => a.week === week).flatMap(([id, a]) => {
-    const source = events[a.sourceId], lesson = lessons.find(l => l.id === source?.lessonId);
+    const source = events[a.sourceId], lesson = source && lessonQuizById.get(source.lessonId);
     return lesson && lessonQuizMatches(lesson, source.quizKey) ? [{ id, sourceId: a.sourceId, lesson, questionIndex: a.questionIndex, week }] : [];
   });
   const used = new Set(answered.map(item => item.id));

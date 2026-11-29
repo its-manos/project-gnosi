@@ -1,4 +1,5 @@
-import { categories, lessons } from "../data/lessons";
+import { categories } from "../data/lessons";
+import { lessonQuizzes } from "../data/lessonHistory";
 import { questions } from "../data/questions";
 import { quickQuizQuestions } from "../data/quickQuizQuestions";
 import { adaptDailyQuestion, adaptInteractiveLessonQuestion, adaptLessonQuestion } from "../quiz/adapters";
@@ -11,7 +12,7 @@ export type Mistakes = Record<string, Mistake>;
 export type MistakeSession = { quiz: QuizSession; earnedXP: number };
 export const mistakeKey = (q: Pick<QuizQuestion, "id" | "version">) => `${q.id}::${q.version}`;
 export const mistakeCatalogue = [
-  ...lessons.flatMap(lesson => lesson.questions.map((_, index) => ({
+  ...lessonQuizzes.flatMap(lesson => lesson.questions.map((_, index) => ({
     question: adaptInteractiveLessonQuestion(lesson, index) ?? adaptLessonQuestion(lesson, index),
     title: lesson.title, lesson, index,
   }))),

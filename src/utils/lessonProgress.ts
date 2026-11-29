@@ -1,4 +1,5 @@
 import type { Lesson } from "../data/lessons";
+import type { ArchivedLessonQuiz } from "../data/lessonHistory";
 
 /** New articles use stable paragraph IDs; legacy articles retain string paragraphs. */
 export function getParagraphCount(lesson: Lesson): number {
@@ -36,8 +37,8 @@ export function getQuestionPlacements(lesson: Lesson): QuestionPlacement[] {
   });
 }
 
-export function getInlineQuestionCount(lesson: Lesson): number {
-  return getQuestionPlacements(lesson).length;
+export function getInlineQuestionCount(lesson: Lesson | ArchivedLessonQuiz): number {
+  return "inlineQuestionCount" in lesson ? lesson.inlineQuestionCount : getQuestionPlacements(lesson).length;
 }
 
 export function getVisibleParagraphLimit(lesson: Lesson, checkpointAnswers: Record<number, number>): number {
