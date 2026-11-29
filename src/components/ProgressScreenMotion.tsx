@@ -68,7 +68,7 @@ export function MotionSettle({ delay = 0, children }: PropsWithChildren<{ delay?
  * A soft ring that grows out of today's disc and fades: twice when today is
  * already ticked, five slow breaths when today is still open.
  */
-export function TodayHalo({ size, lit }: { size: number; lit: boolean }) {
+export function TodayHalo({ size, lit, testID = "progress-today-halo" }: { size: number; lit: boolean; testID?: string }) {
   const reduced = useReducedMotion();
   const progress = useSharedValue(0);
   useEffect(() => {
@@ -89,7 +89,7 @@ export function TodayHalo({ size, lit }: { size: number; lit: boolean }) {
   }));
   if (reduced) return null;
   return <View pointerEvents="none" accessible={false} style={StyleSheet.absoluteFill}>
-    <Animated.View testID="progress-today-halo"
+    <Animated.View testID={testID}
       style={[styles.halo, { width: size, height: size, borderRadius: size / 2 }, animatedStyle]} />
   </View>;
 }
