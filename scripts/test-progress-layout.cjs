@@ -114,7 +114,7 @@ assert.ok(node(tree, "progress-scroll"), "short viewport renders the scroll cont
 slots = [];
 props = { ...props, completedLessons: lessons.slice(0, 7) };
 
-// Worlds: artwork rows; untouched worlds show their size, not 0 από N.
+// Worlds: side-by-side tiles; untouched worlds show their size, not 0 από N.
 const ProgressWorlds = load("src/components/ProgressWorlds.tsx", common).default;
 const first = categories[0], firstLessons = getReadingCategoryLessons(first.id);
 let worldTree = ProgressWorlds({ completedLessons: firstLessons.slice(0, 2), ready: true, onOpenWorld: id => worlds.push(id) });
@@ -215,7 +215,7 @@ for (const file of ["src/components/ProgressWeekStrip.tsx", "src/components/Prog
   assert.doesNotMatch(source(file), /withRepeat\(/, file + " has no looping animation");
 assert.match(source("src/components/AppBackground.tsx"), /<HomeAtlasBackground showAmbientMotion=\{false\} \/>/,
   "shared backdrop reuses Home artwork without ambient loops");
-console.log("Progress dashboard passed: week strip, world rows, review states, layout budget and wiring.");
+console.log("Progress dashboard passed: week strip, world tiles, review states, recent lessons, layout budget and wiring.");
 
 // Learning Insights: the lists behind Progress, with no repeated totals.
 const insightProps = {

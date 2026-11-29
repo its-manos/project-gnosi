@@ -34,7 +34,7 @@ export default function ProgressWeekStrip({ dense = false }: { dense?: boolean }
   [today, learning, daily.doc]);
   const ready = learning.ready;
   const activeNames = week.flatMap((day, index) => day.active ? [DAYS[index][1]] : []);
-  const size = dense ? 28 : 32;
+  const size = dense ? 30 : 36;
   const label = !ready ? "Αυτή την εβδομάδα: φόρτωση"
     : activeNames.length
       ? "Αυτή την εβδομάδα: " + learningDaysLabel(activeNames.length) + " μάθησης, " + listInGreek(activeNames)

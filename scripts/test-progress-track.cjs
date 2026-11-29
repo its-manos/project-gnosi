@@ -41,7 +41,7 @@ const progress = source("src/screens/ProgressScreen.tsx");
 const stats = source("src/screens/PlayerStatsScreen.tsx");
 const worlds = source("src/components/ProgressWorlds.tsx");
 assert.equal((worlds.match(/<ProgressTrack variant="destination"/g) || []).length, 1,
-  "every Progress world row shares one track surface");
+  "every Progress world tile shares one track surface");
 assert.match(source("src/screens/ResultsScreen.tsx"), /<ProgressTrack variant="subject" tone="reading"/);
 assert.match(stats, /<ProgressTrack variant="accuracy">/);
 assert.match(worlds, /<ProgressBarFill tone="knowledge"/);

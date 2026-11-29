@@ -15,70 +15,73 @@ type Props = {
   dense?: boolean;
 };
 
-/** Every world that has lessons, as free-standing rows on the Atlas background. */
+/**
+ * Every world that has lessons, as side-by-side tiles in Home's card
+ * language: artwork and a corner count, the world's name, a progress bar.
+ */
 export default function ProgressWorlds({ completedLessons, ready, onOpenWorld, dense = false }: Props) {
   const rows = useMemo(() => categoryCompletionRows(completedLessons.map(lesson => lesson.id)), [completedLessons]);
-  const art = dense ? 40 : 46;
+  const art = dense ? 44 : 54;
 
-  return <View testID="progress-worlds" style={[styles.section, dense && styles.sectionDense]}>
+  return <View testID="progress-worlds" style={styles.section}>
     <View style={styles.headingRow}>
       <Text accessibilityRole="header" style={styles.heading}>Οι κόσμοι σου</Text>
       <View accessible={false} pointerEvents="none" style={styles.rule} />
     </View>
-    {rows.map(({ category, count: completed, total }, index) => {
-      const Artwork = getCategoryWorldIcon(category.id);
-      const started = ready && completed > 0;
-      const complete = started && completed >= total;
-      // An untouched world shows its size and an empty frame, never "0 από 30".
-      const count = !ready ? "—" : complete ? "Ολοκληρώθηκε"
-        : started ? completed + " από " + total : total + " μαθήματα";
-      return <MotionPressable key={category.id} testID={"progress-world-" + category.id}
-        entranceDelay={160 + index * 50} pressScale={0.985}
-        accessibilityRole="button"
-        accessibilityLabel={category.title + ". " + (!ready ? "Φόρτωση"
-          : started ? completed + " από " + total + " μαθήματα ολοκληρωμένα" : total + " μαθήματα")}
-        onPress={() => onOpenWorld(category.id)}
-        style={({ pressed }) => [styles.row, dense && styles.rowDense, pressed && styles.pressed]}>
-        <View accessible={false} pointerEvents="none"
-          style={[styles.disc, { width: art, height: art, borderRadius: art / 2 }]}>
-          {Artwork ? <Artwork size={Math.round(art * 0.8)} displayScale={1.18} />
-            : <Text style={styles.emoji}>{category.emoji}</Text>}
-        </View>
-        <View style={styles.body}>
-          <View style={styles.titleRow}>
-            <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
-              {category.title}
-            </Text>
+    <View style={styles.grid}>
+      {rows.map(({ category, count: completed, total }, index) => {
+        const Artwork = getCategoryWorldIcon(category.id);
+        const started = ready && completed > 0;
+        const complete = started && completed >= total;
+        // An untouched world shows its size and an empty bar, never "0 από 30".
+        const count = !ready ? "—" : complete ? "Ολοκληρώθηκε"
+          : started ? completed + " από " + total : total + " μαθήματα";
+        return <MotionPressable key={category.id} testID={"progress-world-" + category.id}
+          entranceDelay={160 + index * 50} pressScale={0.97}
+          accessibilityRole="button"
+          accessibilityLabel={category.title + ". " + (!ready ? "Φόρτωση"
+            : started ? completed + " από " + total + " μαθήματα ολοκληρωμένα" : total + " μαθήματα")}
+          onPress={() => onOpenWorld(category.id)}
+          style={({ pressed }) => [styles.tile, dense && styles.tileDense,
+            started && styles.tileStarted, complete && styles.tileComplete, pressed && styles.pressed]}>
+          <View style={styles.top}>
+            <View accessible={false} pointerEvents="none" style={{ width: art, height: art }}>
+              {Artwork ? <Artwork size={art} displayScale={1.18} />
+                : <Text style={styles.emoji}>{category.emoji}</Text>}
+            </View>
             <Text testID={"progress-world-count-" + category.id}
               style={[styles.count, started && styles.countStarted, complete && styles.countComplete]}>
               {count}
             </Text>
           </View>
+          <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+            {category.shortTitle ?? category.title}
+          </Text>
           <ProgressTrack variant="destination" accessible={false}>
             <ProgressBarFill tone="knowledge" percent={started ? Math.min(100, completed / total * 100) : 0} />
           </ProgressTrack>
-        </View>
-      </MotionPressable>;
-    })}
+        </MotionPressable>;
+      })}
+    </View>
   </View>;
 }
 
 const styles = StyleSheet.create({
-  section: { gap: 6 },
-  sectionDense: { gap: 2 },
-  headingRow: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 4 },
+  section: { gap: 10 },
+  headingRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   heading: { color: colors.text, fontSize: 16, lineHeight: 22, fontWeight: "800" },
   rule: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: "rgba(177,165,255,0.32)" },
-  row: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 58, paddingVertical: 4 },
-  rowDense: { minHeight: 50, gap: 12 },
-  pressed: { opacity: 0.8 },
-  disc: { alignItems: "center", justifyContent: "center", backgroundColor: "#151C2E",
-    borderWidth: 1, borderColor: "#2E3350" },
-  emoji: { fontSize: 22 },
-  body: { flex: 1, minWidth: 0, gap: 8 },
-  titleRow: { flexDirection: "row", alignItems: "baseline", gap: 10 },
-  title: { flex: 1, color: colors.text, fontSize: 15, lineHeight: 20, fontWeight: "800" },
-  count: { color: colors.textMuted, fontSize: 12, lineHeight: 17, fontVariant: ["tabular-nums"] },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  tile: { flexGrow: 1, flexBasis: "45%", minWidth: 0, borderRadius: 16, borderWidth: 1, padding: 12, gap: 9,
+    backgroundColor: "#1A2033", borderColor: "#343A55" },
+  tileDense: { padding: 10, gap: 7 },
+  tileStarted: { backgroundColor: "#1F1D33", borderColor: "#4A4470" },
+  tileComplete: { borderColor: "#7A6744" },
+  pressed: { opacity: 0.85 },
+  top: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 6 },
+  emoji: { fontSize: 26 },
+  title: { color: colors.text, fontSize: 15, lineHeight: 20, fontWeight: "800" },
+  count: { flexShrink: 1, textAlign: "right", color: colors.textMuted, fontSize: 12, lineHeight: 17, fontVariant: ["tabular-nums"] },
   countStarted: { color: colors.accentLight, fontWeight: "800" },
   countComplete: { color: colors.brass, fontWeight: "800" },
 });
