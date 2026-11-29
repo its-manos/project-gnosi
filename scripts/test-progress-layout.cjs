@@ -42,6 +42,7 @@ const common = {
   "../components/AppBackground": { __esModule: true, default: "AppBackground" },
   "../components/HomeMotion": { MotionView: "MotionView", MotionPressable: "MotionPressable", MotionXpCircle: "MotionXpCircle", MotionCounter: "MotionCounter" },
   "./HomeMotion": { MotionView: "MotionView", MotionPressable: "MotionPressable", MotionShimmer: "MotionShimmer" },
+  "./QuizCardIcons": { ReviewMark: "ReviewMark" },
   "./ProgressScreenMotion": { MotionPop: "MotionPop", TodayHalo: "TodayHalo", MotionSettle: "MotionSettle", MotionSlideIn: "MotionSlideIn" },
   "../components/ProgressReview": { __esModule: true, default: "ProgressReview" },
   "../components/ProgressRecent": { __esModule: true, default: "ProgressRecent", useRecentLessons: () => recentStub },
@@ -149,14 +150,22 @@ const reviewProps = { onReview: () => reviews.push(1), onOpenMistakes: () => lis
 knowledge.pending = [{}, {}, {}]; knowledge.revised = 2; knowledge.total = 5;
 let reviewTree = ProgressReview(reviewProps);
 assert.ok(node(reviewTree, "progress-review-due"));
-assert.ok(text(reviewTree).includes("3 λάθη για επανάληψη"));
-assert.ok(text(reviewTree).includes("Έχεις διορθώσει 2 λάθη ως τώρα."));
+assert.ok(text(reviewTree).includes("3 λάθη σε περιμένουν"));
+assert.ok(text(reviewTree).includes("ΕΠΑΝΑΛΗΨΗ ΛΑΘΩΝ") && nodes(reviewTree).some(n => n.type === "ReviewMark"), "the card names itself, with a faceted mark");
+assert.match(text(node(reviewTree, "progress-review-caption")), /^Ξαναδοκιμάζεις τις ερωτήσεις που έχασες\. Μία σωστή απάντηση διορθώνει το λάθος\.$/,
+  "the card explains what a review is");
+assert.equal(text(node(reviewTree, "progress-review-xp")), "+10 XP", "today's review bonus is shown while available");
+learning = { ...learning, rewards: { ["review:" + today]: 10 } };
+assert.ok(!node(ProgressReview(reviewProps), "progress-review-xp"), "no bonus once today's is earned");
+learning = { ...learning, rewards: {} };
 node(reviewTree, "progress-review-start").props.onPress(); node(reviewTree, "progress-review-all").props.onPress();
 assert.deepEqual([reviews.length, lists.length], [1, 1]);
 knowledge.pending = [{}]; knowledge.revised = 0;
-assert.ok(text(ProgressReview(reviewProps)).includes("1 λάθος για επανάληψη"));
-learning = { ...learning, mistakeSession: { quiz: { completed: false } } };
-assert.ok(text(ProgressReview(reviewProps)).includes("Συνέχισε την επανάληψη"), "a saved review session takes priority");
+assert.ok(text(ProgressReview(reviewProps)).includes("1 λάθος σε περιμένει"));
+learning = { ...learning, mistakeSession: { quiz: { completed: false, questions: [{ id: "a" }, { id: "b" }, { id: "c" }], answers: { a: {} } } } };
+reviewTree = ProgressReview(reviewProps);
+assert.ok(text(reviewTree).includes("Συνέχισε την επανάληψη"), "a saved review session takes priority");
+assert.equal(text(node(reviewTree, "progress-review-caption")), "Απομένουν 2 ερωτήσεις.", "a saved session says how much is left");
 learning = { ...learning, mistakeSession: null };
 knowledge.pending = []; knowledge.revised = 5; knowledge.total = 5;
 reviewTree = ProgressReview(reviewProps);

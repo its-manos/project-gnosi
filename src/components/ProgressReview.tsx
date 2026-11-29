@@ -1,8 +1,12 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
+import { REWARD_RULES } from "../gamification/rules";
+import { hasReward } from "../gamification/rewards";
+import { useAthensDate } from "../hooks/useAthensDate";
 import { useMistakesModel } from "../hooks/useMistakesModel";
 import { useLearningDataSnapshot } from "../state/LearningSession";
 import { MotionPressable, MotionShimmer } from "./HomeMotion";
+import { ReviewMark } from "./QuizCardIcons";
 import { colors } from "../theme";
 
 type Props = {
@@ -29,7 +33,9 @@ function Chevron() {
 export default function ProgressReview({ onReview, onOpenMistakes, dense = false }: Props) {
   const { model, ready } = useMistakesModel();
   const learning = useLearningDataSnapshot();
-  const active = !!(learning.mistakeSession && !learning.mistakeSession.quiz.completed);
+  const today = useAthensDate();
+  const session = learning.mistakeSession?.quiz;
+  const active = !!(session && !session.completed);
   const pending = model.pending.length;
   const corrected = model.revised;
 
@@ -44,15 +50,24 @@ export default function ProgressReview({ onReview, onOpenMistakes, dense = false
   </View>;
 
   if (active || pending > 0) {
-    const title = active ? "Συνέχισε την επανάληψη" : mistakesLabel(pending) + " για επανάληψη";
-    const caption = active ? "Η επανάληψή σου έχει αποθηκευτεί."
-      : corrected > 0 ? "Έχεις διορθώσει " + mistakesLabel(corrected) + " ως τώρα."
-      : "Μία σωστή απάντηση αρκεί για να διορθωθεί ένα λάθος.";
-    // The card's own title names the section, so it needs no heading above.
+    const left = active && session ? session.questions.filter(q => !session.answers[q.id]).length : 0;
+    const title = active ? "Συνέχισε την επανάληψη"
+      : pending === 1 ? "1 λάθος σε περιμένει" : pending + " λάθη σε περιμένουν";
+    const caption = active
+      ? (left === 1 ? "Απομένει 1 ερώτηση." : left > 1 ? "Απομένουν " + left + " ερωτήσεις." : "Η επανάληψή σου έχει αποθηκευτεί.")
+      : "Ξαναδοκιμάζεις τις ερωτήσεις που έχασες. Μία σωστή απάντηση διορθώνει το λάθος.";
+    // The daily review bonus, shown only while today's is still available.
+    const bonus = !hasReward(learning.rewards ?? {}, "review:" + today);
+    // The card's eyebrow names the section, so it needs no heading above.
     return <View testID="progress-review" style={styles.section}>
       <View testID="progress-review-due" style={[styles.card, dense && styles.cardDense]}>
+        <View style={styles.eyebrowRow}>
+          <ReviewMark size={dense ? 20 : 22} />
+          <Text style={styles.eyebrow}>ΕΠΑΝΑΛΗΨΗ ΛΑΘΩΝ</Text>
+          {bonus ? <Text testID="progress-review-xp" style={styles.xp}>{"+" + REWARD_RULES.review + " XP"}</Text> : null}
+        </View>
         <Text style={[styles.title, dense && styles.titleDense]} numberOfLines={1}>{title}</Text>
-        <Text style={styles.caption} numberOfLines={2}>{caption}</Text>
+        <Text testID="progress-review-caption" style={styles.caption} numberOfLines={2}>{caption}</Text>
         <View style={styles.actions}>
           <MotionPressable testID="progress-review-start" pressScale={0.97}
             accessibilityRole="button" accessibilityLabel={active ? "Συνέχεια επανάληψης" : "Ξεκίνα την επανάληψη"}
@@ -97,6 +112,9 @@ const styles = StyleSheet.create({
   headingRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   heading: { color: colors.text, fontSize: 16, lineHeight: 22, fontWeight: "800" },
   rule: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: "rgba(177,165,255,0.32)" },
+  eyebrowRow: { flexDirection: "row", alignItems: "center", gap: 7, marginBottom: 2 },
+  eyebrow: { flex: 1, color: colors.accentLight, fontSize: 11, lineHeight: 15, fontWeight: "900", letterSpacing: 0.7 },
+  xp: { color: colors.accentLight, fontSize: 11, lineHeight: 16, fontWeight: "800", fontVariant: ["tabular-nums"] },
   card: { padding: 14, gap: 4, borderRadius: 18, borderWidth: 1, borderColor: "#595375", backgroundColor: "#22213A" },
   cardDense: { padding: 12 },
   title: { color: colors.text, fontSize: 17, lineHeight: 23, fontWeight: "800" },
