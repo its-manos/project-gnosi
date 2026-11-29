@@ -5,7 +5,7 @@ import { useAthensDate } from "../hooks/useAthensDate";
 import { useDailyDataSnapshot, useLearningDataSnapshot } from "../state/LearningSession";
 import { dailyHistory } from "../utils/dailySyncDocument";
 import { learningDateKeys, learningWeek } from "../utils/learningActivity";
-import { MotionView } from "./HomeMotion";
+import { MotionPop, TodayHalo } from "./ProgressScreenMotion";
 import { colors } from "../theme";
 
 const DAYS = [
@@ -51,6 +51,8 @@ export default function ProgressWeekStrip({ dense = false }: { dense?: boolean }
     <View testID="progress-week-days" style={styles.days} accessible accessibilityLabel={label}>
       {week.map((day, index) => {
         const lit = ready && day.active;
+        // Ticks pop in one after another, Monday first.
+        const litOrder = week.slice(0, index).filter(other => ready && other.active).length;
         return <View key={day.key} style={styles.day} accessible={false}>
           <Text style={[styles.letter, day.today && styles.todayLetter, day.future && styles.futureLetter]}>
             {DAYS[index][0]}
@@ -59,14 +61,15 @@ export default function ProgressWeekStrip({ dense = false }: { dense?: boolean }
             <View testID={"progress-day-" + day.key} style={[styles.node,
               { width: size, height: size, borderRadius: size / 2 },
               day.future && styles.futureNode, day.today && styles.todayNode]} />
-            {lit ? <MotionView testID={"progress-day-lit-" + day.key} entranceDelay={120 + index * 45}
+            {day.today && ready ? <TodayHalo size={size} lit={lit} /> : null}
+            {lit ? <MotionPop testID={"progress-day-lit-" + day.key} delay={180 + litOrder * 110}
               style={[styles.lit, { width: size, height: size, borderRadius: size / 2 },
                 day.today && styles.litToday]}>
               <Svg width={size * 0.5} height={size * 0.5} viewBox="0 0 16 16" accessible={false} pointerEvents="none">
                 <Path d="M3.5 8.4 6.6 11.3 12.5 4.9" stroke="#161427" strokeWidth={2.2}
                   strokeLinecap="round" strokeLinejoin="round" fill="none" />
               </Svg>
-            </MotionView> : null}
+            </MotionPop> : null}
           </View>
         </View>;
       })}

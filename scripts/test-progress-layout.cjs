@@ -41,7 +41,8 @@ const common = {
   "../components/KnowledgeMastery": { __esModule: true, default: "Mastery" },
   "../components/AppBackground": { __esModule: true, default: "AppBackground" },
   "../components/HomeMotion": { MotionView: "MotionView", MotionPressable: "MotionPressable", MotionXpCircle: "MotionXpCircle", MotionCounter: "MotionCounter" },
-  "./HomeMotion": { MotionView: "MotionView", MotionPressable: "MotionPressable" },
+  "./HomeMotion": { MotionView: "MotionView", MotionPressable: "MotionPressable", MotionShimmer: "MotionShimmer" },
+  "./ProgressScreenMotion": { MotionPop: "MotionPop", TodayHalo: "TodayHalo", MotionSettle: "MotionSettle", MotionSlideIn: "MotionSlideIn" },
   "../components/ProgressReview": { __esModule: true, default: "ProgressReview" },
   "../components/ProgressRecent": { __esModule: true, default: "ProgressRecent", useRecentLessons: () => recentStub },
   "../components/ProgressWeekStrip": { __esModule: true, default: "ProgressWeekStrip" },
@@ -166,6 +167,7 @@ assert.ok(node(ProgressReview(reviewProps), "progress-review-empty"));
 knowledgeReady = false;
 assert.ok(text(ProgressReview(reviewProps)).includes("Φόρτωση"));
 knowledgeReady = true; knowledge.pending = []; knowledge.revised = 4; knowledge.total = 12;
+const reviewTreeDue = () => { const saved = knowledge.pending; knowledge.pending = [{}]; const t = ProgressReview(reviewProps); knowledge.pending = saved; return t; };
 
 // Week strip: Monday to Sunday, learning days lit, today marked, future never lit.
 const ProgressWeekStrip = load("src/components/ProgressWeekStrip.tsx", common).default;
@@ -185,6 +187,10 @@ assert.equal(text(node(weekTree, "progress-week-count")), "3 ημέρες");
 assert.equal(node(weekTree, "progress-week-days").props.accessibilityLabel,
   "Αυτή την εβδομάδα: 3 ημέρες μάθησης, Δευτέρα, Τρίτη και Πέμπτη");
 assert.equal(style(node(weekTree, "progress-day-2026-11-26")).borderWidth, 2, "today has its own ring");
+assert.equal(nodes(weekTree).filter(n => n.type === "TodayHalo").length, 1, "only today gets the halo");
+assert.equal(nodes(weekTree).find(n => n.type === "TodayHalo").props.lit, true);
+assert.deepEqual(nodes(weekTree).filter(n => n.type === "MotionPop").map(n => n.props.delay), [180, 290, 400],
+  "ticks pop in one after another, Monday first");
 learning = { ...learning, activity: {} }; dailyDates = [];
 weekTree = ProgressWeekStrip({});
 assert.ok(!node(weekTree, "progress-week-count"), "an empty week shows no 0 count");
@@ -219,6 +225,15 @@ assert.ok(text(recentTree).includes("Σήμερα"));
 node(recentTree, "progress-recent-" + lessons[1].id).props.onPress();
 assert.equal(opened.at(-1), lessons[1].id, "a recent lesson opens to reread");
 learning = { ...learning, activity: {} };
+
+// Motion: bounded, transform and opacity only, reduced-motion aware.
+const motionSource = source("src/components/ProgressScreenMotion.tsx");
+assert.match(motionSource, /useReducedMotion\(/);
+assert.ok(!/withRepeat\([^)]*-1/.test(motionSource), "no endless repeat");
+for (const [, body] of motionSource.matchAll(/useAnimatedStyle\(\(\) => \(\{([\s\S]*?)\}\)\)/g))
+  assert.deepEqual(Array.from(body.matchAll(/^\s*(\w+):/gm), m => m[1]).filter(key => !["opacity", "transform"].includes(key)), [],
+    "only opacity and transform are animated");
+assert.ok(nodes(reviewTreeDue()).some(n => n.type === "MotionShimmer"), "the review button gets Home's bounded shimmer");
 
 // No endless motion on Progress.
 for (const file of ["src/components/ProgressWeekStrip.tsx", "src/components/ProgressWorlds.tsx", "src/components/ProgressReview.tsx", "src/components/ProgressMotion.tsx"])

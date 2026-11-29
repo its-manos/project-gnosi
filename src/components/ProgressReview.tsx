@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { useMistakesModel } from "../hooks/useMistakesModel";
 import { useLearningDataSnapshot } from "../state/LearningSession";
-import { MotionPressable } from "./HomeMotion";
+import { MotionPressable, MotionShimmer } from "./HomeMotion";
 import { colors } from "../theme";
 
 type Props = {
@@ -57,6 +57,7 @@ export default function ProgressReview({ onReview, onOpenMistakes, dense = false
           <MotionPressable testID="progress-review-start" pressScale={0.97}
             accessibilityRole="button" accessibilityLabel={active ? "Συνέχεια επανάληψης" : "Ξεκίνα την επανάληψη"}
             onPress={onReview} style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}>
+            <MotionShimmer />
             <Text style={styles.buttonLabel}>{active ? "Συνέχεια" : "Ξεκίνα"}</Text>
           </MotionPressable>
           <Pressable testID="progress-review-all" accessibilityRole="button"
@@ -103,7 +104,7 @@ const styles = StyleSheet.create({
   caption: { color: colors.textBody, fontSize: 12, lineHeight: 18 },
   actions: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 6 },
   button: { flex: 1, minHeight: 44, borderRadius: 12, alignItems: "center", justifyContent: "center",
-    backgroundColor: colors.accent },
+    backgroundColor: colors.accent, overflow: "hidden" },
   buttonPressed: { opacity: 0.9 },
   buttonLabel: { color: "#111421", fontSize: 14, fontWeight: "900" },
   link: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 4 },

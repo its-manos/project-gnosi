@@ -5,6 +5,7 @@ import { categoryCompletionRows } from "../utils/categoryCompletion";
 import { getCategoryWorldIcon } from "./worldIcons/categoryIconMap";
 import { MotionPressable } from "./HomeMotion";
 import { ProgressBarFill } from "./ProgressMotion";
+import { MotionSettle } from "./ProgressScreenMotion";
 import ProgressTrack from "./ProgressTrack";
 import { colors } from "../theme";
 
@@ -46,8 +47,10 @@ export default function ProgressWorlds({ completedLessons, ready, onOpenWorld, d
             started && styles.tileStarted, complete && styles.tileComplete, pressed && styles.pressed]}>
           <View style={styles.top}>
             <View accessible={false} pointerEvents="none" style={{ width: art, height: art }}>
-              {Artwork ? <Artwork size={art} displayScale={1.18} />
-                : <Text style={styles.emoji}>{category.emoji}</Text>}
+              <MotionSettle delay={240 + index * 90}>
+                {Artwork ? <Artwork size={art} displayScale={1.18} />
+                  : <Text style={styles.emoji}>{category.emoji}</Text>}
+              </MotionSettle>
             </View>
             <Text testID={"progress-world-count-" + category.id}
               style={[styles.count, started && styles.countStarted, complete && styles.countComplete]}>
