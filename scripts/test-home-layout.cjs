@@ -412,7 +412,7 @@ assert.ok(streakSlot, "Home uses the compact daily streak badge");
 assert.equal(streakSlot.props.streak, 2,
   "the badge receives the existing daily quiz streak");
 const renderedStreak = HomeStreakBadge({ streak: streakSlot.props.streak });
-assert.match(renderedStreak.props.accessibilityLabel, /καθημερινού quiz/);
+assert.match(renderedStreak.props.accessibilityLabel, /καθημερινού κουίζ/);
 assert.equal(renderedStreak.props.testID, "home-quiz-streak");
 assert.equal(nodes(renderedStreak).find(node => node.props?.testID === "home-streak-count").props.children, 2);
 assert.equal(nodes(renderedStreak).filter(node => node.type === "circle").length, 0,
@@ -431,6 +431,35 @@ for (const streak of [1, 2, null]) {
 const loadingStreak = HomeStreakBadge({ streak: null });
 assert.match(loadingStreak.props.accessibilityLabel, /Φόρτωση/);
 assert.equal(nodes(loadingStreak).find(node => node.props?.testID === "home-streak-count").props.children, "—");
+// A missing or broken streak is dimmed rather than shown as a bright "0".
+const mergedStyle = style => [style].flat(Infinity).filter(Boolean).reduce((all, part) => ({ ...all, ...part }), {});
+assert.equal(mergedStyle(HomeStreakBadge({ streak: 0 }).props.style).opacity, 0.45, "a zero streak is dimmed");
+assert.equal(mergedStyle(HomeStreakBadge({ streak: null }).props.style).opacity, 0.45, "a loading streak is dimmed");
+assert.equal(mergedStyle(HomeStreakBadge({ streak: 3 }).props.style).opacity, undefined, "an active streak stays bright");
+
+// The next lesson states its reading time; a resumed lesson keeps its question count instead.
+const timedTree = home({ ...props, inProgressLesson: null, featuredLesson: { ...lessons[1], readingMinutes: 6 } });
+assert.equal(textById("home-lesson-time", timedTree).props.children, "6\u2032 ανάγνωση");
+assert.match(textById("home-primary-action", timedTree).props.accessibilityLabel, /6 λεπτά ανάγνωσης/);
+assert.equal(textById("home-lesson-time"), undefined, "a resumed lesson shows its questions, not reading time");
+
+// World tiles show completed/total lessons once progress has loaded.
+const worldProgress = { history: { completed: 3, total: 12 }, science: { completed: 5, total: 5 }, nature: { completed: 0, total: 0 } };
+const progressTree = home({ ...props, worldProgress });
+assert.equal(textById("home-world-progress-history", progressTree).props.children, "3/12");
+assert.match(textById("home-category-history", progressTree).props.accessibilityLabel, /3 από 12 μαθήματα ολοκληρωμένα/);
+assert.equal(textById("home-world-progress-science", progressTree).props.children, "✓ 5/5", "a finished world is marked");
+assert.equal(textById("home-world-progress-nature", progressTree), undefined, "a world without lessons shows no count");
+assert.equal(textById("home-world-progress-history", home({ ...props, worldProgress, progressLoaded: false })), undefined,
+  "no zero counts flash before progress loads");
+
+// Both mini games read as tappable and the friends tile keeps its own colours.
+for (const id of ["home-hangman", "home-pvp"]) {
+  assert.ok(nodes(textById(id)).some(node => node.props?.children === "→"), id + " shows an arrow");
+}
+assert.notEqual(mergedStyle(textById("home-pvp").props.style).borderColor,
+  mergedStyle(textById("home-hangman").props.style).borderColor, "the friends tile has its own border colour");
+assert.ok(nodes(tree).some(node => node.props?.children === "Καθημερινό Κουίζ"), "Home uses Greek for the daily quiz");
 assert.ok(nodes(tree).some(node => node.props?.children === "Ολοκληρώθηκε ✓"));
 // The counter is the number of submitted answers, not the current index,
 // correct answers, or a streak. It is scoped to today's Athens daily record.
@@ -556,7 +585,7 @@ const atlasMotion = compile("src/components/HomeAtlasMotion.tsx", {
 assert.equal(atlasMotion.HomeAtlasReveal, undefined,
   "the late full-screen fade was removed; only ambient motion remains");
 const glow = atlasMotion.HomeAtlasAmbientGlow({ width: 390, height: 844 });
-assert.equal(glow.type, "AnimatedView");
+assert.equal(glow.type, "View", "the ambient glow is static, not an animated view");
 assert.equal(glow.props.testID, "home-atlas-motion-glow");
 assert.equal(glow.props.pointerEvents, "none");
 assert.equal(glow.props.accessible, false);
@@ -580,8 +609,10 @@ assert.equal(homeAmbientLoops, 0, "reduce motion prevents every infinite loop");
 homeAmbientReduced = false;
 atlasMotion.HomeAtlasAmbientGlow({ width: 390, height: 844 });
 for (const node of starNodes) node.type(node.props);
-assert.equal(homeAmbientLoops, 5,
-  "only one view-based glow and four tiny stars loop during normal motion");
+assert.equal(homeAmbientLoops, 4,
+  "only the four tiny stars loop during normal motion; the glow is static");
+const atlasMotionSource = fs.readFileSync(path.join(root, "src/components/HomeAtlasMotion.tsx"), "utf8");
+assert.doesNotMatch(atlasMotionSource, /-1, false/, "star twinkles stop after a bounded number of cycles");
 const nativeMotionSource = fs.readFileSync(
   path.join(root, "src/components/HomeAtlasMotion.tsx"), "utf8");
 assert.ok(!/useAnimatedProps|Animated\.createAnimatedComponent|strokeDashoffset/.test(nativeMotionSource),
@@ -626,28 +657,18 @@ scroll.props.onContentSizeChange(360, 560);
 assert.equal(scrollNode().props.scrollEnabled, false);
 homeScrollState = null;
 
-// Shared Continue accent behavior.
+// Home keeps only the Continue shimmer and the atlas stars as ambient motion,
+// and both stop after a bounded number of passes so the UI thread can idle.
 const homeMotionSource = fs.readFileSync(path.join(root, "src/components/HomeMotion.tsx"), "utf8");
-const heroRimSource = homeMotionSource.slice(
-  homeMotionSource.indexOf("export function MotionHeroAccent"),
-  homeMotionSource.indexOf("const styles ="));
-assert.match(heroRimSource, /useReducedMotion/, "Continue accent respects reduced-motion settings");
-assert.match(heroRimSource, /pointerEvents="none"/, "Continue accent never takes taps");
-assert.doesNotMatch(heroRimSource, /withRepeat\(/,
-  "Continue accent is a one-shot highlight rather than another ambient loop");
-
-// Every new card effect is opacity/translation only and respects accessibility
-// preferences; all decoration remains outside the accessibility/touch tree.
-for (const component of ["MotionCardGlint", "MotionQuizGlyph", "MotionCtaArrow"]) {
-  const start = homeMotionSource.indexOf("export function " + component);
-  assert.ok(start > 0, component + " exists");
-  const next = homeMotionSource.indexOf("\nexport function ", start + 1);
-  const body = homeMotionSource.slice(start, next > start ? next : undefined);
-  assert.match(body, /useReducedMotion/, component + " respects reduced motion");
-  assert.match(body, /cancelAnimation/, component + " cancels loops on exit");
+for (const removed of ["MotionCardGlint", "MotionQuizGlyph", "MotionCtaArrow", "MotionHeroAccent"]) {
+  assert.ok(!homeMotionSource.includes("export function " + removed), removed + " stays removed");
 }
-assert.match(homeMotionSource, /MotionCardGlint[\s\S]*pointerEvents="none"/,
-  "card accents never intercept presses");
+const shimmerSource = homeMotionSource.slice(homeMotionSource.indexOf("export function MotionShimmer"));
+assert.match(shimmerSource, /SHIMMER_PASSES, false/, "the Continue shimmer stops after a few passes");
+assert.match(shimmerSource, /useReducedMotion/, "the Continue shimmer respects reduced motion");
+const homeScreenSource = fs.readFileSync(path.join(root, "src/screens/HomeScreen.tsx"), "utf8");
+assert.doesNotMatch(homeScreenSource, /MotionCardGlint|MotionQuizGlyph|MotionCtaArrow/,
+  "Home cards carry no looping glints or bobbing icons");
 const profileSource = fs.readFileSync(path.join(root, "src/screens/ProfileScreen.tsx"), "utf8");
 assert.match(profileSource, /<QuickLink title="Αποθηκευμένα"/,
   "saved lessons are visible as a full Profile shortcut");

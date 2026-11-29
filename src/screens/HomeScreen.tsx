@@ -14,7 +14,7 @@ import { getCategoryWorldIcon } from "../components/worldIcons/categoryIconMap";
 import { dailyHistory } from "../utils/dailySyncDocument";
 import { calculateDailyChallengeProgress } from "../utils/progressStats";
 import { colors } from "../theme";
-import { MotionCardGlint, MotionCounter, MotionCtaArrow, MotionPressable, MotionQuizGlyph, MotionShimmer, MotionView, MotionXpCircle } from "../components/HomeMotion";
+import { MotionCounter, MotionPressable, MotionShimmer, MotionView, MotionXpCircle } from "../components/HomeMotion";
 import HomeAtlasBackground from "../components/HomeAtlasBackground";
 import HomeLessonBackdrop from "../components/HomeLessonBackdrop";
 import HomeStreakBadge from "../components/HomeStreakBadge";
@@ -36,13 +36,19 @@ type Props = {
   onOpenPvp: () => void;
   quickQuizInProgress?: boolean;
   onOpenProfile?: () => void;
+  /** Completed and total reading lessons for each world, keyed by category ID. */
+  worldProgress?: Readonly<Record<string, { completed: number; total: number }>>;
 };
+
+function readingTimeLabel(minutes: number) {
+  return minutes === 1 ? "1 λεπτό ανάγνωσης" : minutes + " λεπτά ανάγνωσης";
+}
 
 export default function HomeScreen({
   categories, subcategories, featuredLesson, progressLoaded,
   inProgressLesson, inProgressAnsweredCount, inProgressQuestionCount,
   onResumeLesson, onOpenCategory, onOpenLesson, onStartDailyChallenge,
-  onOpenQuickQuiz, onOpenHangman, onOpenPvp, quickQuizInProgress, onOpenProfile,
+  onOpenQuickQuiz, onOpenHangman, onOpenPvp, quickQuizInProgress, onOpenProfile, worldProgress,
 }: Props) {
   const { profile, ready: profileReady } = useKnowledgeProfile();
   const daily = useDailySnapshot();
@@ -157,9 +163,9 @@ export default function HomeScreen({
             + (heroLocation ? ". " + heroLocation : "")
             + (heroIsResume && inProgressQuestionCount > 0
               ? ". " + inProgressAnsweredCount + " από " + inProgressQuestionCount + " ερωτήσεις" : "")
+            + (!heroIsResume && hero.readingMinutes > 0 ? ". " + readingTimeLabel(hero.readingMinutes) : "")
           : "Εξερεύνησε τους κόσμους γνώσης"}>
         <HomeLessonBackdrop subcategoryId={heroSubcategory?.id} categoryId={hero?.categoryId} scale={fitDashboard && compact ? 0.8 : 1} />
-        <MotionCardGlint tone="lesson" delayMs={0} />
         <View style={[styles.heroCopy, compact && styles.compactHeroGroup, tight && styles.tightHeroGroup]}>
           <View style={[styles.heroIntro, { paddingRight: fitDashboard ? 88 : 112 }]}>
             <View style={styles.heroStatus}>
@@ -168,6 +174,8 @@ export default function HomeScreen({
                 style={styles.heroCount}>
                 {inProgressAnsweredCount + "/" + inProgressQuestionCount + " ερωτήσεις"}
               </Text> : null}
+              {!heroIsResume && hero && hero.readingMinutes > 0 ? <Text testID="home-lesson-time"
+                style={styles.heroCount}>{hero.readingMinutes + "′ ανάγνωση"}</Text> : null}
             </View>
             {heroLocation ? <Text testID="home-hero-location" numberOfLines={fitDashboard ? 1 : undefined} style={styles.heroLocation}>
               {heroLocation}</Text> : null}
@@ -188,9 +196,7 @@ export default function HomeScreen({
           <View style={styles.heroButton}>
             <MotionShimmer />
             <Text style={styles.heroButtonLabel}>{heroIsResume ? "Συνέχισε το μάθημα" : hero ? "Ξεκίνα το μάθημα" : "Εξερεύνησε"}</Text>
-            <MotionCtaArrow>
-              <Text style={styles.heroButtonLabel}>→</Text>
-            </MotionCtaArrow>
+            <Text style={styles.heroButtonLabel}>→</Text>
           </View>
         </View>
       </MotionPressable>
@@ -199,15 +205,12 @@ export default function HomeScreen({
         <MotionPressable testID="home-daily-quiz" style={({ pressed }) => [styles.actionCard, styles.quizCard, compact && styles.compactActionCard, tight && styles.tightActionCard, pressed && styles.pressed]}
           accessibilityRole="button"
           accessibilityLabel={daily.ready
-            ? "Καθημερινό quiz, " + dailyAnsweredCount + " από " + DAILY_CHALLENGE_SIZE + " απαντημένες ερωτήσεις"
-            : "Καθημερινό quiz, φόρτωση προόδου"}
+            ? "Καθημερινό κουίζ, " + dailyAnsweredCount + " από " + DAILY_CHALLENGE_SIZE + " απαντημένες ερωτήσεις"
+            : "Καθημερινό κουίζ, φόρτωση προόδου"}
           onPress={onStartDailyChallenge}>
           <View pointerEvents="none" accessible={false} style={[styles.actionHalo, styles.quizHalo]} />
-          <MotionCardGlint tone="daily" delayMs={2300} />
           <View style={styles.quizTop}>
-            <MotionQuizGlyph delayMs={0}>
-              <Text style={styles.actionIcon}>✦</Text>
-            </MotionQuizGlyph>
+            <Text style={styles.actionIcon}>✦</Text>
             <View style={styles.dailySegments} pointerEvents="none" accessible={false}>
               {dailySegments.map((filled, index) => <View key={index}
                 testID={filled ? "home-daily-segment-filled" : "home-daily-segment-empty"}
@@ -218,7 +221,7 @@ export default function HomeScreen({
               accessible={false} numberOfLines={1} adjustsFontSizeToFit>{dailyProgress}</MotionCounter>
           </View>
           <View style={[styles.actionLabels, tight && styles.tightActionLabels]}>
-            <Text style={styles.actionTitle}>Καθημερινό Quiz</Text>
+            <Text style={styles.actionTitle}>Καθημερινό Κουίζ</Text>
             <Text style={styles.actionMeta}>{todayCompleted ? "Ολοκληρώθηκε ✓" : dailyAnsweredCount > 0 ? "Συνέχισε σήμερα" : "Ξεκίνα σήμερα"}</Text>
           </View>
         </MotionPressable>
@@ -226,11 +229,8 @@ export default function HomeScreen({
           accessibilityRole="button" accessibilityLabel={quickQuizInProgress ? "Συνέχισε το γρήγορο κουίζ" : "Γρήγορο κουίζ, 5 ερωτήσεις"}
           onPress={onOpenQuickQuiz}>
           <View pointerEvents="none" accessible={false} style={[styles.actionHalo, styles.quickQuizHalo]} />
-          <MotionCardGlint tone="quick" delayMs={5700} />
           <View style={styles.quizTop}>
-            <MotionQuizGlyph delayMs={2500}>
-              <Text style={[styles.actionIcon, styles.quickQuizIcon]}>ϟ</Text>
-            </MotionQuizGlyph>
+            <Text style={[styles.actionIcon, styles.quickQuizIcon]}>ϟ</Text>
             <Text accessible={false} style={styles.quickQuizCue}>{quickQuizInProgress ? "→" : "▸"}</Text>
           </View>
           <View style={[styles.actionLabels, tight && styles.tightActionLabels]}>
@@ -249,9 +249,13 @@ export default function HomeScreen({
           {categories.map(category => {
             const WorldIllustration = getCategoryWorldIcon(category.id);
             const isCurrentWorld = heroIsResume && category.id === hero?.categoryId;
+            const worldCount = progressLoaded ? worldProgress?.[category.id] : undefined;
+            const showCount = Boolean(worldCount && worldCount.total > 0);
+            const worldComplete = Boolean(showCount && worldCount && worldCount.completed >= worldCount.total);
             return (
               <MotionPressable key={category.id} testID={"home-category-" + category.id}
-                accessibilityRole="button" accessibilityLabel={"Άνοιξε τη θεματική " + category.title}
+                accessibilityRole="button" accessibilityLabel={"Άνοιξε τη θεματική " + category.title
+                  + (showCount && worldCount ? ". " + worldCount.completed + " από " + worldCount.total + " μαθήματα ολοκληρωμένα" : "")}
                 accessibilityHint={isCurrentWorld ? "Εδώ βρίσκεται το μάθημα που συνεχίζεις" : undefined}
                 onPress={() => onOpenCategory(category.id)}
                 style={({ pressed }) => [styles.category, layout.naturalText && styles.categoryFullWidth,
@@ -264,33 +268,41 @@ export default function HomeScreen({
                 <Text style={[styles.categoryLabel, isCurrentWorld && styles.currentCategoryLabel]}>
                   {category.title}
                 </Text>
+                {showCount && worldCount ? <Text testID={"home-world-progress-" + category.id} accessible={false}
+                  style={[styles.worldCount, worldComplete && styles.worldCountComplete]}>
+                  {(worldComplete ? "✓ " : "") + worldCount.completed + "/" + worldCount.total}
+                </Text> : null}
               </MotionPressable>
             );
           })}
         </View>
       </MotionView>
-      <View testID="home-minigames-section" style={[styles.miniGames, compact && styles.compactMiniGames, tight && styles.tightMiniGames]}>
+      <MotionView entranceDelay={260} testID="home-minigames-section" style={[styles.miniGames, compact && styles.compactMiniGames, tight && styles.tightMiniGames]}>
         <View style={styles.sectionRow}>
           <Text accessibilityRole="header" style={[styles.sectionTitle, tight && styles.tightSectionTitle]}>Μίνι παιχνίδια</Text>
           <View accessible={false} pointerEvents="none" style={styles.sectionRule} />
         </View>
         <View style={styles.miniGamesRow}>
-        <MotionPressable entranceDelay={290} testID="home-hangman" style={[styles.hangmanCard, styles.miniGameTile, fitDashboard && styles.fittedHangman]}
-        onPress={onOpenHangman} accessibilityRole="button" accessibilityLabel="Παίξε Κρεμάλα">
-        <MotionCardGlint tone="lesson" delayMs={4200} />
-        <View accessible={false} style={styles.hangmanIcon}><Text style={styles.hangmanGlyph}>Α_Ω</Text></View>
-        <View style={styles.hangmanCopy}>
-          <Text style={styles.hangmanTitle}>Κρεμάλα</Text>
-          <Text style={styles.hangmanMeta}>Βρες τη λέξη</Text>
+          <MotionPressable testID="home-hangman" style={[styles.hangmanCard, styles.miniGameTile, fitDashboard && styles.fittedHangman]}
+            onPress={onOpenHangman} accessibilityRole="button" accessibilityLabel="Παίξε Κρεμάλα">
+            <View accessible={false} style={styles.hangmanIcon}><Text style={styles.hangmanGlyph}>Α_Ω</Text></View>
+            <View style={styles.hangmanCopy}>
+              <Text style={styles.hangmanTitle}>Κρεμάλα</Text>
+              <Text style={styles.hangmanMeta}>Βρες τη λέξη</Text>
+            </View>
+            <Text accessible={false} style={styles.miniGameArrow}>→</Text>
+          </MotionPressable>
+          <MotionPressable testID="home-pvp" style={[styles.hangmanCard, styles.miniGameTile, styles.friendsCard, fitDashboard && styles.fittedHangman]}
+            onPress={onOpenPvp} accessibilityRole="button" accessibilityLabel="Παίξε κουίζ με φίλους, 2 έως 4 παίκτες">
+            <View accessible={false} style={styles.friendsIcon}><Text style={styles.friendsGlyph}>2–4</Text></View>
+            <View style={styles.hangmanCopy}>
+              <Text style={styles.hangmanTitle}>Με φίλους</Text>
+              <Text style={styles.hangmanMeta}>Ιδιωτικό κουίζ</Text>
+            </View>
+            <Text accessible={false} style={[styles.miniGameArrow, styles.friendsArrow]}>→</Text>
+          </MotionPressable>
         </View>
-        </MotionPressable>
-        <MotionPressable entranceDelay={320} testID="home-pvp" style={[styles.hangmanCard, styles.miniGameTile, fitDashboard && styles.fittedHangman]}
-          onPress={onOpenPvp} accessibilityRole="button" accessibilityLabel="Παίξε κουίζ με φίλους, 2 έως 4 παίκτες">
-          <View accessible={false} style={styles.friendsIcon}><Text style={styles.friendsGlyph}>2–4</Text></View>
-          <View style={styles.hangmanCopy}><Text style={styles.hangmanTitle}>Με φίλους</Text><Text style={styles.hangmanMeta}>Ιδιωτικό κουίζ</Text></View>
-        </MotionPressable>
-        </View>
-      </View>
+      </MotionView>
       </ScrollView>
     </View>
   );
@@ -301,6 +313,9 @@ const styles = StyleSheet.create({
   miniGameTile: { flex: 1, minWidth: 0, paddingHorizontal: 10, gap: 8 },
   friendsIcon: { minWidth: 35, minHeight: 38, borderRadius: 11, backgroundColor: "#353052", alignItems: "center", justifyContent: "center" },
   friendsGlyph: { color: colors.accentLight, fontSize: 14, fontWeight: "800" },
+  friendsCard: { borderColor: "#5A4F7A", backgroundColor: "#24223A" },
+  miniGameArrow: { color: "#E1BF88", fontSize: 17, lineHeight: 21, fontWeight: "800" },
+  friendsArrow: { color: colors.accentLight },
   screen: { flex: 1, overflow: "hidden", backgroundColor: "#101827" },
   viewport: { flex: 1 },
   // Cards keep bounded natural minimums; spare screen height is never
@@ -381,6 +396,10 @@ const styles = StyleSheet.create({
   categoryFullWidth: { width: "100%" },
   currentCategory: { borderColor: "#7568A0", backgroundColor: "#282641" },
   currentCategoryLabel: { color: "#D4C8FF" },
+  // Sits in the tile's free top corner so the world rows keep their height budget.
+  worldCount: { position: "absolute", top: 5, right: 8, color: colors.textMuted, fontSize: 11,
+    lineHeight: 14, fontWeight: "800", fontVariant: ["tabular-nums"] },
+  worldCountComplete: { color: colors.accentLight },
   // Transparent artwork floats over the Atlas; only its frame scales with
   // the viewport, while the category's full-width tap target stays intact.
   categoryPlatform: { width: 62, height: 62,

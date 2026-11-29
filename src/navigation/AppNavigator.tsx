@@ -173,6 +173,12 @@ export default function AppNavigator() {
     () => readingLessons.filter(lesson => completedIds.has(lesson.id)),
     [completedIds],
   );
+  // Home world tiles: completed and total reading lessons for each world.
+  const worldProgress = useMemo(() => Object.fromEntries(readingCategories.map(category => {
+    const worldLessons = getReadingCategoryLessons(category.id);
+    const completed = worldLessons.reduce((count, lesson) => count + Number(completedIds.has(lesson.id)), 0);
+    return [category.id, { completed, total: worldLessons.length }];
+  })), [completedIds]);
   const inProgressLessons = useMemo(() => {
     const inProgressIds = new Set(app.inProgressLessonIds);
     return readingLessons.filter(lesson => inProgressIds.has(lesson.id));
@@ -407,6 +413,7 @@ export default function AppNavigator() {
           onOpenCategory={openWorld}
           onOpenLesson={previewLesson}
           onStartDailyChallenge={() => setIsDailyChallengeOpen(true)}
+          worldProgress={worldProgress}
         />
       );
       break;
