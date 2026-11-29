@@ -3,7 +3,7 @@ name: gnosi-lesson-editor
 description: Research, write, fact-check and polish exactly ONE Greek-language Gnosi lesson from an approved curriculum and assigned lesson ID (γράψε μάθημα, νέο μάθημα, αναθεώρηση κειμένου μαθήματος). Use when drafting or revising the prose of a specific lesson; delivers Greek prose, source notes and visual notes. Checkpoint questions come later with gnosi-question-editor.
 argument-hint: "<LESSON-ID> [path to approved curriculum]"
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Gnosi — Single-Lesson Researcher & Editor
@@ -38,7 +38,7 @@ To draft a new lesson, run this skill through the `lesson-editor` subagent so ea
 - Human editorial feedback or approved exemplars, if provided.
 - Optional repo access and image/library resources.
 
-Read [the editorial standards](references/editorial-standards.md) before drafting. Read [the review and handoff template](references/lesson-review-template.md) before returning the finished draft.
+Read [the editorial standards](references/editorial-standards.md) and [the Greek prose guide](../../../docs/greek-prose-style.md) before drafting. The guide lists the corrections a human editor keeps making to our drafts, with Greek before/after examples. Read [the review and handoff template](references/lesson-review-template.md) before returning the finished draft.
 
 ## Workflow: one lesson, multiple quality gates
 
@@ -60,7 +60,7 @@ Choose the most natural structure for the material: chronological narrative, exp
 
 ### Gate 4 — Greek narrative draft
 
-Write directly in natural contemporary Greek for an intelligent adult, without translating an English draft. Begin with meaningful information. Each paragraph must advance understanding using specific facts and intelligible causal links. Explain specialized terms. Vary rhythm naturally. End when the idea is complete—no obligatory conclusion.
+Write directly in natural contemporary Greek for an intelligent adult, without translating an English draft. Keep the syntax plain and the vocabulary exact: short sentences and explained terms, but the standard Greek term for each process (εκβάλλει, αποθέτει, έλκει, συσσωρεύεται), never a spoken-register stand-in (μπαίνει, αφήνει, τραβά, μαζεύεται). Begin with meaningful information. Each paragraph must advance understanding using specific facts and intelligible causal links. Explain specialized terms. Vary rhythm naturally. End when the idea is complete—no obligatory conclusion.
 
 Avoid generic chatty hooks, invented scenes, rhetorical questions, hype, artificial surprise, endless transitions, repetitive recaps, and hollow motivational remarks. Use headings only if they improve navigation. **Interesting content beats performed enthusiasm.**
 
@@ -74,7 +74,7 @@ Do not deliver the first draft. Reread as an exacting native Greek nonfiction ed
 
 - **Accuracy:** every material claim supported; dates/names/causality/uncertainty correct.
 - **Substance:** the draft develops the brief’s intended insight through a specific case, passage, mechanism, or body of evidence. The central explanation gives the reader enough to see why the conclusion follows, how the mechanism works, or where an interpretation faces a serious objection or limitation.
-- **Greek:** idiomatic syntax, exact terminology, no translated constructions.
+- **Greek:** idiomatic syntax, exact terminology, no translated constructions. Run the self-check at the end of [the Greek prose guide](../../../docs/greek-prose-style.md) over the prose and every caption: standard terms instead of colloquial verbs, a reference point for every ψηλά/χαμηλά/πιο πέρα/εκεί, one possible antecedent per pronoun, no process hidden in an abstract noun or a vague verb («συνολική περιστροφή», «αντιστοιχούσε σε»), no English calques («εικόνες από τροχιά»).
 - **Structure:** a coherent explanation and no overlap with other approved lessons.
 - **Learning:** the reader can achieve the stated outcome from the prose. A concrete example makes the reasoning easier to follow, and any essential step is explained before the lesson relies on it.
 - **Visual evidence:** sources, description, credits and permissions are defensible.

@@ -24,7 +24,22 @@ Place a checkpoint where the reader has enough information to reason through it,
 
 Choose the format before writing the options. Ask what the reader should do with the material they just learned. A sequence, a set of independent judgments, a mapping, one missing relationship, and a false claim each call for a different action. Use multiple choice when comparing complete explanations or conclusions is the action that best serves the objective.
 
-For a lesson with two or more checkpoints, look for at least one place where another format asks the reader to do more meaningful work. Use it when you find one. If all checkpoints use multiple choice, name the reasoning that makes that format fit in the editorial handoff. For a batch, scan adjacent lessons and replace repeated formats wherever a different interaction better fits an existing objective. Let the objectives determine which of the six formats belong in the batch.
+### Format mix: rules, not suggestions
+
+Earlier versions of this skill only encouraged variety, and it did not hold. Across the 58 checkpoints of AST-03 to AST-25, multiple choice was used 29 times, multiple select and spot the mistake 10 times each, matching and ordering 5 times each, and fill in the blank once. 16 of the 23 lessons opened with multiple choice. Treat these as rules; break one only with a written reason in the handoff that names the reasoning the other formats cannot ask for.
+
+1. **Decide the reader's action before the format.** For each checkpoint, first write one line: "the reader must ___" (order steps, pair causes with effects, judge several claims, find the false claim, complete one relation, choose the best explanation). Pick the format from that line using the table below. Write options only after that.
+2. **Try the alternatives on every multiple-choice draft.** Before keeping a multiple-choice item, sketch it in at least two other formats. Keep multiple choice only when both sketches are weaker, and say why in one line.
+3. **Per lesson:** with two or more checkpoints, at most one is multiple choice. With three, use at least two different non-multiple-choice formats. Do not open with multiple choice by default; the first checkpoint gets whatever format its passage calls for.
+4. **Per batch or path stretch:** when writing for one lesson, read the formats used in the previous three lessons of the same path (their drafts or `src/data/`) and favour the formats they did not use. In a batch of four or more lessons, every one of the six formats appears at least once and multiple choice is at most a third of the checkpoints.
+5. **Report the tally.** End the handoff with a table: lesson, checkpoint, format, and the one-line reader action. For a batch, add the totals per format.
+
+Fill in the blank and matching are the most neglected. They are not only for recall:
+
+- **Fill in the blank** tests one relation, with a word bank of plausible alternatives that all fit grammatically: «Όσο ψηλότερα στην ατμόσφαιρα εκπέμπεται η θερμική ακτινοβολία που φτάνει στο διάστημα, τόσο ___ είναι η θερμοκρασία της πηγής της.» (χαμηλότερη · υψηλότερη · ίδια)
+- **Matching** tests a distinction the reader applies to several cases at once: three observations from a fan-shaped deposit matched with what each one says about where the material was deposited.
+- **Ordering** fits any mechanism whose steps depend on each other, not just chronology: the steps by which an atmosphere that absorbs infrared raises the surface temperature until balance returns.
+- **Spot the mistake** fits a summary of the lesson's argument in which one link is a common misconception.
 
 | Reader format | Choose it when |
 | --- | --- |
@@ -37,7 +52,7 @@ For a lesson with two or more checkpoints, look for at least one place where ano
 
 ## Check the question from the reader's position
 
-- Write short, natural modern Greek for the prompt, options, tiles and feedback. State what the reader needs to do and keep any new scenario self-contained.
+- Write short, natural modern Greek for the prompt, options, tiles and feedback. State what the reader needs to do and keep any new scenario self-contained. Apply [the Greek prose guide](../../../docs/greek-prose-style.md) to every option and tile, where compression tempts most: name the subject («Η μία ομάδα θεωρεί», not «Η μία προτείνει»), use the lesson's exact term («απόθεσε», not «άφησε»; «έχουν την ίδια κλίση», not «γέρνουν το ίδιο»), and give positions a reference point («κοντά στη βάση της τομής», not «χαμηλά»).
 - Base wrong answers, wrong sequences or wrong pairings on plausible reasoning errors. If length, grammar, repeated words, an absurd alternative or the initial display order gives away the key, revise the item. If the reader can answer by echoing the adjacent sentence, make them apply the idea or remove the question.
 - Solve the item using only what the reader has reached at its anchor. Try to defend each alternative or construct another valid sequence or pairing. Revise ambiguous items and explain the reasoning in the feedback.
 

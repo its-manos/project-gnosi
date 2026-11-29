@@ -33,6 +33,7 @@ A hook enforces the migration, fixture, `.env` and `app.json` release-field rule
 ## Content
 
 - Find a lesson with `npm run --silent content:index -- <category> [subcategory] [LESSON-ID]`, then read only the returned line range and its brief in `docs/content/`.
+- Greek prose, captions and questions follow `docs/greek-prose-style.md`: plain syntax, exact terms, no colloquial verbs, no orphan pronouns or bare ψηλά/χαμηλά, no English calques.
 - New lessons follow `docs/guided-content-standard.md` and the editorial skills in `.claude/skills/` (curriculum, lesson, questions, review), with human approval between steps. A batch is reviewed as one HTML file before integration.
 
 ## Verify
