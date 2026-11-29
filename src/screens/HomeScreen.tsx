@@ -87,8 +87,8 @@ export default function HomeScreen({
   const tight = layout.density >= 2;
   const worldIconSize = layout.iconSize;
   const worldPlatformSize = layout.platformSize;
-  // Each world is a free-standing node: artwork inside a progress ring, with
-  // a count pill on the ring and the short name below. Nothing links the
+  // Each world is a free-standing node: artwork inside a progress ring and
+  // the short name below; the counts live on Progress. Nothing links the
   // nodes, because worlds are independent and never unlock one another.
   // Four share one row; large text uses two columns.
   const worldRing = worldPlatformSize + 8;

@@ -25,7 +25,7 @@ type Props = {
   lessonProgressLoaded: boolean;
 };
 
-export function progressCaption(loaded: boolean, completed: number, total: number) {
+function progressCaption(loaded: boolean, completed: number, total: number) {
   if (!loaded) return "Φόρτωση προόδου…";
   return completed > 0
     ? "Ολοκλήρωσες " + completed + " από τα " + total + " μαθήματα"
@@ -33,8 +33,9 @@ export function progressCaption(loaded: boolean, completed: number, total: numbe
 }
 
 /**
- * Where the learner stands: this week, each world, and the mistakes that wait.
- * Continuing a lesson lives on Home; level and XP live on Profile.
+ * Where the learner stands: this week, each world, the mistakes that wait
+ * and the latest lessons. Continuing a lesson lives on Home; level and XP
+ * live on Profile; the full lists live on Learning Insights.
  */
 export default function ProgressScreen({
   onOpenInsights, onKnowledgeReview, onOpenWorld, onOpenLesson, completedLessons, totalLessonCount, lessonProgressLoaded,

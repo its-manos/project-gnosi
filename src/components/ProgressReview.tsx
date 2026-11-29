@@ -15,7 +15,7 @@ type Props = {
   dense?: boolean;
 };
 
-export function mistakesLabel(count: number) {
+function mistakesLabel(count: number) {
   return count === 1 ? "1 λάθος" : count + " λάθη";
 }
 

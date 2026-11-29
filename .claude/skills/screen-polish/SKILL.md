@@ -1,12 +1,12 @@
 ---
 name: screen-polish
-description: Review and polish one Gnosi app screen with Manos (UX, visuals, motion, performance, code), checking every change in a phone-size web preview. Use when asked to go through, optimise, improve or redesign a screen (βελτίωσε την οθόνη, επόμενη οθόνη), or to make a screen look more alive. Distilled from the Home screen pass of November 2026.
+description: Review and polish one Gnosi app screen with Manos (UX, visuals, motion, performance, code), checking every change in a phone-size web preview. Use when asked to go through, optimise, improve or redesign a screen (βελτίωσε την οθόνη, επόμενη οθόνη), or to make a screen look more alive. Distilled from the Home and Progress passes of November 2026.
 argument-hint: "<screen, e.g. ProgressScreen>"
 ---
 
 # Polish one Gnosi screen
 
-The Home pass (November 2026) worked because each round was small, previewed and phone-checked. Repeat that loop for the next screen.
+The Home and Progress passes (November 2026) worked because each round was small, previewed and phone-checked. Repeat that loop for the next screen.
 
 ## The loop
 
@@ -14,7 +14,7 @@ The Home pass (November 2026) worked because each round was small, previewed and
 2. **See it.** Start the web preview (below) and take a 393×852 screenshot. Read it at `--scale 2` when judging detail.
 3. **Propose a numbered list.** Group it into "no visible change" (do it now) and "visible change" (wait for his pick). Give each item one line on what changes and why. Manos usually answers with numbers or "all". For a layout rethink, show two or three options as a small SVG sketch and recommend one.
 4. **Work in small commits.** Each item or group gets its own commit, with the reason in the message. Commit locally only: no push and no PR until Manos says the thread is done.
-5. **Check in the preview at three sizes**: 393×852 (his iPhone), 375×667 (small) and 430×932 (large). Fix what you see before reporting.
+5. **Check in the preview at three sizes**: 393×852 (his iPhone), 375×667 (small) and 430×932 (large). Fix what you see before reporting. His phone has less room than the 393×852 preview (larger text, safe areas: about 703pt of content on Progress against 790 on web), so also look at 393×720 before claiming that something fits.
 6. **Report briefly and attach a `--scale 2` screenshot.** Ask Manos to check on his phone only for what web cannot show: animation, his real progress, fonts and text size.
 7. **Iterate** on his screenshots and notes until he says the screen is done. Then do a cleanup pass (below).
 
@@ -53,6 +53,15 @@ The Home pass (November 2026) worked because each round was small, previewed and
 
 **Copy**
 - Natural Greek per `docs/greek-prose-style.md`: "κουίζ", never "Quiz". Keep existing proper names ("Γρήγορο Κουίζ"). Screen-reader labels say what the eye sees, including counts and XP.
+- Manos likes little text, but a feature he may not understand gets one plain sentence on its card ("Ξαναδοκιμάζεις τις ερωτήσεις που έχασες. Μία σωστή απάντηση διορθώνει το λάθος.").
+
+## Lessons from Progress
+
+- **Show each fact once across screens, too.** When a screen takes over a number, remove it from the others (Home lost its "4/30" world pills; its rings stay as the glance). A detail screen holds lists, not the totals its parent already shows.
+- **Slim is not enough.** After removing repeats, Progress felt empty. Fill with state, not chrome: cards in Home's language (artwork, corner count, title, bar), a week strip, recent items with "Σήμερα"/"Χθες".
+- **Optional sections take the leftover height.** Render them last, measure their own box with `onLayout`, and show only the rows that fit (two or none: a lone row looks like a leftover). When they have rows, keep the spacers at a fixed minimum so the section gets the room first.
+- **Ask for his data when a section never appears.** "Πρόσφατα" was hidden on his phone by height, not by missing data; the read-only Supabase check (`learning_sync`, aggregates only) settled it.
+- **Opening sequence, then rest.** Ticks pop in one by one, artwork settles, rows slide in, one halo on today, Home's shimmer on the main button. All transform and opacity, bounded, reduced-motion aware (`src/components/ProgressScreenMotion.tsx`). These play in the web preview, unlike `MotionView`'s layout entrances, so take a screenshot with `--wait 450` to see one mid-flight.
 
 ## Web preview
 
@@ -63,7 +72,8 @@ The app only ships to iOS and Android; the web build is a local preview.
    Check afterwards that `git status` is clean. `npm ci` removes these packages again.
 2. Run `npx.cmd expo start --web --port 8082` as a background task. Port 8081 is Manos's phone tunnel, so leave it alone. The first bundle takes about 30 seconds.
 3. Take a screenshot: `node .claude/skills/screen-polish/scripts/preview-shot.cjs <out.png> --size 393x852 --scale 1 [--tap <testID>]...`. A new guest lands on Home after the welcome guide; reach other screens with `--tap` on their testIDs. The built-in browser pane crops emulated viewports, so don't use it for screenshots.
-4. Web differs from the phone: fonts are smaller, some easings are linear, and you only see a brand-new guest. `MotionView` skips layout entrances on web, because Reanimated leaves entering views absolutely positioned there. If a section looks stacked or overlapping only on web, check `getComputedStyle(...).position` before you change layout.
+   To see real-looking progress, build a guest document and pass it with `--seed`: `node .claude/skills/screen-polish/scripts/make-seed.cjs <doc.json> --lessons id,id --days-ago 0,1 --wrong 3 --fixed 2` (lesson IDs from `npm run content:index`; `-` for an undated legacy completion).
+4. Web differs from the phone: fonts are smaller, some easings are linear, and without `--seed` you only see a brand-new guest. `MotionView` skips layout entrances on web, because Reanimated leaves entering views absolutely positioned there. If a section looks stacked or overlapping only on web, check `getComputedStyle(...).position` before you change layout.
 
 ## Tests and commits
 

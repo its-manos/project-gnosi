@@ -145,7 +145,7 @@ export function learningDateKeys(sources: LearningDateSources, dailyDates: reado
   ]);
 }
 
-export type LearningWeekDay = { key: string; active: boolean; today: boolean; future: boolean };
+type LearningWeekDay = { key: string; active: boolean; today: boolean; future: boolean };
 
 /** Monday to Sunday of the week that holds `today`. Future days are never active. */
 export function learningWeek(today: string, learningDates: ReadonlySet<string>): LearningWeekDay[] {

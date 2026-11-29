@@ -1,5 +1,7 @@
 # Profile and Progress redesign (after Phase 4)
 
+> **Progress was redesigned again in November 2026.** It now shows the week's learning days, world tiles that open each world, a review card only when mistakes wait, and recent lessons. Learning Insights holds only the mistakes and lessons lists, and Progress no longer links to Profile (it is a tab). `ReviewActions` was removed. The table row and the Progress paragraphs below describe the earlier version.
+
 The previous Progress page combined next actions, XP rules, achievements, retention, reading completion, activity charts, quiz history, account controls, privacy and development tools. The new layout gives each page a clear job.
 
 | Page | Default contents | Details on demand |

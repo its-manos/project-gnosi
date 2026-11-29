@@ -13,7 +13,7 @@ const DAYS = [
   ["Π", "Παρασκευή"], ["Σ", "Σάββατο"], ["Κ", "Κυριακή"],
 ] as const;
 
-export function learningDaysLabel(count: number) {
+function learningDaysLabel(count: number) {
   return count === 1 ? "1 ημέρα" : count + " ημέρες";
 }
 

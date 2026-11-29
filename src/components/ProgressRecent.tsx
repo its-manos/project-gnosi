@@ -13,7 +13,7 @@ const WEEKDAYS = ["Κυριακή", "Δευτέρα", "Τρίτη", "Τετάρ�
 const ROW_HEIGHT = 48;
 // The heading row plus the panel's border.
 const HEADING_HEIGHT = 34;
-export const RECENT_LIMIT = 3;
+const RECENT_LIMIT = 3;
 
 /** "Σήμερα", "Χθες", a weekday within the last week, otherwise "12 Νοε". */
 export function relativeDay(dateKey: string, today: string) {
@@ -41,7 +41,7 @@ export function recentLessons(events: CompletionEvents, lessons: Lesson[], limit
   return rows;
 }
 
-export type RecentLesson = { lesson: Lesson; at: number };
+type RecentLesson = { lesson: Lesson; at: number };
 
 /** The parent needs the rows too: it tightens the section gaps when they exist. */
 export function useRecentLessons(completedLessons: Lesson[]) {

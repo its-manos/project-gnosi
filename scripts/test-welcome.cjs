@@ -251,7 +251,7 @@ const press=(t,label)=>{const n=nodes(t).find(n=>n.type==='Pressable'&&n.props.a
  unsubscribeBack=latestNavEffect();assert.equal(backHandler(),true);unsubscribeBack();routed=nav.render(()=>Navigator());assert.equal(app.screen,'home');
  nodes(routed).find(n=>n.type==='Tabs').props.onNavigate('progress');routed=nav.render(()=>Navigator());
  nodes(routed).find(n=>n.type==='ProgressScreen').props.onOpenWorld('history');routed=nav.render(()=>Navigator());
- assert.equal(app.screen,'category','a Progress world row opens that world');
+ assert.equal(app.screen,'category','a Progress world tile opens that world');
  nodes(routed).find(n=>n.type==='CategoryScreen').props.onBack();routed=nav.render(()=>Navigator());
  assert.equal(app.screen,'progress','a world opened from Progress returns to Progress');
  app.screen='progress';routed=nav.render(()=>Navigator());nodes(routed).find(n=>n.type==='ProgressScreen').props.onOpenInsights('knowledge');routed=nav.render(()=>Navigator());

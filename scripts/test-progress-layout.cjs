@@ -86,7 +86,7 @@ assert.ok(!text(tree).includes("Προφίλ"), "the Profile tab is not repeated
 assert.ok(!/[✦◇↗]/.test(source("src/screens/ProgressScreen.tsx")), "no typed glyph icons");
 const worldsNode = nodes(tree).find(n => n.type === "ProgressWorlds");
 worldsNode.props.onOpenWorld("history");
-assert.deepEqual(worlds, ["history"], "a world row opens that world");
+assert.deepEqual(worlds, ["history"], "a world tile opens that world");
 const reviewNode = nodes(tree).find(n => n.type === "ProgressReview");
 reviewNode.props.onReview(); reviewNode.props.onOpenMistakes();
 assert.equal(review, 1); assert.deepEqual(insights, ["knowledge"], "all mistakes open the knowledge detail");
