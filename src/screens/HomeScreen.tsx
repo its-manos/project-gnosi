@@ -15,7 +15,7 @@ import { getCategoryWorldIcon } from "../components/worldIcons/categoryIconMap";
 import { dailyHistory } from "../utils/dailySyncDocument";
 import { calculateDailyChallengeProgress } from "../utils/progressStats";
 import { colors } from "../theme";
-import { MotionCounter, MotionPressable, MotionShimmer, MotionView, MotionXpCircle } from "../components/HomeMotion";
+import { MotionBarFill, MotionCounter, MotionPressable, MotionShimmer, MotionView, MotionXpCircle } from "../components/HomeMotion";
 import HomeAtlasBackground from "../components/HomeAtlasBackground";
 import HomeLessonBackdrop from "../components/HomeLessonBackdrop";
 import HomeStreakBadge from "../components/HomeStreakBadge";
@@ -47,9 +47,10 @@ type Props = {
 // Most XP a daily quiz can award: every answer correct, completion and perfect bonus.
 const DAILY_MAX_XP = DAILY_CHALLENGE_SIZE * REWARD_RULES.dailyCorrect + REWARD_RULES.daily + REWARD_RULES.perfectDaily;
 
-/** "Πολιτισμός · +4": the first topic, then how many more (two names did not fit). */
+/** "Πολιτισμός και 4 ακόμη": the first topic, then how many more. A bare
+ * "+4" read like XP next to the cards' XP labels. */
 function topicSummary(topics: readonly string[]) {
-  return topics.length > 1 ? topics[0] + " · +" + (topics.length - 1) : topics[0] ?? "";
+  return topics.length > 1 ? topics[0] + " και " + (topics.length - 1) + " ακόμη" : topics[0] ?? "";
 }
 
 function readingTimeLabel(minutes: number) {
@@ -151,7 +152,7 @@ export default function HomeScreen({
             style={styles.greeting} numberOfLines={1} />
           <View style={styles.xpRow}>
             <View testID="home-xp-bar" style={styles.xpTrack} accessible={false} pointerEvents="none">
-              <View style={[styles.xpFill, { width: (fraction * 100) + "%" }]} />
+              <MotionBarFill testID="home-xp-fill" progress={fraction} style={styles.xpFill} />
             </View>
             <Text testID="home-next-level" style={styles.nextLevel} numberOfLines={1}>
               {nextLevelXP === null ? "Φόρτωση προόδου…" : nextLevelXP + " XP ως το επίπεδο " + (profile.level + 1)}
@@ -159,7 +160,7 @@ export default function HomeScreen({
           </View>
         </View>
         <View style={styles.headerStats}>
-          <HomeStreakBadge streak={daily.ready ? quizStreak : null} />
+          <HomeStreakBadge streak={daily.ready ? quizStreak : null} onPress={onStartDailyChallenge} />
           {onOpenProfile ? <MotionPressable entranceDelay={0} testID="home-level-profile" style={styles.levelBadge}
             onPress={onOpenProfile} accessibilityRole="button"
             accessibilityLabel={profileReady ? "Το προφίλ μου. Επίπεδο " + profile.level + ". " + profile.earned + " από " + profile.required + " XP για το επόμενο επίπεδο." : "Το προφίλ μου. Φόρτωση επιπέδου."}>
@@ -202,8 +203,6 @@ export default function HomeScreen({
                 style={styles.heroCount}>
                 {inProgressAnsweredCount + "/" + inProgressQuestionCount + " ερωτήσεις"}
               </Text> : null}
-              {!heroIsResume && hero && hero.readingMinutes > 0 ? <Text testID="home-lesson-time"
-                style={styles.heroCount}>{hero.readingMinutes + "′ ανάγνωση"}</Text> : null}
             </View>
             {heroLocation ? <Text testID="home-hero-location" numberOfLines={fitDashboard ? 1 : undefined} style={styles.heroLocation}>
               {heroLocation}</Text> : null}
@@ -214,20 +213,22 @@ export default function HomeScreen({
           </Text>
         </View>
         <View style={[styles.heroFooter, compact && styles.compactHeroGroup, tight && styles.tightHeroGroup]}>
-          {heroIsResume && inProgressQuestionCount > 0 ?
-            <View style={styles.track}>
-              <View style={[styles.trackFill, { width: String(progress) + "%" }]}>
-                <View pointerEvents="none" style={styles.trackSheen} />
+          {/* Progress (when resuming) and the lesson's XP share one quiet line above the button. */}
+          {hero ? <View style={styles.heroMeta}>
+            {heroIsResume && inProgressQuestionCount > 0 ?
+              <View style={styles.track}>
+                <MotionBarFill testID="home-lesson-track" progress={progress / 100} style={styles.trackFill}>
+                  <View pointerEvents="none" style={styles.trackSheen} />
+                </MotionBarFill>
               </View>
-            </View>
-            : null}
+              : <Text testID="home-lesson-time" style={[styles.heroCount, styles.heroMetaSpacer]}>
+                {hero.readingMinutes > 0 ? hero.readingMinutes + "′ ανάγνωση" : ""}</Text>}
+            <Text testID="home-lesson-xp" style={styles.heroXp}>{"+" + REWARD_RULES.lesson + " XP"}</Text>
+          </View> : null}
           <View style={styles.heroButton}>
             <MotionShimmer />
             <Text style={styles.heroButtonLabel}>{heroIsResume ? "Συνέχισε το μάθημα" : hero ? "Ξεκίνα το μάθημα" : "Εξερεύνησε"}</Text>
             <Text style={styles.heroButtonLabel}>→</Text>
-            {hero ? <View testID="home-lesson-xp" style={styles.lessonXp} accessible={false}>
-              <Text style={styles.lessonXpLabel}>{"+" + REWARD_RULES.lesson + " XP"}</Text>
-            </View> : null}
           </View>
         </View>
       </MotionPressable>
@@ -291,7 +292,8 @@ export default function HomeScreen({
             const WorldIllustration = getCategoryWorldIcon(category.id);
             const isCurrentWorld = heroIsResume && category.id === hero?.categoryId;
             const worldCount = progressLoaded ? worldProgress?.[category.id] : undefined;
-            const showCount = Boolean(worldCount && worldCount.total > 0);
+            // An untouched world shows only its ring: "0/30" read like a failing score.
+            const showCount = Boolean(worldCount && worldCount.total > 0 && worldCount.completed > 0);
             const worldComplete = Boolean(showCount && worldCount && worldCount.completed >= worldCount.total);
             const ringRadius = worldRing / 2 - 2;
             const ringLength = 2 * Math.PI * ringRadius;
@@ -386,7 +388,9 @@ const styles = StyleSheet.create({
   compactHero: { padding: 14, gap: 8 },
   tightHero: { padding: 10, gap: 4 },
   heroCopy: { gap: 12 },
-  heroFooter: { gap: 12 },
+  heroFooter: { gap: 10 },
+  heroMeta: { flexDirection: "row", alignItems: "center", gap: 10 },
+  heroMetaSpacer: { flex: 1 },
   compactHeroGroup: { gap: 8 },
   tightHeroGroup: { gap: 4 },
   tightHeroTitle: { fontSize: 18, lineHeight: 23 },
@@ -401,9 +405,7 @@ const styles = StyleSheet.create({
   xpRow: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 2 },
   xpTrack: { width: 64, height: 5, borderRadius: 3, backgroundColor: colors.border, overflow: "hidden" },
   xpFill: { height: "100%", borderRadius: 3, backgroundColor: colors.accentLight },
-  lessonXp: { position: "absolute", right: 8, paddingHorizontal: 7, height: 22, borderRadius: 11,
-    justifyContent: "center", backgroundColor: "rgba(17,20,33,0.16)" },
-  lessonXpLabel: { color: "#111421", fontSize: 11, fontWeight: "900", fontVariant: ["tabular-nums"] },
+
   headerStats: { flexDirection: "row", alignItems: "center", gap: 8 },
   levelBadge: { width: 50, height: 50 },
   levelRing: { position: "absolute", top: 0, left: 0 },
@@ -418,10 +420,11 @@ const styles = StyleSheet.create({
   heroStatus: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 8, rowGap: 2 },
   eyebrow: { color: colors.accentLight, fontSize: 11, lineHeight: 15, fontWeight: "900", letterSpacing: 0.7 },
   heroCount: { color: colors.textMuted, fontSize: 11, lineHeight: 16, flexShrink: 1 },
+  heroXp: { color: colors.accentLight, fontSize: 11, lineHeight: 16, fontWeight: "800", fontVariant: ["tabular-nums"] },
   heroTitle: { color: colors.text, fontSize: 21, lineHeight: 28, fontWeight: "700" },
   heroLocation: { color: "#D1C9EB", fontSize: 12, lineHeight: 17,
     fontWeight: "700" },
-  track: { height: 5, borderRadius: 4, backgroundColor: colors.border, overflow: "hidden", marginTop: 2 },
+  track: { flex: 1, height: 5, borderRadius: 4, backgroundColor: colors.border, overflow: "hidden" },
   trackFill: { height: "100%", borderRadius: 4, backgroundColor: colors.accentLight },
   trackSheen: { position: "absolute", top: 0, left: 0, right: 0, height: 1,
     backgroundColor: "#F3EDFF", opacity: 0.47 },

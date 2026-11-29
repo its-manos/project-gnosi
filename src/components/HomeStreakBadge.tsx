@@ -1,16 +1,20 @@
 /** Completed daily-quiz streak; deliberately not a progress ring or login count. */
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { colors } from "../theme";
 import { MotionFlame } from "./HomeMotion";
 
-type Props = { streak: number | null };
+type Props = { streak: number | null; onPress?: () => void };
 
-export default function HomeStreakBadge({ streak }: Props) {
+export default function HomeStreakBadge({ streak, onPress }: Props) {
   // No active streak (or still loading): a dimmed flame alone invites; a bright
   // "0" scolds. A live streak flickers and shows its day count.
   const inactive = !streak;
-  return <View testID="home-quiz-streak" style={[styles.badge, inactive && styles.inactive]} accessible
+  // The streak belongs to the daily quiz, so tapping the flame opens it.
+  return <Pressable testID="home-quiz-streak" style={[styles.badge, inactive && styles.inactive]} accessible
+    onPress={onPress} disabled={!onPress} hitSlop={10}
+    accessibilityRole={onPress ? "button" : undefined}
+    accessibilityHint={onPress ? "Ανοίγει το καθημερινό κουίζ" : undefined}
     accessibilityLabel={streak === null ? "Φόρτωση σερί καθημερινού κουίζ"
       : String(streak) + " συνεχόμενες ημέρες ολοκληρωμένου καθημερινού κουίζ"}>
     <MotionFlame lit={!inactive}>
@@ -22,7 +26,7 @@ export default function HomeStreakBadge({ streak }: Props) {
     </MotionFlame>
     {streak === 0 ? null : <Text testID="home-streak-count" style={[styles.count, inactive && styles.inactiveCount]}
       numberOfLines={1} adjustsFontSizeToFit>{streak === null ? "—" : streak}</Text>}
-  </View>;
+  </Pressable>;
 }
 const styles = StyleSheet.create({
   badge: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 3 },

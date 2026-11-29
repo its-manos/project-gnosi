@@ -179,7 +179,7 @@ const home = compile("src/screens/HomeScreen.tsx", {
   "../components/HomeClockText": { HomeGreeting: "HomeGreeting", NextDailyCountdown: "NextDailyCountdown" },
   "../components/HomeMotion": {
     MotionView: "View", MotionPressable: "Pressable", MotionIcon: "View",
-    MotionCounter: "Text", MotionXpCircle: "circle", MotionShimmer: "Shimmer",
+    MotionCounter: "Text", MotionXpCircle: "circle", MotionShimmer: "Shimmer", MotionBarFill: "BarFill",
     MotionHeroAccent: "HeroAccent", MotionCardGlint: "CardGlint",
     MotionQuizGlyph: "QuizGlyph", MotionCtaArrow: "CtaArrow",
   },
@@ -480,7 +480,7 @@ assert.notEqual(mergedStyle(textById("home-pvp").props.style).borderColor,
   mergedStyle(textById("home-hangman").props.style).borderColor, "the friends tile has its own border colour");
 assert.ok(nodes(tree).some(node => node.props?.children === "Καθημερινό Κουίζ"), "Home uses Greek for the daily quiz");
 assert.equal(textById("home-quick-topics", home({ ...props, quickQuizTopics: ["Ιστορία", "Επιστήμη", "Φύση", "Τεχνολογία"] })).props.children,
-  "Ιστορία · +3", "Quick Quiz names its first interest and counts the rest so the line never truncates");
+  "Ιστορία και 3 ακόμη", "Quick Quiz names its first interest and counts the rest in words, not as a +N that reads like XP");
 assert.equal(textById("home-quick-topics", home({ ...props, quickQuizTopics: ["Ιστορία"] })).props.children, "Ιστορία");
 assert.equal(textById("home-quick-topics").props.children, "Από όλα τα θέματα", "no interests yet means every topic");
 // The counter is the number of submitted answers, not the current index,
@@ -1331,8 +1331,21 @@ assert.equal(athens.hour + ":" + athens.minute, "12:30", "summer time in Athens 
 profile = { ready: true, profile: { level: 3, earned: 150, required: 600 } };
 const aliveTree = home(props);
 assert.equal(textById("home-greeting", aliveTree).props.level, 3, "the greeting uses the player's level title");
-assert.equal(textById("home-lesson-xp", aliveTree).props.children.props.children, "+60 XP", "the lesson button shows its XP");
+assert.equal(textById("home-lesson-xp", aliveTree).props.children, "+60 XP", "the lesson card states its XP");
+const heroButtonNode = nodes(textById("home-primary-action", aliveTree)).find(node =>
+  Array.isArray(node.props?.children) && node.props.children.some(child => child?.type === "Shimmer"));
+assert.ok(heroButtonNode, "the lesson button is found");
+assert.ok(!nodes(heroButtonNode).some(node => node.props?.testID === "home-lesson-xp"),
+  "the XP sits in the status line, not beside the button label");
+const zeroTree = home({ ...props, worldProgress: { history: { completed: 0, total: 30 } } });
+assert.equal(textById("home-world-progress-history", zeroTree), undefined, "an untouched world shows no 0/N score");
+const streakSlotProps = nodes(aliveTree).find(node => node.type === HomeStreakBadge).props;
+assert.equal(streakSlotProps.onPress, props.onStartDailyChallenge, "tapping the streak opens the daily quiz");
+assert.equal(HomeStreakBadge({ streak: 2, onPress: () => {} }).props.accessibilityRole, "button");
 assert.ok(textById("home-xp-bar", aliveTree), "the header shows progress to the next level as a bar");
+assert.equal(textById("home-xp-fill", aliveTree).props.progress, 0.25, "the XP bar fills with level progress");
+assert.ok(Math.abs(textById("home-lesson-track", aliveTree).props.progress - 1 / 3) < 1e-9, "the lesson track fills with answered questions");
+assert.equal(textById("home-lesson-time", aliveTree), undefined, "a resumed lesson pairs its XP with the progress track");
 const glowTree = home({ ...props, categories: readingCategories });
 assert.ok(textById("home-world-glow-history", glowTree), "the world being resumed glows");
 assert.equal(textById("home-world-glow-science", glowTree), undefined);

@@ -159,6 +159,24 @@ export function MotionCounter({ progressKey, ...props }: TextProps & { progressK
 }
 
 /**
+ * A progress fill that grows from the left to its value once, when Home
+ * opens or the value changes. Transform only: the track's layout never moves.
+ */
+export function MotionBarFill({ progress, style, children, ...props }: ViewProps & { progress: number }) {
+  const reduced = useReducedMotion();
+  const value = useSharedValue(reduced ? progress : 0);
+  useEffect(() => {
+    value.value = reduced ? progress : withDelay(250, withTiming(progress, { duration: 700, easing: ease }));
+    return () => cancelAnimation(value);
+  }, [progress, reduced, value]);
+  const animatedStyle = useAnimatedStyle(() => ({
+    transformOrigin: "0% 50%",
+    transform: [{ scaleX: Math.max(0, Math.min(1, value.value)) }],
+  }));
+  return <Animated.View {...props} style={[style, { width: "100%" }, animatedStyle]}>{children}</Animated.View>;
+}
+
+/**
  * A lit streak flame flickers from its base: a small stretch and sway, then
  * a rest. Fifteen 4-second cycles (about a minute), like Home's other loops.
  */
