@@ -504,6 +504,7 @@ export default function AppNavigator() {
           onBack={() => navigateTo("profile")}
           onOpenLesson={previewLesson}
           onRemoveSavedLesson={bookmarks.toggleSavedLesson}
+          onRestoreSavedLesson={bookmarks.toggleSavedLesson}
         />
       );
       break;

@@ -30,7 +30,7 @@ const react = {
 };
 let window = { width: 393, height: 852, fontScale: 1 };
 const native = {
-  View: "View", Text: "Text", Pressable: "Pressable", ScrollView: "ScrollView", ActivityIndicator: "Spinner",
+  View: "View", Text: "Text", Pressable: "Pressable", ScrollView: "ScrollView", FlatList: "FlatList", ActivityIndicator: "Spinner",
   StyleSheet: { create: value => value, hairlineWidth: 0.5, absoluteFill: {} },
   useWindowDimensions: () => window,
 };
@@ -201,4 +201,39 @@ assert.ok(byTestID(tree, "daily-empty"), "No results: one plain sentence");
 assert.equal(byTestID(tree, "daily-stats"), undefined, "No results: no zeros");
 tree = renderDaily({ ready: false });
 assert.ok(text(tree).includes("Φόρτωση"));
-console.log("Profile pages passed: shared header, Activity numbers, rhythm chart, daily quiz record and rows, fit and scroll.");
+
+// ---- Αποθηκευμένα: removing offers an undo -------------------------------
+const lessonsData = load("src/data/lessons.ts");
+const catalogue = load("src/data/readingCatalogue.ts");
+const Saved = load("src/screens/SavedLessonsScreen.tsx", {
+  ...base, "../utils/readingDiscovery": load("src/utils/readingDiscovery.ts"), "../data/readingCatalogue": catalogue,
+  "../components/AppBackground": { __esModule: true, default: "AppBackground" },
+  "../components/HomeMotion": motion, "../components/ProgressScreenMotion": { MotionSlideIn: "MotionSlideIn" },
+  "../components/ProfilePageHeader": Header, "../components/ProfileMarks": { SpaceMark: "SpaceMark" },
+  "../components/worldIcons/categoryIconMap": { getCategoryWorldIcon: () => "Artwork" }, "../theme": theme,
+});
+const savedLessons = catalogue.readingLessons.slice(0, 2);
+const savedCalls = [];
+const savedProps = { completedLessonIds: [savedLessons[0].id], inProgressLessonIds: [], progressLoaded: true, lessons: savedLessons,
+  onBack() {}, onOpenLesson() {}, onRemoveSavedLesson: id => savedCalls.push("remove " + id),
+  onRestoreSavedLesson: id => savedCalls.push("restore " + id) };
+slots = [];
+const renderSaved = () => { cursor = 0; return Saved.default(savedProps); };
+tree = renderSaved();
+const list = nodes(tree).find(n => n.type === "FlatList");
+assert.equal(list.props.ListHeaderComponent.props.children.props.caption, "Μαθήματα που κράτησες για αργότερα",
+  "Profile's tile shows the count, so the caption does not repeat it");
+const firstRow = list.props.renderItem({ item: savedLessons[0], index: 0 });
+assert.equal(firstRow.props.state, "completed");
+assert.ok(text(firstRow).includes("Ολοκληρώθηκε"), "A finished lesson says so");
+assert.ok(text(firstRow).includes(lessonsData.lessons.find(l => l.id === savedLessons[0].id).readingMinutes + " λεπτά"));
+assert.equal(byTestID(tree, "saved-undo"), undefined);
+byTestID(firstRow, "saved-remove-" + savedLessons[0].id).props.onPress();
+tree = renderSaved();
+assert.equal(text(byTestID(tree, "saved-undo")), "Αφαιρέθηκε: " + savedLessons[0].title + "Αναίρεση");
+byTestID(tree, "saved-undo-button").props.onPress();
+tree = renderSaved();
+same(savedCalls, ["remove " + savedLessons[0].id, "restore " + savedLessons[0].id], "Undo saves the lesson again");
+assert.equal(byTestID(tree, "saved-undo"), undefined, "The undo bar closes after use");
+
+console.log("Profile pages passed: shared header, Activity numbers, rhythm chart, daily quiz record and rows, fit and scroll; Saved rows and undo.");

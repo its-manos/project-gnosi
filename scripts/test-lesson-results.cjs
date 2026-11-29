@@ -10,7 +10,7 @@ function load(file,overrides={}){
  }});if(!Object.keys(overrides).length)cache.set(file,m.exports);return m.exports;
 }
 const jsx=(type,props)=>({type,props});
-const react={useMemo:fn=>fn(),useState:init=>[typeof init==='function'?init():init,()=>{}]};
+const react={useMemo:fn=>fn(),useEffect(){},useState:init=>[typeof init==='function'?init():init,()=>{}]};
 let dimensions={height:852,fontScale:1};
 const native=Object.fromEntries(['View','Text','Pressable','ScrollView','FlatList','TextInput'].map(n=>[n,n]));
 native.StyleSheet={create:x=>x};native.Keyboard={dismiss(){}};
@@ -127,11 +127,16 @@ assert.ok(nodes(tree).some(n=>n.type==='ScrollView'),'accessibility sizes keep v
 assert.ok(nodes(tree).find(n=>n.type==='ScrollView').props.contentContainerStyle[0].flexGrow===1,'content fills available space at large font sizes');
 dimensions={height:852,fontScale:1};
 // Full-catalogue access rules also apply when only a later lesson was bookmarked.
-const Saved=load('src/screens/SavedLessonsScreen.tsx',stubs).default;
+const Saved=load('src/screens/SavedLessonsScreen.tsx',{...stubs,'../components/HomeMotion':{MotionPressable:'MotionPressable'},
+ '../components/ProgressScreenMotion':{MotionSlideIn:'MotionSlideIn'},'../components/ProfileMarks':{SpaceMark:'SpaceMark'},
+ '../components/ProfilePageHeader':{__esModule:true,default:'ProfilePageHeader',profilePageLayout:{horizontal:18,top:12,bottom:18}},
+ '../components/worldIcons/categoryIconMap':{getCategoryWorldIcon:()=>undefined},'react-native-svg':{__esModule:true,default:'Svg',Path:'Path',Polygon:'Polygon'}}).default;
+// Saved lessons render compact rows; their props carry the same access rules.
+const savedRows=tree=>{const list=nodes(tree).find(n=>n.type==='FlatList');return list.props.data.map((item,index)=>list.props.renderItem({item,index}));};
 const base={lessons:[locked],completedLessonIds:[],inProgressLessonIds:[],progressLoaded:true,onBack(){},onOpenLesson(){},onRemoveSavedLesson(){}};
-tree=Saved({...base,lessons:[chapterStart]});assert.equal(virtualCards(tree).find(n=>n.type==='LessonCard').props.lockedReason,undefined);
-tree=Saved(base);assert.ok(virtualCards(tree).find(n=>n.type==='LessonCard').props.lockedReason.includes(chapterStart.title));
-tree=Saved({...base,inProgressLessonIds:[locked.id]});assert.equal(virtualCards(tree).find(n=>n.type==='LessonCard').props.lockedReason,undefined);
+tree=Saved({...base,lessons:[chapterStart]});assert.equal(savedRows(tree)[0].props.lockedReason,undefined);
+tree=Saved(base);assert.ok(savedRows(tree)[0].props.lockedReason.includes(chapterStart.title));
+tree=Saved({...base,inProgressLessonIds:[locked.id]});assert.equal(savedRows(tree)[0].props.lockedReason,undefined);
 // Adventure-path layout and unlock behavior are independently covered by test-home-layout and test-lesson-path.
 const Card=load('src/components/LessonCard.tsx',{...stubs,'./LessonCover':{__esModule:true,default:'Cover'}}).default;
 const card=Card({lesson:locked,onPress(){},lockedReason:'Ολοκλήρωσε πρώτα το προηγούμενο μάθημα'});assert.equal(card.props.disabled,true);assert.equal(card.props.accessibilityState.disabled,true);
