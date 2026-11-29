@@ -77,7 +77,7 @@ function compile(file, extra = {}, returnModule = false, globals = {}) {
     "react-native-reanimated": reanimated,
     "../theme": { colors: {
       accent: "#A89BFF", accentLight: "#B1A5FF", borderStrong: "#34304E", surface: "#151928",
-      textMuted: "#ABB0C1", success: "#3CC69A", successSurface: "#17372F",
+      textMuted: "#ABB0C1", success: "#3CC69A", successSurface: "#17372F", brass: "#D9B46A",
     } },
     ...extra,
   };
@@ -470,15 +470,17 @@ assert.equal(textById("home-lesson-time", timedTree).props.children, "6\u2032 α
 assert.match(textById("home-primary-action", timedTree).props.accessibilityLabel, /6 λεπτά ανάγνωσης/);
 assert.equal(textById("home-lesson-time"), undefined, "a resumed lesson shows its questions, not reading time");
 
-// World tiles show completed/total lessons once progress has loaded.
+// World nodes show progress as a ring only; the numbers live on Progress.
 const worldProgress = { history: { completed: 3, total: 12 }, science: { completed: 5, total: 5 }, nature: { completed: 0, total: 0 } };
 const progressTree = home({ ...props, worldProgress });
-assert.equal(textById("home-world-progress-history", progressTree).props.children, "3/12");
-assert.match(textById("home-category-history", progressTree).props.accessibilityLabel, /3 από 12 μαθήματα ολοκληρωμένα/);
-assert.equal(textById("home-world-progress-science", progressTree).props.children, "✓ 5/5", "a finished world is marked");
-assert.equal(textById("home-world-progress-nature", progressTree), undefined, "a world without lessons shows no count");
-assert.equal(textById("home-world-progress-history", home({ ...props, worldProgress, progressLoaded: false })), undefined,
-  "no zero counts flash before progress loads");
+assert.ok(!nodes(progressTree).some(node => /^home-world-progress-/.test(node.props?.testID ?? "")), "no count pill repeats Progress");
+assert.ok(textById("home-world-ring-history", progressTree), "a started world fills its ring");
+assert.match(textById("home-category-history", progressTree).props.accessibilityLabel, /3 από 12 μαθήματα ολοκληρωμένα/,
+  "the screen reader still hears what the ring shows");
+assert.equal(textById("home-world-ring-science", progressTree).props.stroke, "#D9B46A", "a finished world's ring turns brass");
+assert.equal(textById("home-world-ring-nature", progressTree), undefined, "a world without lessons draws no arc");
+assert.equal(textById("home-world-ring-history", home({ ...props, worldProgress, progressLoaded: false })), undefined,
+  "no arc flashes before progress loads");
 
 // Quick Quiz shares the daily card's segment bar and shows a round in progress.
 const quickIdle = home(props);
@@ -1377,7 +1379,7 @@ assert.ok(heroButtonNode, "the lesson button is found");
 assert.ok(!nodes(heroButtonNode).some(node => node.props?.testID === "home-lesson-xp"),
   "the XP sits in the status line, not beside the button label");
 const zeroTree = home({ ...props, worldProgress: { history: { completed: 0, total: 30 } } });
-assert.equal(textById("home-world-progress-history", zeroTree), undefined, "an untouched world shows no 0/N score");
+assert.equal(textById("home-world-ring-history", zeroTree), undefined, "an untouched world shows only its track");
 const streakSlotProps = nodes(aliveTree).find(node => node.type === HomeStreakBadge).props;
 assert.equal(streakSlotProps.onPress, props.onStartDailyChallenge, "tapping the streak opens the daily quiz");
 assert.equal(HomeStreakBadge({ streak: 2, onPress: () => {} }).props.accessibilityRole, "button");

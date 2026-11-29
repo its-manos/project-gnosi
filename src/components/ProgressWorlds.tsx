@@ -80,5 +80,5 @@ const styles = StyleSheet.create({
   title: { flex: 1, color: colors.text, fontSize: 15, lineHeight: 20, fontWeight: "800" },
   count: { color: colors.textMuted, fontSize: 12, lineHeight: 17, fontVariant: ["tabular-nums"] },
   countStarted: { color: colors.accentLight, fontWeight: "800" },
-  countComplete: { color: "#D9B46A", fontWeight: "800" },
+  countComplete: { color: colors.brass, fontWeight: "800" },
 });
