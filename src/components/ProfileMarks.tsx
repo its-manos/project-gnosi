@@ -27,8 +27,8 @@ const INNER = [[24, 9.5], [36.6, 16.8], [36.6, 31.2], [24, 38.5], [11.4, 31.2], 
 const pts = (list: number[][]) => list.map(p => p.join(",")).join(" ");
 
 const emblems: Record<TrophyFamily, string[]> = {
-  // Open book.
-  lessons: ["14,18.5 23,20.5 23,32 14,30", "25,20.5 34,18.5 34,30 25,32"],
+  // Open book: the cover, with light pages on top.
+  lessons: ["12,19.5 24,22 36,19.5 36,32 24,34.5 12,32"],
   // Four-point compass star.
   worlds: ["24,12.5 27,21 35.5,24 27,27 24,35.5 21,27 12.5,24 21,21"],
   // A calendar page with two rings.
@@ -40,11 +40,13 @@ const emblems: Record<TrophyFamily, string[]> = {
   // A letter tile.
   hangman: ["16,16 32,16 32,32 16,32"],
 };
-// Inner details, painted in the medal's own tone over the navy emblem.
-const emblemDetails: Partial<Record<TrophyFamily, string>> = {
-  daily: "14.5,22 33.5,22 33.5,23.8 14.5,23.8",
-  revision: "24,20.5 27.5,24 24,27.5 20.5,24",
-  hangman: "24,17.8 29.6,30 26.9,30 24,23.3 21.1,30 18.4,30",
+// Inner details, painted over the navy emblem in the medal's base tone,
+// or its light tone for the book's pages.
+const emblemDetails: Partial<Record<TrophyFamily, { points: string[]; light?: boolean }>> = {
+  lessons: { points: ["13.8,18.2 23,20.3 23,31.6 13.8,29.6", "25,20.3 34.2,18.2 34.2,29.6 25,31.6"], light: true },
+  daily: { points: ["14.5,22 33.5,22 33.5,23.8 14.5,23.8"] },
+  revision: { points: ["24,20.5 27.5,24 24,27.5 20.5,24"] },
+  hangman: { points: ["24,17.8 29.6,30 26.9,30 24,23.3 21.1,30 18.4,30"] },
 };
 
 /**
@@ -67,11 +69,13 @@ export function TrophyMedal({ family, tier, size = 48 }: { family: TrophyFamily;
       <Polygon points={rim(4)} fill={tone.base} />
       <Polygon points={pts([INNER[5], INNER[0], INNER[3], INNER[4]])} fill={tone.light} fillOpacity={0.28} />
       <G>{emblems[family].map(p => <Polygon key={p} points={p} fill={NAVY} />)}</G>
-      {emblemDetails[family] ? <Polygon points={emblemDetails[family]} fill={tone.base} /> : null}
+      {emblemDetails[family]?.points.map(p => <Polygon key={p} points={p}
+        fill={emblemDetails[family]?.light ? tone.light : tone.base} />)}
     </> : <>
       <Polygon points={pts(OUTER)} fill="#171C2D" stroke={FRAME} strokeWidth={1.4} strokeLinejoin="round" />
       <G opacity={0.75}>{emblems[family].map(p => <Polygon key={p} points={p} fill={FRAME} />)}</G>
-      {emblemDetails[family] ? <Polygon points={emblemDetails[family]} fill="#171C2D" /> : null}
+      {emblemDetails[family] && !emblemDetails[family]?.light
+        ? emblemDetails[family]?.points.map(p => <Polygon key={p} points={p} fill="#171C2D" />) : null}
     </>}
   </Svg>;
 }
