@@ -8,7 +8,9 @@ const { default: Collection } = load('src/components/PlayerCollection.tsx', {
   'react/jsx-runtime': { jsx, jsxs: jsx },
   'react-native': { Modal: 'Modal', Pressable: 'Button', ScrollView: 'Scroll', Text: 'Text', View: 'View', StyleSheet: { create: x => x } },
   'react-native-svg': { __esModule: true, default: 'Svg', Circle: 'Circle', Path: 'Path' },
-  './TrophyIcon': { __esModule: true, default: 'TrophyIcon' },
+  './ProfileMarks': { TrophyMedal: 'TrophyMedal' },
+  './ProgressMotion': { ProgressBarFill: 'ProgressBarFill' },
+  './ProgressScreenMotion': { MotionPop: 'MotionPop' },
   './ProgressTrack': { __esModule: true, default: 'ProgressTrack' },
   './PlayerCharacter': { __esModule: true, default: 'Character' },
 });
@@ -19,11 +21,25 @@ const props = { trophies, ready: true, level: 5, variant: 'female', onChooseVari
 (async () => {
 let tree = Collection(props);
 assert.equal(nodes(tree).filter(n => n.type === 'Modal').length, 0, 'Closed gallery does not mount its images/tiles');
+// One medal per family in its best earned tier; an untouched family shows its frame only.
+const medals = nodes(tree).filter(n => n.type === 'TrophyMedal');
+assert.deepEqual(medals.map(n => [n.props.family, n.props.tier]),
+  [['lessons', 3], ['worlds', 2], ['daily', 2], ['streak', 2], ['revision', 0], ['hangman', 0]]);
+const text = tree => typeof tree === 'string' || typeof tree === 'number' ? String(tree)
+  : Array.isArray(tree) ? tree.map(text).join('') : tree && typeof tree === 'object' ? text(tree.props?.children) : '';
+const nextCount = () => text(nodes(tree).find(n => n.props?.testID === 'profile-next-trophy-count'));
+assert.equal(nextCount(), '3 από 5', 'A started goal shows how far it has come');
+tree = Collection({ ...props, trophies: playerTrophies({ lessons: 0, worlds: 0, daily: 0, streak: 0, revision: 0, hangman: 0 }) });
+assert.equal(nextCount(), '1 μάθημα', 'An untouched next goal shows its size in words, never 0 από 1');
+assert.equal(nodes(tree).filter(n => n.type === 'ProgressBarFill').length, 1, 'The goal bar fills from empty');
+assert.ok(!text(tree).includes('Daily Quiz'), 'Learner-facing copy is in Greek');
+tree = Collection(props);
 const button = nodes(tree).find(n => n.props?.accessibilityLabel === 'Όλες οι διακρίσεις');
 button.props.onPress();
 tree = Collection(props);
 assert.equal(nodes(tree).filter(n => n.type === 'Modal').length, 1);
-assert.equal(nodes(tree).filter(n => n.props?.trophy).length, 28, '24 collection tiles, 3 showcase tiles and next goal icon');
+assert.equal(nodes(tree).filter(n => n.props?.trophy).length, 24, 'Every tier of every family is a tile in the collection');
+assert.equal(nodes(tree).filter(n => n.type === 'TrophyMedal').length, 6, 'The row shows one medal per family');
 nodes(tree).find(n => n.type === 'Modal').props.onRequestClose();
 assert.equal(open, false, 'Android back closes collection');
 tree = Collection({ ...props, mode: 'character' });

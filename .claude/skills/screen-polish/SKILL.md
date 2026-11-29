@@ -63,6 +63,15 @@ The Home and Progress passes (November 2026) worked because each round was small
 - **Ask for his data when a section never appears.** "Πρόσφατα" was hidden on his phone by height, not by missing data; the read-only Supabase check (`learning_sync`, aggregates only) settled it.
 - **Opening sequence, then rest.** Ticks pop in one by one, artwork settles, rows slide in, one halo on today, Home's shimmer on the main button. All transform and opacity, bounded, reduced-motion aware (`src/components/ProgressScreenMotion.tsx`). These play in the web preview, unlike `MotionView`'s layout entrances, so take a screenshot with `--wait 450` to see one mid-flight.
 
+## Lessons from Profile
+
+- **A screen that "feels different" is usually boxes.** Profile had a boxed header button, a card with a stripe, outline line icons and a tile grid. Moving it to Progress's language (heading plus caption, sections on the background with a heading rule, tiles only where items are pressable destinations) fixed the feel.
+- **Who owns which fact decides what goes.** Home owns the XP bar, so Profile shows level and total XP once and the class path (when the next class opens) instead of a second bar.
+- **Build the recommended option while he chooses.** Manos picked layout A after it was already committed. Sketch two options, recommend one, start on it, and keep the commits small so switching is cheap.
+- **Draw small marks in code and check them big.** Trophy medals, tile icons and the gear are inline polygons in `src/components/ProfileMarks.tsx`. Render them all at 2x on the Atlas background in a scratch page before judging them in the screen: the first book emblem read as a box.
+- **Measure the budget in the preview.** Read each section's `getBoundingClientRect` at 393x852, 393x720 and 375x667 and write the measured heights into the layout util (`src/utils/profileLayout.ts`). Estimates were 10pt short.
+- **Source-regex tests break on restructures.** Several scripts assert on Profile's source text (`test-profile-fourth-tab`, `test-home-layout`, `test-shared-navigation-metrics`, `test-atlas-card-primitives`, `test-profile-section-header`). Update them to the new structure, keeping what each one protects (callbacks, test IDs, no repeated facts).
+
 ## Web preview
 
 The app only ships to iOS and Android; the web build is a local preview.

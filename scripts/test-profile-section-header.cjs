@@ -31,8 +31,9 @@ assert.equal(Header.profileSectionLayout.horizontal, 18);
 assert.equal(Header.profileSectionLayout.top, 8);
 assert.equal(Header.profileSectionLayout.below, 13);
 const read = file => fs.readFileSync(file, "utf8");
+// Profile itself is a root tab: it opens with Progress's heading and caption.
 const screens = [
-  "ProfileScreen.tsx", "PlayerStatsScreen.tsx",
+  "PlayerStatsScreen.tsx",
   "AccountScreen.tsx", "DailyChallengePreferencesScreen.tsx", "DailyChallengeScreen.tsx",
 ];
 for (const file of screens) {

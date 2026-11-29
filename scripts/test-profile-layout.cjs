@@ -78,8 +78,6 @@ const common = {
   "../components/ProfileSectionHeader": { __esModule: true, default: "SectionHeader", profileSectionLayout: { horizontal: 18, top: 8, below: 13 } },
   "../components/SyncStatus": { __esModule: true, default: "Sync" },
   "../components/AppBackground": { __esModule: true, default: "AppBackground" },
-  "../components/AtlasCard": { __esModule: true, default: "MotionView" },
-  "../components/NavigationTile": { __esModule: true, default: "NavigationTile" },
   "../components/PlayerCollection": { __esModule: true, default: "PlayerCollection" },
   "../components/MetricCard": { __esModule: true, default: "MetricCard" },
   "../components/ProgressTrack": { __esModule: true, default: "ProgressTrack" },
@@ -93,51 +91,82 @@ const profileProps = {
   onSaved: () => calls.push("saved"),
   onGuide: () => calls.push("guide"),
 };
-const Profile = load("src/screens/ProfileScreen.tsx", common).default;
+let savedIds = ["a"];
+const Profile = load("src/screens/ProfileScreen.tsx", {
+  ...common,
+  "../hooks/useSavedLessons": { useSavedLessons: () => ({ savedLessonIds: savedIds, isSavedLessonsLoaded: true }) },
+  "../hooks/useDailyChallengePreferences": { useDailyChallengePreferences: () => ({ preferences: { topicIds: ["history", "science", "nature"] }, isLoading: false }) },
+  "../components/ProfileClassPath": { __esModule: true, default: "ClassPath" },
+  "../components/ProfileMarks": { SettingsMark: "SettingsMark", SpaceMark: "SpaceMark" },
+  "../components/ProgressScreenMotion": { MotionSettle: "MotionSettle" },
+  "../utils/profileLayout": load("src/utils/profileLayout.ts"),
+}).default;
 const renderProfile = () => { cursor = 0; return Profile(profileProps); };
 let tree = renderProfile();
 assert.ok(text(tree).includes("επισκέπτης"), "Guest identity remains visible");
+assert.equal(nodes(tree).find(n => n.props?.testID === "profile-identity-caption")?.props.children,
+  "Παίζεις ως επισκέπτης", "Identity is the caption under the title, as on Progress");
 assert.ok(nodes(tree).some(n => n.props?.testID === "profile-identity"));
 const avatarPicker = nodes(tree).find(n => n.type === "PlayerCollection" && n.props?.mode === "character");
 assert.equal(avatarPicker.props.variant, "female", "Profile uses the saved appearance");
 assert.equal(avatarPicker.props.level, player.level, "Picker follows the current class level");
-const profileHeader = nodes(tree).find(n => n.type === "SectionHeader");
-assert.equal(profileHeader?.props.title, "Το προφίλ σου");
-assert.equal(profileHeader.props.onAction, profileProps.onAccount);
-profileHeader.props.onAction();
-assert.equal(calls.at(-1), "account", "The header Settings button still opens Account");
+assert.equal(nodes(tree).find(n => n.type === "ClassPath")?.props.level, player.level, "The class path follows the level");
+assert.ok(nodes(tree).some(n => n.type === "Text" && n.props?.accessibilityRole === "header"
+  && n.props?.children === "Το προφίλ σου"));
+const settings = nodes(tree).find(n => n.props?.testID === "profile-settings");
+assert.equal(settings?.props.accessibilityLabel, "Λογαριασμός και ρυθμίσεις");
+settings.props.onPress();
+assert.equal(calls.at(-1), "account", "The header gear still opens Account");
 assert.ok(nodes(tree).some(n => n.type === "PlayerCollection" && n.props?.mode !== "character"));
-assert.equal(nodes(tree).filter(n => n.props?.accessibilityRole === "progressbar").length, 1, "Profile should show one XP progress indicator");
+assert.equal(nodes(tree).filter(n => n.props?.accessibilityRole === "progressbar").length, 0,
+  "Home owns the XP bar: Profile shows the class path instead");
+assert.ok(text(tree).includes("Επίπεδο 2 · 320 XP"), "Level and total XP are shown once");
 assert.ok(!nodes(tree).some(n => n.type === "MotionXpCircle"), "Do not repeat XP progress in a second ring");
-const pressProfile = label => {
-  const item = nodes(tree).find(n => typeof n.type === "function" && n.type.name === "QuickLink" && n.props?.title === label);
-  assert.ok(item, "Profile shortcut should exist: " + label);
-  const button = item.type(item.props);
-  assert.equal(button.type, "NavigationTile", "Shortcut should render the shared navigation tile");
-  button.props.onPress();
-};
-const shortcuts = nodes(tree).filter(n => typeof n.type === "function"
-  && n.type.name === "QuickLink");
+const shortcuts = nodes(tree).filter(n => typeof n.type === "function" && n.type.name === "SpaceTile");
 assert.equal(shortcuts.length, 4, "Ο χώρος σου keeps a balanced four-tile grid");
 assert.deepEqual(shortcuts.map(n => n.props.title),
   ["Δραστηριότητα", "Αποθηκευμένα", "Ενδιαφέροντα", "Οδηγός"]);
-assert.ok(!shortcuts.some(n => n.props.title === "Λογαριασμός"),
-  "The redundant Account tile is removed");
-for (const label of ["Δραστηριότητα", "Αποθηκευμένα", "Ενδιαφέροντα", "Οδηγός"]) pressProfile(label);
+assert.deepEqual(shortcuts.map(n => n.props.testID),
+  ["profile-activity-link", "profile-saved-link", "profile-interests-link", "profile-guide-link"]);
+for (const item of shortcuts) {
+  const tile = item.type(item.props);
+  assert.equal(tile.type, "MotionPressable", "Tiles give press feedback");
+  tile.props.onPress();
+}
 assert.deepEqual(calls, ["account", "stats", "saved", "interests", "guide"]);
-const savedShortcut = shortcuts.find(n => n.props.title === "Αποθηκευμένα");
-const renderedSavedShortcut = savedShortcut.type(savedShortcut.props);
-assert.equal(renderedSavedShortcut.props.testID, "profile-saved-link",
-  "Saved lessons uses the same accessible shortcut component as the other tiles");
-assert.equal(renderedSavedShortcut.props.iconBackground, "#91B7FF1A",
-  "Profile destinations keep their distinct Midnight Atlas accent treatment");
+const corner = title => shortcuts.find(n => n.props.title === title).props.corner;
+assert.equal(corner("Αποθηκευμένα"), "1 μάθημα", "Saved lessons show their count in words");
+assert.equal(corner("Ενδιαφέροντα"), "3 θέματα", "Interests show how many topics feed the daily quiz");
+assert.equal(corner("Δραστηριότητα"), undefined);
+savedIds = [];
+tree = renderProfile();
+assert.equal(nodes(tree).filter(n => typeof n.type === "function" && n.type.name === "SpaceTile")
+  .find(n => n.props.title === "Αποθηκευμένα").props.corner, undefined, "No saved lessons: no \"0\" in the corner");
 assert.ok(nodes(tree).some(n => n.type === "Text" && n.props?.accessibilityRole === "header"
   && n.props?.children === "Ο χώρος σου"), "The shortcut group has an accessible visual heading");
 assert.ok(!nodes(tree).some(n => n.props?.accessibilityLabel === "Πώς κερδίζω XP;"), "XP help is removed from Profile");
 assert.ok(!text(tree).includes("σερί"), "Profile no longer repeats the streak");
+assert.ok(nodes(tree).some(n => n.props?.testID === "profile-fixed-dashboard"), "A normal phone fits without scrolling");
+nodes(tree).find(n => n.props?.testID === "profile-screen").props.onLayout({ nativeEvent: { layout: { height: 520 } } });
+tree = renderProfile();
+assert.ok(nodes(tree).some(n => n.props?.testID === "profile-scroll"), "A short viewport scrolls instead of clipping");
+nodes(tree).find(n => n.props?.testID === "profile-screen").props.onLayout({ nativeEvent: { layout: { height: 680 } } });
+tree = renderProfile();
+assert.ok(nodes(tree).some(n => n.props?.testID === "profile-fixed-dashboard"));
 learning = { ...learning, userId: "user" };
 tree = renderProfile();
 assert.ok(text(tree).includes("player@example.test"), "Account identity updates");
+learning = { ...learning, userId: null };
+
+{
+  const { profileLayout, profileNeededHeight } = load("src/utils/profileLayout.ts");
+  assert.ok(profileNeededHeight(true) < profileNeededHeight(false));
+  assert.deepEqual([profileLayout(660).dense, profileLayout(660).scroll], [false, false], "393x720 web fits at base size");
+  assert.deepEqual([profileLayout(607).dense, profileLayout(607).scroll], [true, false], "375x667 fits dense");
+  assert.equal(profileLayout(792).roomy, true, "A tall phone grows the character, not the padding");
+  assert.equal(profileLayout(700, 1.1).dense, true, "Larger text switches to dense before it would clip");
+  assert.equal(profileLayout(700, 1.6).scroll, true, "Accessibility text sizes scroll");
+}
 
 const Stats = load("src/screens/PlayerStatsScreen.tsx", {
   ...common,
@@ -188,7 +217,7 @@ history = [];
 tree = render();
 assert.ok(text(tree).includes("Η πρώτη σου πρόκληση σε περιμένει"));
 assert.ok(text(tree).includes("ΑΚΡΙΒΕΙΑ QUIZ—"), "Fresh history should not invent accuracy");
-console.log("Profile/Statistics fourth-tab tests passed: player identity, XP, achievements, links, activity hierarchy, expandable quiz history and empty accuracy.");
+console.log("Profile/Statistics fourth-tab tests passed: player identity, class path, achievements, tiles, fit, activity hierarchy, expandable quiz history and empty accuracy.");
 
 // Knowledge detail reads the shared mistakes model.
 let model={pending:[],subjects:[],rows:[],total:0,revised:0,unavailable:0},ready=true;

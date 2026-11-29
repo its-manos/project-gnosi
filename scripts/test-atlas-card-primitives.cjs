@@ -49,7 +49,7 @@ for (const screen of ["CategoryScreen.tsx", "SubcategoryScreen.tsx"]) {
   assert.match(s, /atlasContinueStyles\.body/);
   assert.doesNotMatch(s, /  continueCard: \{/);
 }
-for (const screen of ["ProfileScreen.tsx", "DailyChallengePreferencesScreen.tsx"]) {
+for (const screen of ["DailyChallengePreferencesScreen.tsx"]) {
   const s = fs.readFileSync("src/screens/" + screen, "utf8");
   assert.match(s, /<AtlasCard\b/);
 }
