@@ -75,7 +75,7 @@ export default function AccountScreen({ onBack, backupControls, devControls, dev
         ...(store.userId ? [["sync", "Συγχρονισμός", "Κατάσταση προόδου", "#91B7FF"] as const] : []),
         ...(__DEV__ && devControls ? [["dev", "Εργαλεία δοκιμών", "Επιλογές ανάπτυξης", "#B7A5FF"] as const] : []),
       ] as const).map(([id, title, detail, accent]) => (
-        <NavigationTile key={id} variant="settings" title={title} subtitle={detail}
+        <NavigationTile key={id} title={title} subtitle={detail}
           icon={<SettingIcon id={id} color={accent} />} iconBackground={accent + "16"}
           entranceDelay={65 + (id === "account" ? 0 : id === "experience" ? 45 : id === "privacy" ? 90 : id === "sync" ? 135 : 180)}
           onPress={() => openSection(id)} />

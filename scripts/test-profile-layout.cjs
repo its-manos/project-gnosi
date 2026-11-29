@@ -78,8 +78,6 @@ const common = {
   "../components/ProfileSectionHeader": { __esModule: true, default: "SectionHeader", profileSectionLayout: { horizontal: 18, top: 8, below: 13 } },
   "../components/SyncStatus": { __esModule: true, default: "Sync" },
   "../components/AppBackground": { __esModule: true, default: "AppBackground" },
-  "../components/AtlasCard": { __esModule: true, default: "MotionView" },
-  "../components/NavigationTile": { __esModule: true, default: "NavigationTile" },
   "../components/PlayerCollection": { __esModule: true, default: "PlayerCollection" },
   "../components/MetricCard": { __esModule: true, default: "MetricCard" },
   "../components/ProgressTrack": { __esModule: true, default: "ProgressTrack" },

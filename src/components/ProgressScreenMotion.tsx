@@ -1,8 +1,8 @@
 /**
- * Progress screen motion. Transform and opacity only, on the UI thread; no
- * layout animation, so it also runs in the web preview. Every effect plays
- * once when the screen opens, except the today halo, which stops after
- * about ten seconds. Reduced motion shows the final state at once.
+ * Progress screen motion, also used by Profile. Transform and opacity only,
+ * on the UI thread; no layout animation, so it also runs in the web preview.
+ * Every effect plays once when the screen opens, except the today halo,
+ * which stops after about ten seconds. Reduced motion shows the final state at once.
  */
 import { useEffect } from "react";
 import type { PropsWithChildren } from "react";
@@ -66,7 +66,8 @@ export function MotionSettle({ delay = 0, children }: PropsWithChildren<{ delay?
 
 /**
  * A soft ring that grows out of today's disc and fades: twice when today is
- * already ticked, five slow breaths when today is still open.
+ * already ticked, five slow breaths when today is still open. Profile uses
+ * the lit form on the player's current class.
  */
 export function TodayHalo({ size, lit, testID = "progress-today-halo" }: { size: number; lit: boolean; testID?: string }) {
   const reduced = useReducedMotion();
