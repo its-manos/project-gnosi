@@ -21,7 +21,7 @@ type Props = {
  */
 export default function ProgressWorlds({ completedLessons, ready, onOpenWorld, dense = false }: Props) {
   const rows = useMemo(() => categoryCompletionRows(completedLessons.map(lesson => lesson.id)), [completedLessons]);
-  const art = dense ? 44 : 54;
+  const art = dense ? 42 : 48;
 
   return <View testID="progress-worlds" style={styles.section}>
     <View style={styles.headingRow}>
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
   heading: { color: colors.text, fontSize: 16, lineHeight: 22, fontWeight: "800" },
   rule: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: "rgba(177,165,255,0.32)" },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  tile: { flexGrow: 1, flexBasis: "45%", minWidth: 0, borderRadius: 16, borderWidth: 1, padding: 12, gap: 9,
+  tile: { flexGrow: 1, flexBasis: "45%", minWidth: 0, borderRadius: 16, borderWidth: 1, padding: 12, gap: 8,
     backgroundColor: "#1A2033", borderColor: "#343A55" },
   tileDense: { padding: 10, gap: 7 },
   tileStarted: { backgroundColor: "#1F1D33", borderColor: "#4A4470" },

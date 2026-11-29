@@ -1,14 +1,14 @@
 /** Progress's vertical budget, in points, at base text size.
  * Fixed: heading and caption (56), week heading and day strip (88; 80 dense),
- * worlds heading (32), the review section with its largest card (184; 160
+ * worlds heading (32), the review card, which has no heading (140; 124
  * dense), top and bottom padding (30) and three minimum section gaps (16 each).
- * Worlds sit two to a row: 122 points a row (104 dense), with a 10pt gap.
+ * Worlds sit two to a row: 114 points a row (100 dense), with a 10pt gap.
  * "Πρόσφατα" is not budgeted: it only takes the height that is left.
  */
 export function progressNeededHeight(worldCount: number, dense: boolean): number {
-  const fixed = 56 + (dense ? 80 : 88) + 32 + (dense ? 160 : 184) + 30 + 3 * 16;
+  const fixed = 56 + (dense ? 80 : 88) + 32 + (dense ? 124 : 140) + 30 + 3 * 16;
   const rows = Math.ceil(worldCount / 2);
-  return fixed + rows * (dense ? 104 : 122) + Math.max(0, rows - 1) * 10;
+  return fixed + rows * (dense ? 100 : 114) + Math.max(0, rows - 1) * 10;
 }
 
 /** Dense spacing below 700pt. Scroll only when the content cannot fit at the

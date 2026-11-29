@@ -100,7 +100,7 @@ assert.ok(gaps.every(n => style(n).maxHeight <= 30 && style(n).flexGrow === 1), 
 recentStub = [{ lesson: lessons[0], at: 1 }, { lesson: lessons[1], at: 2 }];
 tree = render(); gaps = spacers(tree);
 assert.equal(gaps.length, 4);
-assert.ok(gaps.every(n => style(n).flexGrow === 0 && style(n).maxHeight === 18), "recent lessons take the spare height before the gaps");
+assert.ok(gaps.every(n => style(n).flexGrow === 0 && style(n).maxHeight === 16), "recent lessons take the spare height before the gaps");
 assert.equal(nodes(tree).find(n => n.type === "ProgressRecent").props.fitToHeight, true, "recent lessons fill only the room left");
 assert.equal(nodes(tree).find(n => n.type === "ProgressRecent").props.rows, recentStub);
 recentStub = [];

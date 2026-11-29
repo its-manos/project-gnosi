@@ -9,7 +9,7 @@ import { getCategoryWorldIcon } from "./worldIcons/categoryIconMap";
 import { colors } from "../theme";
 
 const WEEKDAYS = ["Κυριακή", "Δευτέρα", "Τρίτη", "Τετάρτη", "Πέμπτη", "Παρασκευή", "Σάββατο"];
-const ROW_HEIGHT = 46;
+const ROW_HEIGHT = 44;
 const HEADING_HEIGHT = 32;
 export const RECENT_LIMIT = 3;
 

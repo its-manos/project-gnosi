@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 18, paddingTop: 12, paddingBottom: 18 },
   contentDense: { paddingTop: 8, paddingBottom: 14 },
   gap: { flexGrow: 1, minHeight: 16, maxHeight: 30 },
-  gapTight: { flexGrow: 0, minHeight: 18, maxHeight: 18 },
+  gapTight: { flexGrow: 0, minHeight: 16, maxHeight: 16 },
   gapDense: { flexGrow: 0, minHeight: 14, maxHeight: 14 },
   heading: { gap: 2 },
   title: { color: colors.text, fontSize: 24, lineHeight: 30, fontWeight: "900" },

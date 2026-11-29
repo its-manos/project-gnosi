@@ -48,8 +48,8 @@ export default function ProgressReview({ onReview, onOpenMistakes, dense = false
     const caption = active ? "Η επανάληψή σου έχει αποθηκευτεί."
       : corrected > 0 ? "Έχεις διορθώσει " + mistakesLabel(corrected) + " ως τώρα."
       : "Μία σωστή απάντηση αρκεί για να διορθωθεί ένα λάθος.";
+    // The card's own title names the section, so it needs no heading above.
     return <View testID="progress-review" style={styles.section}>
-      {heading}
       <View testID="progress-review-due" style={[styles.card, dense && styles.cardDense]}>
         <Text style={[styles.title, dense && styles.titleDense]} numberOfLines={1}>{title}</Text>
         <Text style={styles.caption} numberOfLines={2}>{caption}</Text>
@@ -96,12 +96,12 @@ const styles = StyleSheet.create({
   headingRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   heading: { color: colors.text, fontSize: 16, lineHeight: 22, fontWeight: "800" },
   rule: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: "rgba(177,165,255,0.32)" },
-  card: { padding: 16, gap: 4, borderRadius: 18, borderWidth: 1, borderColor: "#595375", backgroundColor: "#22213A" },
+  card: { padding: 14, gap: 4, borderRadius: 18, borderWidth: 1, borderColor: "#595375", backgroundColor: "#22213A" },
   cardDense: { padding: 12 },
-  title: { color: colors.text, fontSize: 18, lineHeight: 24, fontWeight: "800" },
+  title: { color: colors.text, fontSize: 17, lineHeight: 23, fontWeight: "800" },
   titleDense: { fontSize: 16, lineHeight: 22 },
   caption: { color: colors.textBody, fontSize: 12, lineHeight: 18 },
-  actions: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 8 },
+  actions: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 6 },
   button: { flex: 1, minHeight: 44, borderRadius: 12, alignItems: "center", justifyContent: "center",
     backgroundColor: colors.accent },
   buttonPressed: { opacity: 0.9 },
