@@ -1167,6 +1167,17 @@ const unknownTree = render({ category: { id: "unknown", title: "Άγνωστη" 
 assert.equal(nodes(unknownTree).filter(node => Object.values(headerTypes).includes(node.type)).length, 0);
 assert.ok(nodes(unknownTree).some(node => node.props?.children === "✦"),
   "unrecognized categories retain their neutral fallback emblem");
+const emptyDescription = "Πώς λειτουργούν οι συσκευές που χρησιμοποιούμε καθημερινά.";
+const emptyWorldTree = render({
+  category: { id: "technology", title: "Τεχνολογία στην καθημερινότητα", description: emptyDescription },
+  subcategories: [],
+});
+const emptyWorld = nodes(emptyWorldTree).find(node => node.props?.testID === "category-atlas-empty");
+assert.ok(emptyWorld && nodes(emptyWorld).some(node => node.props?.children === emptyDescription));
+assert.ok(nodes(emptyWorldTree).some(node => node.type === "TechnologyWorldIcon"));
+assert.ok(nodes(emptyWorldTree).some(node => node.props?.testID === "category-atlas-back"));
+assert.ok(!nodes(emptyWorldTree).some(node => node.props?.testID === "category-atlas-continue" ||
+  node.props?.testID === "category-atlas-map-viewport"), "a world without lessons does not expose empty destinations");
 const mapViewport = nodes(screenTree).find(node =>
   node.props?.testID === "category-atlas-map-viewport");
 mapViewport.props.onLayout({ nativeEvent: { layout: { width: 340, height: 490 } } });

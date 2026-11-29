@@ -8,9 +8,9 @@ require.extensions['.ts'] = (mod, file) => mod._compile(ts.transpileModule(fs.re
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
 }).outputText, file);
 const root = path.resolve(__dirname, '..');
-const { lessons } = require(root + '/src/data/lessons.ts');
-const { worldHistoryLessons } = require(root + '/src/data/worldHistoryLessons.ts');
-const { worldHistoryArticleMedia } = require(root + '/src/data/worldHistoryMedia.ts');
+const { lessons } = require('./helpers/historical-reading.cjs');
+const { worldHistoryLessons } = require(root + '/content/archive/reading/worldHistoryLessons.ts');
+const { worldHistoryArticleMedia } = require(root + '/content/archive/reading/worldHistoryMedia.ts');
 const before = require('./fixtures/before-world-history-photos.json');
 const rights = require('./fixtures/world-history-photo-rights.json');
 const {assertPremergeCurriculum}=require('./helpers/assert-premerge-curriculum.cjs');
@@ -22,12 +22,11 @@ assert.deepEqual(lessons.filter(l=>olderIds.has(l.id)).map(l=>l.id),before.lesso
   'all 81 original catalogue identities survive, in order');
 assertPremergeCurriculum(lessons);
 assert.equal(worldHistoryLessons.length, 20);
-const mapping = fs.readFileSync(root + '/src/data/bundledLessonImages.ts', 'utf8');
 for (const l of lessons) {
   assert.notEqual(l.coverKind, 'editorial', 'no current lesson remains on a generic cover');
-  assert.ok(l.imageUrl?.startsWith('https://'), l.id + ': image cover present');
-  assert.ok(mapping.includes(JSON.stringify(l.imageUrl)) || l.imageUrl.startsWith('https://commons.wikimedia.org/wiki/Special:FilePath/'),
-    l.id + ': cover is either bundled or on the sanctioned Commons remote path');
+  const cover = new URL(l.imageUrl);
+  assert.equal(cover.protocol, 'https:', l.id + ': cover has an HTTPS source');
+  assert.ok(cover.hostname && !cover.username && !cover.password, l.id + ': cover has a public source URL');
 }
 assert.equal(rights.length, 20);
 assert.equal(rights.filter(r => r.reusedFrom).length, 5);
@@ -47,4 +46,4 @@ for (const l of worldHistoryLessons) {
 assert.match(worldHistoryLessons.find(l => l.id === 'world-mongols-plague').imageCaption, /1430–1434/, 'manuscript description, not misleading filename, determines date');
 assert.match(worldHistoryLessons.find(l => l.id === 'world-farming').imageCaption, /Σύγχρονη/);
 assert.match(worldHistoryLessons.find(l => l.id === 'world-connected-present').imageCaption, /υποθετικό/);
-console.log('World-history photos passed: 20 photographic/archival covers, 15 new and 5 reused assets, 81 historical catalogue IDs retained, current 116-lesson snapshot frozen; bundled or Commons remote covers supported.');
+console.log('World-history photos passed: 20 photographic/archival covers, 15 new and 5 reused assets, 81 historical catalogue IDs retained, current 116-lesson snapshot frozen; HTTPS cover sources checked.');

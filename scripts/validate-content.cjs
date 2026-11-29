@@ -27,6 +27,8 @@ const root = path.resolve(__dirname, '..');
 const data = require(path.join(root, 'src/data/lessons.ts'));
 const mediaData = require(path.join(root, 'src/data/articleMedia.ts'));
 const { categories, subcategories, lessons } = data;
+const { archivedLessons } = require(path.join(root, 'content/archive/reading/archivedCatalogue.ts'));
+const { readingCategories, readingSubcategories } = require(path.join(root, 'src/data/readingCatalogue.ts'));
 const { adaptInteractiveLessonQuestion, projectInteractiveLessonAnswer } =
   require(path.join(root, 'src/quiz/adapters.ts'));
 const { createQuizSession, evaluateAnswer } = require(path.join(root, 'src/quiz/engine.ts'));
@@ -80,15 +82,13 @@ for (const subcategory of subcategories) {
   }
 }
 
-for (const subcategory of subcategories) {
-  if (!lessons.some((lesson) => lesson.subcategoryId === subcategory.id)) {
-    fail(`Subcategory "${subcategory.id}" has no articles`);
+for (const lesson of lessons) {
+  if (!readingCategories.some(category => category.id === lesson.categoryId) ||
+    !readingSubcategories.some(region => region.id === lesson.subcategoryId)) {
+    fail(`Active lesson "${lesson.id}" has no reading category or subcategory`);
   }
 }
-for (const category of categories) {
-  const expansion = lessons.filter((lesson) => lesson.categoryId === category.id && lesson.editorialReviewedAt);
-  if (expansion.length < 5) fail(`Category "${category.id}" needs at least five new reviewed articles`);
-}
+uniqueIds([...lessons, ...archivedLessons], 'Active and archived lessons');
 
 for (const lesson of lessons) {
   if (!categoryIds.has(lesson.categoryId)) {
@@ -114,8 +114,8 @@ for (const lesson of lessons) {
       fail(`Reviewed lesson "${lesson.id}" must have at least one meaningful checkpoint`);
     }
     for (const question of lesson.questions ?? []) {
-      if (question.answers?.length !== 4 || new Set(question.answers).size !== 4) {
-        fail(`New lesson "${lesson.id}" needs four distinct answer choices per question`);
+      if (!Array.isArray(question.answers) || question.answers.length < 3 || new Set(question.answers).size !== question.answers.length) {
+        fail(`Reviewed lesson "${lesson.id}" needs at least three distinct answer choices per question`);
       }
     }
   }

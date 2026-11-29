@@ -41,16 +41,6 @@ type Props = {
 
 const scaled = (value: number, scale: number) => Math.round(value * scale * 10) / 10;
 
-const shortLabels: Record<string, string> = {
-  history: "Ιστορία",
-  science: "Επιστήμη",
-  nature: "Φύση",
-  technology: "Τεχνολογία",
-  culture: "Τέχνες",
-  geography: "Γεωγραφία",
-  "difficult-history": "Δύσκολη ιστορία",
-};
-
 export default function HomeScreen({
   categories, subcategories, featuredLesson, progressLoaded,
   inProgressLesson, inProgressAnsweredCount, inProgressQuestionCount,
@@ -264,7 +254,7 @@ export default function HomeScreen({
           <Text accessibilityRole="header" style={[styles.sectionTitle, tight && styles.tightSectionTitle]}>Κόσμοι γνώσης</Text>
           <View accessible={false} pointerEvents="none" style={styles.sectionRule} />
         </View>
-        <View style={[styles.categoryGrid]}>
+        <View style={styles.categoryGrid}>
           {categories.map(category => {
             const WorldIllustration = getCategoryWorldIcon(category.id);
             const isCurrentWorld = heroIsResume && category.id === hero?.categoryId;
@@ -273,14 +263,15 @@ export default function HomeScreen({
                 accessibilityRole="button" accessibilityLabel={"Άνοιξε τη θεματική " + category.title}
                 accessibilityHint={isCurrentWorld ? "Εδώ βρίσκεται το μάθημα που συνεχίζεις" : undefined}
                 onPress={() => onOpenCategory(category.id)}
-                style={({ pressed }) => [styles.category, isCurrentWorld && styles.currentCategory, pressed && styles.pressed]}>
+                style={({ pressed }) => [styles.category, layout.naturalText && styles.categoryFullWidth,
+                  isCurrentWorld && styles.currentCategory, pressed && styles.pressed]}>
                 <View style={[styles.categoryPlatform, { width: worldPlatformSize, height: worldPlatformSize }]} accessible={false} pointerEvents="none">
                   {WorldIllustration
                     ? <WorldIllustration size={worldIconSize} displayScale={1.18} />
                     : <Text style={styles.categoryEmoji}>{category.emoji}</Text>}
                 </View>
-                <Text style={[styles.categoryLabel, isCurrentWorld && styles.currentCategoryLabel]} numberOfLines={layout.naturalText ? undefined : 2} adjustsFontSizeToFit={!layout.naturalText}>
-                  {shortLabels[category.id] ?? category.title}
+                <Text style={[styles.categoryLabel, isCurrentWorld && styles.currentCategoryLabel]}>
+                  {category.title}
                 </Text>
               </MotionPressable>
             );
@@ -394,19 +385,20 @@ const styles = StyleSheet.create({
   sectionRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   sectionRule: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: "rgba(177,165,255,0.32)" },
   sectionTitle: { color: colors.text, fontSize: 18, lineHeight: 24, fontWeight: "800" },
-  // Four equal columns; the last three cards are centered, not stretched across the row.
-  categoryGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center",
+  categoryGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between",
     alignContent: "flex-start", columnGap: 8, rowGap: 4 },
-  category: { width: "22.7%", minHeight: 44, borderRadius: 14,
-    alignItems: "center", justifyContent: "flex-start", paddingHorizontal: 3, paddingVertical: 3, gap: 3 },
-  currentCategory: { backgroundColor: "rgba(177,165,255,0.10)" },
+  category: { width: "48%", minHeight: 44, borderRadius: 14,
+    borderWidth: 1, borderColor: "#46435D", backgroundColor: "#1B2134",
+    alignItems: "center", justifyContent: "flex-start", paddingHorizontal: 7, paddingVertical: 2, gap: 3 },
+  categoryFullWidth: { width: "100%" },
+  currentCategory: { borderColor: "#7568A0", backgroundColor: "#282641" },
   currentCategoryLabel: { color: "#D4C8FF" },
   // Transparent artwork floats over the Atlas; only its frame scales with
   // the viewport, while the category's full-width tap target stays intact.
   categoryPlatform: { width: 62, height: 62,
     alignItems: "center", justifyContent: "center" },
   categoryEmoji: { fontSize: 23, lineHeight: 29 },
-  categoryLabel: { color: colors.textBody, fontSize: 11, lineHeight: 14, textAlign: "center", fontWeight: "700" },
+  categoryLabel: { color: colors.textBody, fontSize: 12, lineHeight: 15, textAlign: "center", fontWeight: "700" },
   miniGames: { gap: 6 },
   compactMiniGames: { gap: 4 },
   tightMiniGames: { gap: 3 },

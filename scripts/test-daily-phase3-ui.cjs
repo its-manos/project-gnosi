@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{load}=require('./helpers/load-typescript.cjs');
-const {questions}=load('src/data/questions.ts'),{lessons}=load('src/data/lessons.ts'),shared=load('src/utils/sharedDailyChallenge.ts'),results=load('src/utils/dailyResults.ts');
+const {questions}=load('src/data/questions.ts'),{readingLessons}=load('src/data/readingCatalogue.ts'),shared=load('src/utils/sharedDailyChallenge.ts'),results=load('src/utils/dailyResults.ts');
 const jsx=(type,props)=>({type,props}),nodes=t=>t&&typeof t==='object'?[t,...[t.props?.children].flat(Infinity).flatMap(nodes)]:[];
 const text=t=>typeof t==='string'||typeof t==='number'?String(t):Array.isArray(t)?t.map(text).join(''):t&&typeof t==='object'?text(t.props?.children):'';
 let slots=[],cursor=0,next=0,homes=0,opened=[];
@@ -44,7 +44,7 @@ assert.equal(nodes(tree).filter(n=>n.type==='ActionButton').length,1,
 const recommend=nodes(tree).find(n=>n.props?.testID==='daily-recommendation');
 assert.ok(recommend&&recommend.type==='Pressable','recommended lesson remains a single accessible tap target');
 assert.match(recommend.props.accessibilityLabel,/Άνοιξε το μάθημα:/);
-recommend.props.onPress();assert.ok(lessons.some(l=>l.id===opened[0]));
+recommend.props.onPress();assert.ok(readingLessons.some(l=>l.id===opened[0]));
 assert.equal(nodes(recommend).filter(n=>n.type==='ActionButton').length,0,'no nested redundant lesson CTA');
 assert.equal(nodes(tree).filter(n=>n.props?.testID==='daily-mistake-action').length,1,
   'mistake practice is a compact but independent action');

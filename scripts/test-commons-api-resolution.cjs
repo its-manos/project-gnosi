@@ -97,6 +97,7 @@ const http = () => {calls++;return new Promise(resolve => {unblock=resolve;});};
     react, 'react/jsx-runtime':{jsx,jsxs:jsx},
     'react-native':{Platform:{OS:'android'},View:'View',ActivityIndicator:'ActivityIndicator',StyleSheet:{create:x=>x}},
     '../data/bundledLessonImages':{bundledLessonImages:{[`${base}Bundled.jpg`]:1}},
+    '../data/astronomyRemoteImages':{astronomyRemoteImageUrls:{}},
     '../utils/commonsImageResolver':{
       isCommonsFilePath:util.isCommonsFilePath,commonsFilename:util.commonsFilename,
       resolveCommonsThumbnail:uri=>{resolveCalls.push(uri); return Promise.resolve(upload);},

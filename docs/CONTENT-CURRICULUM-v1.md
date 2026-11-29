@@ -1,12 +1,6 @@
 # ΓΝΩΣΗ — Content Curriculum v1.0
 
-**Next content priority (13 November 2026):** [Psychology: mind and behaviour](psychology-curriculum.md)
-for curious Greek-speaking young adults. The new additive pilot contains three connected
-lessons (evidence → attention → memory), with [claim/question evidence](psychology-pilot-research.md).
-This supersedes the earlier pilot priority below; the rest of this document remains
-historical roadmap/baseline, not evidence that its counts or approval states are current.
-
-Status: Ancient Greece 30/30 research-first Integrated on content/curriculum-v1 · 2026-11-02 · not device-validated or Approved
+This is the historical roadmap, including the original unit proposals, early catalogue counts and the design of the Ancient Greece path. Use the [reading index](../CONTENT-CATALOGUE.md) for the live catalogue and `docs/content/` for approved briefs. The archived [Psychology pilot curriculum](../content/archive/editorial/retired-reading/psychology-curriculum.md) and [evidence dossier](../content/archive/editorial/retired-reading/psychology-pilot-research.md) document the later three-lesson pilot.
 
 ## 1. Editorial philosophy
 
@@ -16,7 +10,7 @@ Status: Ancient Greece 30/30 research-first Integrated on content/curriculum-v1 
 
 **Approach:** use university introductory course syllabi to identify concepts and prerequisite order; rewrite the structure into curiosity-driven micro-lessons (normally ~3–5 minutes); establish reliable primary or institutional sources; create original Greek explanations with familiar Greek examples where useful; include credited images/diagrams and meaningful reasoning checks. Do not reproduce lecture text or assume course-media rights.
 
-**Content distinctions:**
+**Content distinctions**
 - Category: broad world shown on the map.
 - Subcategory / learning path: coherent sequence with a clear promise.
 - Chapter: editorial group of related lessons and an optional mastery checkpoint.
@@ -250,59 +244,11 @@ Separate unpublished editorial metadata from the shipped catalogue. Never expose
 
 Reference curricula guide sequencing only; all new Gnosi articles require independent fact verification, original prose, and separately verified media rights.
 
+## 12. Αρχαία Ελλάδα
 
-## 12. Finalized v1 learning path — Ιστορία / Αρχαία Ελλάδα (2026-11-01)
+The path spans five chapters. It begins with a household case study and the methods used to study the past, then follows Bronze Age societies, the world of the poleis and the political changes through Alexander. The final chapter opens with the Hellenistic successor kingdoms and returns to theatre, sculpture, philosophy and ancient scientific inquiry, ending with the Antikythera mechanism.
 
-**Editorial decision (updated 2026-11-02):** The `content/curriculum-v1` path now contains all 30 research-first Integrated lessons in five chapters; integration does not imply validation or release to `main`. The first 24 stable lesson IDs retain their order. The final six are intentionally reordered from original positions **29, 25, 28, 26, 27, 30**. This preserves the immediate transition from Alexander to the Hellenistic successor kingdoms, before a thematic retrospective on theatre, sculpture, philosophy and knowledge that culminates in the Antikythera mechanism. Chapter V is thematic, **not** a continuation of strict chronological order. All lesson IDs, source texts, question content, saved progress and compatibility metadata remain unchanged by this sequence-only decision.
-
-**Outcome:** By completion, readers can distinguish successive eras, understand the diversity of Greek-speaking communities, interpret evidence critically, explain institutions and social differences, and recognize how trade, warfare, intellectual activity and Hellenistic change reshaped the Mediterranean. Review sequencing when individual lessons are researched; no arbitrary lesson cap.
-
-### Chapter I. Η πόλη πίσω από τα μνημεία
-
-1. `ancient-athens` — «Η Αθήνα πίσω από τον Παρθενώνα» (existing live ID)
-2. `greek-world-not-a-country` — «Ένας ελληνικός κόσμος, όχι ένα κράτος» (research-first Integrated; QA pending)
-3. `greek-history-through-evidence` — «Το παρελθόν δεν μιλά με μία φωνή» (Integrated; QA pending)
-4. `greek-chronology` — «Από τα ανάκτορα στις πόλεις: οι εποχές της αρχαίας Ελλάδας»
-5. `greek-geography-seas` — «Βουνά, όρμοι και άνεμοι: οι δρόμοι του αρχαίου Αιγαίου»
-
-### Chapter II. Πριν από την κλασική Ελλάδα
-
-6. `aegean-bronze-age` — «Το Αιγαίο πριν από τις πόλεις-κράτη»
-7. `minoan-crete` — «Η Κρήτη των ανακτόρων»
-8. `mycenaean-palaces` — «Ποιος διοικούσε τα μυκηναϊκά ανάκτορα;»
-9. `linear-b-decipherment` — «Γραμμική Β: τα μοτίβα που αποκάλυψαν ελληνικά» (existing ID; research-first Integrated, QA pending)
-10. `palace-collapse` — «Μετά την κατάρρευση των ανακτόρων»
-11. `geometric-greece` — «Από τα αγγεία στα γράμματα: οι κοινότητες του Αιγαίου» (Integrated; QA pending)
-
-### Chapter III. Ο κόσμος των πόλεων
-
-12. `rise-of-polis` — «Πόλις: άνθρωποι, γη και κοινοί κανόνες» (Integrated; QA pending)
-13. `greek-settlements-networks` — «Νέοι οικισμοί, παλιοί γείτονες: πέρα από το Αιγαίο» (Integrated; QA pending)
-14. `sparta-society` — «Σπάρτη: ποιοι στήριζαν την πόλη των «ομοίων»;» (Integrated; QA pending)
-15. `athens-who-voted` — «Αθήνα: ποιοι αποφάσιζαν, ποιοι ανήκαν» (existing live ID; research-first Integrated, QA pending)
-16. `athens-law-courts` — «Αθήνα: από την καταγγελία στην ψήφο» (Integrated; QA pending)
-17. `greek-war-hoplites` — «Πίσω από την ασπίδα: οι οπλίτες των ελληνικών πόλεων» (Integrated; QA pending)
-18. `greek-sanctuaries-games` — «Ολυμπία και Δελφοί: τόποι συνάντησης και ανταγωνισμού» (Integrated; QA pending)
-
-### Chapter IV. Πόλεμος, εξουσία και μεταβολές
-
-19. `persian-wars-greek-world` — «Περσικοί Πόλεμοι: αυτοκρατορία, πόλεις και επιλογές» (Integrated; QA pending)
-20. `athenian-empire` — «Από τη Δήλο στην αθηναϊκή ηγεμονία» (Integrated; QA pending)
-21. `peloponnesian-war` — «Πελοποννησιακός Πόλεμος: φόβος, επιλογές και εξάντληση» (Integrated; QA pending)
-22. `greek-crises-fourth-century` — «Μετά το 404: συμμαχίες, επεμβάσεις και εύθραυστες ειρήνες» — **Integrated** ([research](greek-crises-fourth-century-research.md)); 404–362 BCE
-23. `macedon-philip` — «Φίλιππος Β΄: πώς η Μακεδονία άλλαξε τις ισορροπίες» (Integrated; [research](macedon-philip-research.md); QA pending)
-24. `alexander-conquests-context` — «Αλέξανδρος: οι κατακτήσεις και οι άνθρωποι πίσω από τον χάρτη» (**Integrated**; [research](alexander-conquests-context-research.md); QA pending)
-
-### Chapter V. Ιδέες, τέχνη και κληρονομιές
-
-**Sequence note (approved 2026-11-02):** First follow the immediate post-Alexander transformation in #25. Then deliberately return to earlier and overlapping cultural developments; these thematic lessons are not ordered by their earliest historical dates. Conclude with a concrete application of ancient astronomical knowledge.
-
-25. `hellenistic-kingdoms-cities` — «Μετά τον Αλέξανδρο: ποιος όριζε τη ζωή μιας πόλης;» (Integrated; QA pending; former #29)
-26. `greek-stage-tragedy` — «Το θέατρο ως δημόσια εμπειρία» (Integrated; QA pending; former #25)
-27. `greek-images-sculpture` — «Τι έβλεπαν μπροστά σε ένα αρχαίο άγαλμα;» (Integrated; QA pending; former #28)
-28. `greek-philosophy-in-context` — «Πού γινόταν η φιλοσοφία;» (Integrated; QA pending; former #26)
-29. `greek-science-knowledge` — «Πώς ήξεραν ότι είχαν δίκιο;» (Integrated; QA pending; former #27)
-30. `antikythera-gears` — «Μια μηχανή που υπολόγιζε τον ουρανό» (Integrated; QA pending; unchanged #30)
+Run `npm run --silent content:index -- history ancient-greece` for current titles, reading order and source locations. See the [editorial archive](../content/archive/editorial/ancient-greece/README.md) for bibliography and image-rights records.
 
 ### Educational boundaries and overlap map
 
@@ -311,244 +257,14 @@ Reference curricula guide sequencing only; all new Gnosi articles require indepe
 - `greek-history-through-evidence`: historians' sources and their biases; archaeological techniques in depth belong to proposed `archaeology-methods`.
 - `linear-b-decipherment`: revised existing article; Bennett’s sign classification, Kober’s inflectional grids, Ventris’s 1952 predictions, Chadwick’s philology, new PY Ta 641 test and translation limits. Palace administration stays in `mycenaean-palaces`; destruction in `palace-collapse`; alphabetic developments in `geometric-greece`; generic excavation methods in `archaeology-methods`.
 - `athens-who-voted`: rewritten existing live ID; Attica/demes, mutable descent rules, Periclean 451/450 restriction, women’s civic identity, metics and enslaved residents, practical assembly access, evidence limits. Do not equate women’s public religious roles with assembly voting; `athens-law-courts` covers jury selection, litigation and verdict procedures, not another franchise lesson.
-- `greek-sanctuaries-games`: Early Olympia offerings, Elean games and nonuniversal *ekecheiria*, Delphi's sanctuary administration, oracles, dedication displays, Pythian musical contests and inequalities; not a second polis/warfare essay or an early Persian Wars narrative. [Research/media/QA](greek-sanctuaries-games-research.md).
-- `athenian-empire`: Lesson 20 covers post-479 Delian League formation, Delos as treasury and meeting place, allied ship-versus-money duties, naval asymmetry, Naxos/Thasos, contested 454 transfer, Athenian tribute-quota lists, Erythrai/Chalkis decrees, plural allied reactions and persisting Persian diplomacy. No battle narratives of Lesson 19 or Peloponnesian War campaigns of Lesson 21. [Research/rights/QA](athenian-empire-research.md).
-- `greek-war-hoplites`: Lesson 17, shields, spears and defensive equipment, the Chigi vase and Tyrtaeus, classical descriptions of cohesion and terrain, the debated 'hoplite revolution' and the unequal intersection of military service with political rights. Not another Spartan social-structure lesson or Persian/Peloponnesian War chronology. [Research/rights/QA record](greek-war-hoplites-research.md).
-- `athens-law-courts`: new #16 research-first study of the dated Draconian republication (409/8), post-403/2 laws/decrees distinction, types of legal action and access, magistrates, fourth-century citizen juries, sortition equipment, speech/evidence and ballots. Apply source criticism to orators and archaeological objects; avoid re-teaching #15 civic franchise or prewriting #17 hoplite warfare. [Research and media ledger](athens-law-courts-research.md).
-- `alexander-conquests-context`: #24 succession (336–335), Greek/Theban choices, Achaemenid institutions and local agency, coast and supply 334–332, Gaugamela 331, imperial negotiation and resistance in Central Asia/Indus, Babylon 323 and source criticism. Does not recount Philip’s 359–336 ascent (#23) or prewrite the successors’ kingdoms (#29). [Research/rights/QA](alexander-conquests-context-research.md).
-- `hellenistic-kingdoms-cities`: #29 political and civic transformations after 323; do not project later successor states back into 323.
-- `greek-science-knowledge`: #27 differentiates observed symptoms from physiological causes, Euclidean proof from practical measurement, prediction from physically correct models; Babylonian astronomical records show shared networks. Does not repeat #26 philosophical institutions, #18 sacred sites, #3 general source criticism, #29 successor politics or #30 Antikythera gears. [Research, rights and outstanding QA](greek-science-knowledge-research.md).
-- `greek-images-sculpture`: #28 follows surviving pigment/attachments through manufacture, display and later reception; does not repeat #3 source criticism, #18 shrine networks, #27 knowledge methods, #29 successor politics or #30 engineering. [Research/media/QA](greek-images-sculpture-research.md).
-- `antikythera-gears`: preserve existing article as the technical case study; #27 treats broader traditions without re-explaining gears.
+- `greek-sanctuaries-games`: Early Olympia offerings, Elean games and nonuniversal *ekecheiria*, Delphi's sanctuary administration, oracles, dedication displays, Pythian musical contests and inequalities; not a second polis/warfare essay or an early Persian Wars narrative. [Research/media/QA](../content/archive/editorial/ancient-greece/greek-sanctuaries-games-research.md).
+- `athenian-empire`: Lesson 20 covers post-479 Delian League formation, Delos as treasury and meeting place, allied ship-versus-money duties, naval asymmetry, Naxos/Thasos, contested 454 transfer, Athenian tribute-quota lists, Erythrai/Chalkis decrees, plural allied reactions and persisting Persian diplomacy. No battle narratives of Lesson 19 or Peloponnesian War campaigns of Lesson 21. [Research/rights/QA](../content/archive/editorial/ancient-greece/athenian-empire-research.md).
+- `greek-war-hoplites`: Lesson 17, shields, spears and defensive equipment, the Chigi vase and Tyrtaeus, classical descriptions of cohesion and terrain, the debated 'hoplite revolution' and the unequal intersection of military service with political rights. Not another Spartan social-structure lesson or Persian/Peloponnesian War chronology. [Research/rights/QA record](../content/archive/editorial/ancient-greece/greek-war-hoplites-research.md).
+- `athens-law-courts`: new #16 research-first study of the dated Draconian republication (409/8), post-403/2 laws/decrees distinction, types of legal action and access, magistrates, fourth-century citizen juries, sortition equipment, speech/evidence and ballots. Apply source criticism to orators and archaeological objects; avoid re-teaching #15 civic franchise or prewriting #17 hoplite warfare. [Research and media ledger](../content/archive/editorial/ancient-greece/athens-law-courts-research.md).
+- `alexander-conquests-context`: #24 succession (336–335), Greek/Theban choices, Achaemenid institutions and local agency, coast and supply 334–332, Gaugamela 331, imperial negotiation and resistance in Central Asia/Indus, Babylon 323 and source criticism. Does not recount Philip’s 359–336 ascent (#23) or prewrite the successors’ kingdoms (#25). [Research/rights/QA](../content/archive/editorial/ancient-greece/alexander-conquests-context-research.md).
+- `hellenistic-kingdoms-cities`: #25 political and civic transformations after 323; do not project later successor states back into 323.
+- `greek-science-knowledge`: #29 differentiates observed symptoms from physiological causes, Euclidean proof from practical measurement, prediction from physically correct models; Babylonian astronomical records show shared networks. Does not repeat #28 philosophical institutions, #18 sacred sites, #3 general source criticism, #25 successor politics or #30 Antikythera gears. [Research, rights and outstanding QA](../content/archive/editorial/ancient-greece/greek-science-knowledge-research.md).
+- `greek-images-sculpture`: #27 follows surviving pigment/attachments through manufacture, display and later reception; does not repeat #3 source criticism, #18 shrine networks, #29 knowledge methods, #25 successor politics or #30 engineering. [Research/media/QA](../content/archive/editorial/ancient-greece/greek-images-sculpture-research.md).
+- `antikythera-gears`: preserve existing article as the technical case study; #29 treats broader traditions without re-explaining gears.
 - `world-history`: provides global and comparative framing. Avoid reusing whole narratives about world empires, Mediterranean networks or major developments already covered there.
 - `mythology`: myth is studied as tradition, interpretation and ritual; never replace historical evidence with mythology. `difficult-history`: slavery, coercion and exclusion must be accurately acknowledged, but the detailed specialist treatment belongs in its own paths.
-
-**Integrated in this branch (2026-11-01):** Lesson 2 `greek-world-not-a-country` — «Ένας ελληνικός κόσμος, όχι ένα κράτος», using a comparative map and a contextual Herodotus passage (not a second household case study). [Research and media/QA record](greek-world-not-a-country-research.md). The 30-lesson planned count is unchanged; only five Ancient Greece lessons currently exist in app code. **Next to research, NOT started:** lesson 3 `greek-history-through-evidence` — «Ποιος μας αφηγείται την αρχαία ιστορία;». Do not claim lesson 1 or 2 as Validated before local/device checks.
-
-**Course-level inspiration to consult:** Yale [Introduction to Ancient Greek History](https://oyc.yale.edu/classics/clcv-205); Met Museum [Greek Art chronological essays](https://www.metmuseum.org/toah/hd/grlg/hd_grlg.htm); Cambridge Mycenaean Epigraphy Group. These inform sequence but are not substitutes for claim-specific sources.
-
-### Editorial session note — 2026-11-01 / Ancient Greece lesson 2
-- The **planned** curriculum remains **30** lessons in five chapters; **five** Ancient Greece lessons are now in the app (four originals plus lesson 2).
-- Lesson 2 `greek-world-not-a-country` is **Integrated** under final title «Ένας ελληνικός κόσμος, όχι ένα κράτος». See [research/media audit](greek-world-not-a-country-research.md). Article is about diversity of belonging, language, religious connections and the modern nation-state anachronism, not about House Θ or the mechanics of settlement founding.
-- Lesson 1 is still Integrated, not Validated. Lesson 2 is Integrated, not Validated. Device/npm/editorial acceptance remains to be recorded.
-- **Next in line (do not draft now):** lesson 3 `greek-history-through-evidence` — «Ποιος μας αφηγείται την αρχαία ιστορία;».
-
-### Editorial session note — 2026-11-01 / Ancient Greece lesson 3
-- Lesson 3 `greek-history-through-evidence` — «Το παρελθόν δεν μιλά με μία φωνή» — Integrated. [Research/media/QA](greek-history-through-evidence-research.md).
-- Ancient Greece remains a 30-lesson, five-chapter plan: six lessons currently implemented, three research-first Integrated (1–3), three prior unapproved drafts; 24 remain not started. None Validated/Approved.
-- Focus: evidence as selective survival; inscriptions, ostraka, authors, later narratives, missing voices and honest uncertainty. Specialist excavation techniques remain for `archaeology-methods`.
-- Updated automated/device evidence is still required for lessons 1–3.
-- **Next only, not started:** #4 `greek-chronology` — «Από τα ανάκτορα στις πόλεις: ένας χάρτης του χρόνου».
-
-
-### Editorial session note — 2026-11-01 / Ancient Greece lesson 4
-- **Integrated**, not Validated or Approved: `greek-chronology`, «Από τα ανάκτορα στις πόλεις: οι εποχές της αρχαίας Ελλάδας». [Research, source/rights audit, compatibility and QA](greek-chronology-research.md).
-- Historical sequence: overlapping Cretan and mainland palatial cultures → post-palatial changes around 1200 BCE → diverse Early Iron Age communities, Geometric period and emerging alphabetic writing → Archaic, Classical and Hellenistic conventional boundaries. Labels are interpretive tools; chronological placement does not explain causality.
-- **Educational boundaries:** #4 is a chronology map, not a replacement for #6 `aegean-bronze-age`, #7 `minoan-crete`, #8 `mycenaean-palaces`, #9 `linear-b-decipherment`, #10 `palace-collapse`, #11 `geometric-greece`, #12 `rise-of-polis`, or #29 `hellenistic-kingdoms-cities`. Detailed archaeological dating belongs to `archaeology-methods`. Geography and maritime pathways belong to #5 `greek-geography-seas`.
-- **Curriculum remains 30 planned / 5 chapters.** Now **7 implemented**, 4 research-first Integrated (1–4), 3 older unapproved Drafted, 23 not started. 0 Validated, 0 Approved.
-- Local npm/Node tests and Android/iOS device QA **not executed in this session**; prior #3 reader-pilot fix awaits rerun. Check before any status promotion.
-- **Next only, not started:** #5 `greek-geography-seas` — «Η θάλασσα που ένωνε και χώριζε τις κοινότητες».
-
-
-### Editorial session note — 2026-11-01 / Ancient Greece lesson 5
-- **Integrated**, not Validated/Approved: `greek-geography-seas` — «Βουνά, όρμοι και άνεμοι: οι δρόμοι του αρχαίου Αιγαίου». [Research, source and image rights, compatibility and QA](greek-geography-seas-research.md).
-- Land and sea form combined networks; island approaches depend on currents, winds, landing sites, terrain, technology and changing political circumstances. 18 stable paragraphs / four anchored reasoning questions; cover a modern Amorgos coastal photograph and inline Aegean topographic map.
-- Overlap boundary: geographical orientation only, not Bronze Age administrations (#6–11), polis formation (#12), Mediterranean settlement systems (#13), or repeated chronology (#4).
-- **30 planned / 5 chapters; 8 implemented: 5 Integrated, 3 older unapproved Drafted, 22 Not started; 0 Validated, 0 Approved.** Existing lesson IDs and progress policy preserved.
-- Connector/source static checks only; npm, Node and native device tests **not executed**, current TypeScript and prior reader-pilot rerun unconfirmed. No changes to XP/audio/Supabase logic.
-- **Next only, not started:** #6 `aegean-bronze-age`, «Το Αιγαίο πριν από τις πόλεις-κράτη» (Chapter II).
-
-### Editorial session note — 2026-11-01 / Ancient Greece lesson 6
-- **Integrated, not Validated/Approved**: `aegean-bronze-age`, «Σπίτια, εργαστήρια και δίκτυα: το Αιγαίο της Εποχής του Χαλκού». [Research, sources, image rights and QA](aegean-bronze-age-research.md).
-- Social/material Bronze Age framework: 19 anchored paragraphs, four reasoning questions after 5/10/15/18, Poliochni cover and two attributed inline images. Chronology (#4), sailing conditions (#5), Uluburun world-history example and future palace-specific lessons are not repeated.
-- Ancient Greece remains **30 planned / five chapters, 9 implemented (6 Integrated, 3 Drafted), 21 Not started, 0 Validated/Approved**. Existing IDs, scoring, audio, replay and Supabase untouched. Node/TypeScript/native QA not executed in this session.
-- **Next only:** #7 `minoan-crete` «Η Κρήτη των ανακτόρων» (Chapter II); not developed yet.
-
-### Editorial session note — 2026-11-01 / Ancient Greece lesson 7
-- **Integrated, not Validated or Approved:** `minoan-crete` — «Πέρα από την Κνωσό: οι κόσμοι της μινωικής Κρήτης». See [claim-to-source ledger, images and pending QA](minoan-crete-research.md). Title replaces «Η Κρήτη των ανακτόρων» without changing the stable ID or the five-chapter, 30-lesson structure.
-- Added Cretan archaeological depth: Malia's central court, storage/administration and Mu Quarter, Gournia's homes/workshops, Zakros's geographic connections, cult contexts and Knossos's modern reconstructions. **Do not infer one proven island-wide kingdom or a single Minoan ancient identity.**
-- Overlap: #6 `aegean-bronze-age` remains the comparative household/material-exchange overview; #8 `mycenaean-palaces` will examine mainland administration, #9 `linear-b-decipherment` the decipherment, #10 `palace-collapse` the end of palatial systems, #11 `geometric-greece` later communities. #7 does not repeat #4 chronological map, #5 navigation or separate archaeological-methods curriculum.
-- **30 planned / 5 chapters, 10 implemented (7 Integrated, 3 earlier Drafted), 20 Not started, zero Validated or Approved.** Code is integrated with existing reader and lesson paths; Node/TypeScript/native QA not executed in this session. No empty navigation entries added.
-- **Next only, not researched here:** #8 `mycenaean-palaces` — «Ποιος διοικούσε τα μυκηναϊκά ανάκτορα;».
-
-### Editorial session note — 2026-11-01 / Ancient Greece lesson 8
-- **Integrated, not Validated or Approved:** `mycenaean-palaces` — «Όσα μετρούσε το ανάκτορο: εξουσία και εργασία στη μυκηναϊκή Πύλο». [Research, sources, rights, checkpoints and QA](mycenaean-palaces-research.md). The title emphasizes how selective records reveal labour and authority rather than suggesting a single palace ruler for all mainland Greece.
-- **25 stable paragraphs, 5 version-1 anchored reasoning questions after paragraphs 4/10/15/20/24; licensed cover (Pylos megaron) and two contextual inline photos (PY Ub 1318 tablet, Tiryns entrance).** Reading estimate 13 minutes including questions.
-- **Boundary:** Pylian administration, material contexts, Mycenaean regional variation. #7 remains the Minoan-Crete case study; #9 covers decipherment history and linguistic method; #10 is the palace destruction/aftermath topic; broader Bronze Age resources, chronological periods, and archaeology methods are not retold.
-- **Plan unchanged:** 30 planned / five chapters; **11 in app: 8 Integrated, 3 older Drafted, 19 Not started; 0 Validated / 0 Approved.** Source and rights pages reviewed; automated npm/Node and Android/iOS runtime tests not executed here. No XP, audio, Supabase or database migration.
-- **Next only, not researched:** #9 `linear-b-decipherment` — «Η γραφή που έκρυβε ελληνικά» (existing Drafted ID; review legacy quiz/version before rewriting).
-
-### Editorial session note — Ancient Greece lesson 9 · 2026-11-01
-- **Integrated**, not Validated/Approved: `linear-b-decipherment`, «Γραμμική Β: τα μοτίβα που αποκάλυψαν ελληνικά». [Sources, media, QA and progress compatibility](linear-b-decipherment-research.md).
-- 21 stable paragraphs / five sections, five version-1 anchored reasoning checkpoints, one credited KN Fp 13 cover and one attributed Pylos inline image. Historical lesson ID and completion/XP activity retained; legacy quiz key is deliberately not aliased to new questions.
-- Repaired Ancient Greece explicit path order (#9 immediately after #8). **30 planned / five chapters, 11 implemented, 9 Integrated, 2 older Drafted, 19 Not started, 0 Validated and 0 Approved.** Connector structural preflight only, npm/Node and native device checks not run.
-- Next ONLY: #10 `palace-collapse` «Μετά την κατάρρευση των ανακτόρων» (Chapter II); not developed here.
-
-
-### Editorial session note — 2026-11-01 / Ancient Greece lesson 10
-- Lesson #10 `palace-collapse` — «Το τέλος των μυκηναϊκών ανακτόρων δεν ήταν μία στιγμή» — **Integrated, NOT Validated/Approved**. Claim-to-source ledger, debated chronology, archaeological regions, image rights and unexecuted checks: [palace-collapse-research.md](palace-collapse-research.md).
-- Ancient Greece v1 remains **30 lessons / five chapters**. In code: **12 lessons**, including **10 research-first Integrated**, **2 older Drafted**, 18 outline-only Not started. No empty entries inserted in app navigation.
-- Differentiated teaching scope: this article compares the end of palatial systems across Pylos, Mycenae, Tiryns, Thebes; distinguishes LH IIIB/IIIC and archive loss from population disappearance; weighs warfare, seismic hypotheses, local climate data, network stress and interpretive limits of Egyptian «Sea Peoples» material. The lecture on palace accounting stays in #8; decipherment stays in #9; Geometric/early Iron Age burial, sanctuaries, pottery and alphabetic forms are reserved for #11.
-- New ID `palace-collapse`, 27 anchored paragraphs / 5 version-1 questions. No prior lesson/quiz version or reward policy modified. Two appropriately credited CC BY-SA 4.0 Commons site photographs; native image/scroll tests remain outstanding.
-- The dedicated Node test was committed but **not run**. TypeScript, full validators, progress/XP/audio and Android/iOS checks are unexecuted here; retain **Integrated**. The full end-to-end QA list appears in the research file.
-- **Next planned:** #11 `geometric-greece` — «Αγγεία, τάφοι και νέες κοινότητες». The 30-lesson count and structure are unchanged.
-
-
-### Ancient Greece 11 audit — 2026-11-01
-- `geometric-greece` «Από τα αγγεία στα γράμματα: οι κοινότητες του Αιγαίου» **Integrated, not Validated/Approved**. See [research and QA](geometric-greece-research.md). 13 stable paragraphs, 4 versioned questions after 3/7/10/13, two inline images; chronology, pottery, burial, Lefkandi, communities, alphabet. No duplicate collapse analysis or polis institutions. Plan 30 lessons / five chapters remains; 13 in app, 11 Integrated, 2 Drafted, 17 Not started, 0 Validated, 0 Approved. Next #12 `rise-of-polis`.
-
-
-### Ancient Greece lesson 12 audit — 2026-11-01
-- #12 `rise-of-polis` — «Πόλις: άνθρωποι, γη και κοινοί κανόνες» is **Integrated only**, pending validation. 23 stable paragraphs, five versioned reasoning questions, Dreros photo cover and Zagora site-landscape inline. [Research, claim-to-source and media-rights ledger](rise-of-polis-research.md).
-- **Coverage boundary:** Defines polis as community, territory and institutions; limits of early inscription and shared-construction evidence; varied regional paths. Leaves overseas Greek settlements/contacts to #13 `greek-settlements-networks`, Sparta/Athenian constitution to #14–16, hoplites to #17, sanctuaries to #18. Does not repeat #11 ceramics/burials/alphabet or #10 palace collapse.
-- **State:** 30 planned / five chapters; 14 implemented, 12 Integrated, 2 Drafted, 16 Not started; 0 Validated / Approved. No npm, TypeScript, Node regression, Android/iOS or Supabase QA run via GitHub connector. Do not count this as validated or modify older status.
-- **Next ONLY:** #13 `greek-settlements-networks` — «Από τη Μασσαλία ως τη Μαύρη Θάλασσα» (Chapter III). Not researched, authored or integrated.
-
-### Ancient Greece lesson 13 audit — 2026-11-01
-- #13 `greek-settlements-networks` — «Νέοι οικισμοί, παλιοί γείτονες: πέρα από το Αιγαίο» — **Integrated, NOT Validated/Approved**. Twenty-five stable paragraphs, five version-1 anchored questions, three Commons-licensed photos (Berezan cover, Ortygia and Berezan excavation inline). [Historical research, claim-to-source, licenses and QA](greek-settlements-networks-research.md).
-- **Overlap boundary:** Pithekoussai mixed mobility/trade; Syracuse retrospective Sicel displacement and land; Massalia founder legend/indigenous agency; Berezan material exchange vs settlement vs sixth-century letter. No object by itself proves ethnic/political settlement. Do not repeat #12 polis institutions, #11 Nestor cup, #5 maritime geography, #2 one Greek-world-not-state, or #3 general source method. Reserve Sparta's political and social order for #14.
-- **Current totals:** 30 planned / five chapters; **15 implemented, 13 Integrated, 2 Drafted, 15 Not started, 0 Validated, 0 Approved**. Previous user-reported test passes apply to earlier snapshots only; Lesson 13 npm, TS, Node regressions, Android/iOS and Supabase have not been executed in this GitHub-connector session.
-- **Next only:** #14 `sparta-society` — «Η Σπάρτη πέρα από τον μύθο του πολεμιστή» (Chapter III); do not implement yet.
-
-### Ancient Greece lesson 14 audit — 2026-11-01
-- **`sparta-society`** — «Σπάρτη: ποιοι στήριζαν την πόλη των «ομοίων»;» — **Integrated, NOT Validated or Approved**. New Lesson 14; six sections, 26 anchored paragraphs, six v1 reasoning questions at paragraphs 4/9/13/17/22/26; one CC0 landscape cover and two Commons CC BY-SA archaeological images. [Detailed source and rights report](sparta-society-research.md).
-- **Overlap map:** #12 explained the general polis; #13 overseas settlement and indigenous agency. #14 specifically examines differential Spartiate/helot/perioikos status, Messenian coercion, property, women, households, syssitia, agoge, mixed offices and retrospective Lycurgan traditions. #15 retains Athenian franchise and voting; #16 retains Athenian courts; #17 tactics, #18 inter-polis sanctuaries. No revision of earlier question IDs or scores.
-- **Totals:** **30 planned / 5 chapters; 16 in app; 14 Integrated; 2 older Drafted; 14 Not started; 0 Validated; 0 Approved.** GitHub connector structural inspection and source-licence page checks only; no local npm, TS, Node execution, CI confirmation, physical Android/iOS, live Commons delivery or Supabase sync. Older lesson QA does not automatically apply to this new build.
-- **Next ONLY:** #15 live Drafted `athens-who-voted` — «Ποιοι χωρούσαν στην αθηναϊκή δημοκρατία;»; inspect existing quiz fingerprints and preserve completed progress in a research-first rewrite. #16 thereafter: `athens-law-courts`.
-
-
-### Lesson 15 research-first integration · 2026-11-01
-- Existing live ID `athens-who-voted` rewritten in place, with six anchored version-1 questions, `requireCurrentAttemptQuiz: true` and **no old quiz aliases**; historical activity, earned XP, completion and saved IDs remain immutable, but old question-index attempts cannot be mapped onto new semantics. [Research, source/rights ledger and outstanding QA](athens-who-voted-research.md).
-- Path remains `sparta-society` → `athens-who-voted` → (planned only) `athens-law-courts`; the latter is not published yet. Ancient Greece: **30 planned / 16 implemented / 15 Integrated / 1 Drafted / 14 Not started / 0 Validated / 0 Approved**. npm/Node, Android/iOS and Supabase live QA still pending unless separately evidenced.
-
-### Ancient Greece Lesson 16 integration — 2026-11-01
-- New `athens-law-courts` — «Αθήνα: από την καταγγελία στην ψήφο», research-first **Integrated**, not Validated/Approved. One new article with 28 anchored paragraphs, six version-1 checkpoints, one licensed cover and two anchored photographs. [Sources, rights, compatibility and QA](athens-law-courts-research.md).
-- Current Ancient Greece tally: **30 planned / five chapters, 17 implemented, 16 Integrated, 1 older Drafted (#30), 13 Not started, 0 Validated, 0 Approved**. Existing live #15 preserved under its original ID; historical incompatible keys `q_470dac57` and `q_22487292` never attach to #16.
-- No local TypeScript, npm/Node or native device tests executed during this GitHub-connector edit. New `scripts/test-athens-law-courts.cjs` and prior #14/#15 tests need local runs. Supabase, audio/XP, remote-media load and crop/zoom require explicit QA.
-- **Next only:** #17 `greek-war-hoplites` — «Ο οπλίτης και η πόλη» (Chapter III), not created in this session. Focus arms, communities and warfare, not judicial procedures.
-
-
-### Lessons 1–16 prose and overlap review — 2026-11-01
-
-A bounded editorial pass revised introductions and selected paragraph/conclusion wording in the 16 integrated research-first lessons. **No existing titles, stable IDs, questions, checkpoint positions, media anchors, reward history, or source citations were changed.** Cross-lesson boundary: #1 household phases vs #3 evidence methods; #2 identity vs #5 physical voyage constraints vs #13 settlement relations; #4 chronology vs #6–11 archaeological histories; #8 records vs #9 decipherment vs #10 palatial end; #12 polis vs #14 Spartan social categories vs #15 Athenian voting vs #16 court procedures. See [full audit](ANCIENT-GREECE-LESSONS-1-16-EDITORIAL-AUDIT.md). All are **Integrated**, not Validated/Approved; device and npm QA remain open. Lesson 17 and the older Lesson 30 draft were not edited.
-
-
-### Ancient Greece Lesson 17 integration — 2026-11-01
-- **Integrated, not Validated or Approved:** new #17 `greek-war-hoplites`, «Πίσω από την ασπίδα: οι οπλίτες των ελληνικών πόλεων». Six sections, 24 paragraphs with stable IDs, six new version-1 checkpoints after paragraphs 4/8/12/16/20/24, one mixed-provenance museum display cover, two Commons inline figures with checked licence records. [Detailed claim-to-source/rights/QA ledger](greek-war-hoplites-research.md).
-- Distinct focus: material evidence, shield mechanics and variable equipment; Chigi iconography and Tyrtaean exhortation; dated Thucydides and Xenophon accounts and the limits of projecting back to the archaic period; non-hoplite participation; Snodgrass/Hanson vs van Wees/Krentz debate; no deterministic military-service-to-democracy formula.
-- All #1–16 live lessons and old #30 draft, historical quiz fingerprints, completed/saved lesson identities, old XP/events, audio and Supabase storage formats remain untouched. The Lesson 16 Node ordering fixture was adjusted solely to recognize the newly published #17. #18 remains **planned, not live**, and is not an empty path entry.
-- **Verification:** GitHub branch, catalogue and ordering readback, Commons source/rights and research-page inspection, serialized object structural checks. **Not executed:** npm typecheck, content validator, Node regression scripts (including #14–16, reader, audio/XP, automatic sync), CI, Expo Android/iOS, remote file rendering or live backend. Do not mark prior lessons Validated.
-- **Counts:** **30 planned / five chapters / 18 implemented / 17 Integrated / 1 older Drafted (#30) / 12 Not started / 0 Validated / 0 Approved**.
-- **Next only:** #18 `greek-sanctuaries-games` — «Ολυμπία και Δελφοί: κοινά ιερά, διαφορετικές πόλεις», Chapter III; not authored here. Its following lesson is #19 `persian-wars-greek-world` in Chapter IV.
-
-### Ancient Greece Lesson 18 integration — 2026-11-01
-- **Integrated, not Validated or Approved:** #18 `greek-sanctuaries-games`, «Ολυμπία και Δελφοί: τόποι συνάντησης και ανταγωνισμού». Six sections / 24 stable paragraphs, six unique version-1 reasoning checkpoints after paragraphs 3/8/13/17/21/24, one Commons cover and three licensed inline figures. [Evidence, licenses, QA](greek-sanctuaries-games-research.md).
-- **Progress:** Ancient Greece has 30 planned/five chapters, 19 live, 18 Integrated, one older Drafted (#30), 11 Not started, 0 Validated/Approved. No existing live lesson, quiz, XP/history, audio or Supabase schema edited. No Node/TypeScript/native suite executed here. **Next only:** #19 `persian-wars-greek-world` (Chapter IV), not authored.
-
-
-### Ancient Greece Lesson 19 integration — 2026-11-01
-- **Integrated, NOT Validated/Approved:** #19 `persian-wars-greek-world`, «Περσικοί Πόλεμοι: αυτοκρατορία, πόλεις και επιλογές» (Chapter IV). [Research, sources, rights, uncertainty and QA](persian-wars-greek-world-research.md).
-- Six sections / **25 stable paragraphs**, six fresh version-1 reasoning checkpoints after 4/8/12/17/21/25, Persian-persepolis cover and four contextual licensed/CC0 images. Achaemenid administration, Ionian agency, the 490 and 480–479 campaigns, diverse alliances, geography and logistics, competing source genres and political memory; no simplistic united-nations frame.
-- **Coverage boundary:** #17 arms/tactics, #18 sanctuary organization, #15–16 Athens citizenship/courts, #13 settlement networks remain separate. #20 `athenian-empire` is exclusively for Delian League institutions, tribute, naval power and coercion **after 479**. Do not publish empty #20.
-- **Compatibility:** no edits to Lessons 1–18, older #30, prior quiz/XP/saves/answer history, scoring, sound or Supabase; only new content plus necessary catalogue, image, path, reader fixture and preceding order expectations. New questions cannot inherit #15's old `q_470dac57` or current `q_22487292` histories; `requireCurrentAttemptQuiz: true`.
-- **QA:** connector-based source/file/metadata and structural checks only for #19; new Node test committed **but not executed**. Prior developer-reported local passing #18 baseline is separate and predates #19. Run TypeScript/content, Node suite, Expo iOS/Android and real image/audio/XP/offline/Supabase before marking Validated.
-- **Counts:** 30 planned / five chapters; **20 implemented, 19 Integrated, 1 older Drafted (#30), 10 Not started (#20–29), 0 Validated, 0 Approved**.
-- **Next lesson only, not written:** #20 `athenian-empire`, «Πώς μια συμμαχία έγινε αθηναϊκή ηγεμονία» (Chapter IV). Preserve all previous progression, quiz identities and XP.
-
-
-### Ancient Greece Lesson 20 research-first integration — 2026-11-01
-- **Integrated, not Validated or Approved:** new live #20 `athenian-empire`, «Από τη Δήλο στην αθηναϊκή ηγεμονία» (Chapter IV). [Research, contemporary inscription context, image licences, compatibility and outstanding QA](athenian-empire-research.md). Six sections, 26 stable paragraphs, six version-1 reasoned checkpoints after 4/8/13/18/22/26, one attributed cover and two anchored Commons figures.
-- **Distinctive coverage:** how collective post-Persian-War maritime defense acquired asymmetric fleet and payment arrangements; Naxos/Thasos coercion; fragmentary Athenian tribute-quota lists and local decrees; competing later explanations. Does not rewrite Lesson 19's campaigns or anticipate Lesson 21's detailed war.
-- **Compatibility and implementation:** new unique lesson and question identities, `requireCurrentAttemptQuiz: true`, no aliases; previous #1–19 and #30 lesson data/quiz IDs untouched, old `athens-who-voted` fingerprints `q_470dac57` / `q_22487292` stay isolated. Existing XP/saves/answer history/audio/Supabase schema untouched. New catalogue/path registration, contextual media, reader fixture, dedicated Node test and older order-only expectations updated.
-- **QA:** GitHub content and licence-source inspection only; new #20 Node test committed but unexecuted. Local TypeScript/content validation, #19/20 tests, regression suite, CI, Android/iOS remote image and playback, XP/no-zero-popup/replay/offline and Supabase synchronization pending. Previously reported Lesson 18 test passes predate these new lessons. Do not mark prior lessons Validated.
-- **Counts:** 30 planned, 5 chapters; **21 implemented: 20 Integrated (#1–20), 1 older Drafted (#30), 9 Not started (#21–29), 0 Validated, 0 Approved**.
-- **Next only, not written:** planned #21 `peloponnesian-war`, «Ο πόλεμος που άλλαξε τον ελληνικό κόσμο», Chapter IV; following #22 `greek-crises-fourth-century` remains planned.
-
-
-### Ancient Greece Lesson 21 research-first integration — 2026-11-01
-- **Integrated, not Validated or Approved:** #21 `peloponnesian-war` — «Πελοποννησιακός Πόλεμος: φόβος, επιλογές και εξάντληση». [Research, claims, sources, rights, compatibility and QA](peloponnesian-war-research.md).
-- **Coverage:** 431–404, structural and immediate causes, competing Greek city interests, Athenian walls/plague/civilian displacement, Corcyra stasis, Pylos, failed 421 peace, Melos, Sicily, Persian satraps, 411 coup and 404 surrender. #22 reserves post-404 Greek crises.
-- **Implementation:** 7 sections, 35 stable paragraphs, 7 unique version-1 reasoning checkpoints after paragraphs 4/9/14/19/24/29/35; attributed 431 alliance-map cover and two anchored licensed site photographs. Additive data/path/media/reader and prior order-only fixture edits; no modifications to previous lesson quiz data or learning stores.
-- **Compatibility:** all #1–20 and older #30 unchanged; historical #15 fingerprints `q_470dac57` / `q_22487292` remain distinct. No XP/audio/sync logic changed; actual device and automatic-sync evidence pending.
-- **Verification:** researched sources and Commons description/license pages; source-level structural preflight of new data. **Not executed:** npm typecheck, validator, Node scripts (including #19–21 dedicated), CI, Expo native Android/iOS, remote media loading/zoom, first-answer audio, reward/replay, offline/resume, Supabase synchronization. These checks are required before marking Validated.
-- **Counts:** 30 planned / 5 chapters; 22 implemented, 21 Integrated (#1–21), 1 older Drafted (#30), 8 Not started (#22–29), 0 Validated / 0 Approved.
-- **Next only, not started:** #22 `greek-crises-fourth-century` — «Μετά την αθηναϊκή ήττα: μια ασταθής ισορροπία».
-
-
-### Ancient Greece Lesson 22 — research-first integration (2026-11-01)
-- #22 `greek-crises-fourth-century` — «Μετά το 404: συμμαχίες, επεμβάσεις και εύθραυστες ειρήνες» — **Integrated, not Validated or Approved**. Seven thematic sections / 34 stable paragraphs / seven version-1 reasoning checkpoints. [Detailed evidence, rights and outstanding QA](greek-crises-fourth-century-research.md).
-- **Coverage / overlap:** 404–403 violence and qualified amnesty → Spartan allies and Persian satraps → Corinthian War/Cnidus → King's Peace and RO 22 autonomy claims → Cadmea, Leuctra, Messene and Mantinea. Avoids #21 wartime chronology and reserves Macedonian expansion for #23.
-- **Current accounting:** 30 planned / five chapters; **23 in app: 22 Integrated (#1–22), one older Drafted (#30), seven Not started (#23–29), zero Validated/Approved**. Earlier status snapshots above remain historical.
-- **Testing:** connector-side source/structural inspection only; npm, Node, native Expo, image-network and Supabase still need actual execution. Older Lesson 15 quiz keys and all earlier history untouched.
-- **Next planned only:** #23 `macedon-philip` — «Η άνοδος της Μακεδονίας».
-
-
-### Ancient Greece Lesson 23 — research-first integration (2026-11-01)
-- **#23 `macedon-philip`: Integrated, not Validated or Approved.** Final title: «Φίλιππος Β΄: πώς η Μακεδονία άλλαξε τις ισορροπίες». [Research, sources, images and QA](macedon-philip-research.md).
-- **Scope:** Macedonia's geography and decentralized royal networks; 359 succession; army/recruitment/resources; Amphipolis, Olynthus and citizen agency; Third Sacred War, Thessaly and Peace of Philocrates; 338 Chaeronea; Corinthian settlement; Philip's death in 336. Alexander's campaigns remain reserved for #24.
-- **Structure:** 6 sections, 33 stable paragraphs, 7 fresh version-1 reasoning checkpoints after 4/9/16/21/26/30/33; 11-minute estimated prose reading, licensed Aigai cover and Pella/Chaeronea inline images.
-- **Compatibility:** fresh IDs, `requireCurrentAttemptQuiz: true`, no compatible quiz aliases, additive path and fixtures only. Lessons 1–22 and draft #30 untouched; historical Lesson 15 fingerprints `q_470dac57` and `q_22487292` remain different. No rewards, sounds, saved-data, or Supabase schema changes.
-- **Verification:** source and Commons license-page inspection, in-authoring consistency checks for IDs/answers/anchors and branch readback. Node/npm, CI, Expo Android/iOS, media networking, first-answer audio, replay/XP, offline restore and Supabase synchronization remain unexecuted here; do not claim they passed.
-- **Accounting:** 30 planned / 5 chapters; **24 implemented (23 Integrated, 1 Drafted #30), 6 Not started #24–29, 0 Validated, 0 Approved**. Older historical snapshots retained above.
-- **Next only (not begun):** #24 `alexander-conquests-context` — «Ο Αλέξανδρος, οι εκστρατείες και οι πηγές».
-
-
-### Ancient Greece Lesson 24 — research-first integration (2026-11-02)
-- **Integrated, not Validated or Approved:** `alexander-conquests-context`, «Αλέξανδρος: οι κατακτήσεις και οι άνθρωποι πίσω από τον χάρτη», Chapter IV; [source, media, compatibility and QA ledger](alexander-conquests-context-research.md).
-- **Scope:** contested succession and Greek choices 336–335; Achaemenid institutions and local agency; fleet, food, siegecraft and diplomacy in 334–332; Gaugamela 331, Persian administrative centres, Persepolis, Darius and empire-wide governance; Central Asian and Indus resistance; Hyphasis/return; Babylon 323 and the difference between cuneiform contemporaneous records and later narratives.
-- **Curriculum:** 30 planned / 5 chapters; **25 implemented (24 Integrated, 1 older Drafted #30), 5 Not started #25–29, 0 Validated, 0 Approved**. No rewriting Lessons 1–23 or #30; QA of previous integrations remains pending.
-- **Next only:** planned #25 `greek-stage-tragedy`, «Το θέατρο ως δημόσια εμπειρία», Chapter V, not live and not begun.
-
-
-### Ancient Greece partial editorial proofread — 2026-11-02
-- [Editorial audit for lessons #17–24 and #30](ANCIENT-GREECE-LESSONS-17-24-30-EDITORIAL-AUDIT.md): **#17, #18 and #30 revised after full prose read**; #19–24 have **not** had their full proofreading pass. Covers idiomatic Greek, evidence framing, historical clarification, captions/credits and question issues deferred for a separate task.
-- #17 and #18 remain **Integrated**. Older live #30 retains **Drafted**, 4 legacy quiz questions and existing compatible quiz key; no artificial quiz histories or migrations. Other categories and lessons unchanged.
-- Quiz identities, paragraph/checkpoint structures, saved-progress contracts, XP, audio, sync and DEV unlock-all were not edited. Connector-side structural comparisons passed, but **local npm/Node, Android/iOS and live Supabase QA are not executed**. Retain 0 Validated / 0 Approved until tests and review.
-
-
-### Ancient Greece opening depth redesign — 2026-11-02
-- Lessons #2–5 have a focused editorial redesign aimed at adult Greek readers: #2 uses divergent Greek diplomatic choices, #3 investigates Themistocles ostraka, #4 contrasts Linear B with later alphabetic Greek, and #5 uses the difficult western Samos landing geography. Their curriculum slots and all 2–5 stable IDs, paragraph/checkpoint placements and media anchors remain unchanged.
-- Lessons #2 and #3 have new titles, recorded in the [depth redesign audit](ANCIENT-GREECE-INTRO-LESSONS-2-5-DEPTH-REDESIGN.md). The changes reduce generic school-level introductions instead of increasing article word counts arbitrarily.
-- All 14 related assessment questions have new wording and version **2**. Historical v1 attempts are intentionally incompatible; previous lesson completions, saved state and XP/events remain intact. No unrelated lessons or live progression logic changed.
-- **QA pending:** no npm/Node, native Android/iOS or Supabase execution in this session. Preserve **Integrated**, not Validated or Approved, until the new regression and device checks pass.
-
-### Ancient Greece Lesson 25 — research-first integration (2026-11-02)
-
-- **Integrated, not Validated or Approved:** Chapter V, #25 `greek-stage-tragedy`, «Το θέατρο ως δημόσια εμπειρία». [Research, evidence limits, media rights and QA record](greek-stage-tragedy-research.md).
-- **Unique coverage:** performed civic/religious Dionysian festivals; City Dionysia, Lenaia and demes; the archon, khorēgoi and competitive judging; music, masks, satyr play and chorus; evolving theatre spaces; disputed audience participation; comedy and wartime settings; selective plays and later Aristotelian analysis. Avoids biographies, ancient franchise/courts, general sanctuary festivals and military chronology.
-- **Delivery:** 6 sections, 30 anchored paragraphs, 7 uniquely versioned hard reasoning checkpoints (4/8/12/17/21/25/30), remote Commons cover and two anchored, attributed images; estimated 11-minute reading (questions may extend it). Uses existing article reader, image delivery, XP/audio and progress structures only.
-- **Path sequence:** #24 `alexander-conquests-context` → #25 `greek-stage-tragedy` → temporarily #30 `antikythera-gears` in the running app; planned #26–29 have no lesson objects yet. **Next planned curriculum lesson:** #26 `greek-philosophy-in-context` → «Φιλοσοφία στους δρόμους και στις σχολές».
-- **Current accounting:** **30 planned / 5 chapters; 26 in app (25 Integrated research-first #1–25 + 1 old Drafted #30), 4 Not started #26–29, 0 Validated, 0 Approved.** Older counts above are dated historical handoffs.
-- **Compatibility/verification:** no edits to Lessons 1–24, Lesson 30 draft, historical question fingerprints (including Lesson 15 `q_470dac57` vs `q_22487292`), saved history, XP, bookmarks, sound or sync. Updated only import, path and relevant tests. Connector authoring/readback and static inspection **are not** Node/npm, Android/iOS, network or Supabase passes. Full automated/device and source/rights editorial QA is **pending**; see research record.
-- **Branch discipline:** commits to `content/curriculum-v1`, **not merged** into `main`.
-
-
-### Ancient Greece Lesson 28 — research-first integration (2026-11-02)
-- **Integrated, not Validated/Approved:** `greek-images-sculpture`, «Τι έβλεπαν μπροστά σε ένα αρχαίο άγαλμα;». [Sources, claim ledger, image-rights and QA](greek-images-sculpture-research.md).
-- **28 stable paragraphs, six anchored version-1 reasoning questions, 1,379 narrative words / 8-minute reading estimate (question interaction additional)**, three credited remote archaeological photographs. Manufacture, colour, original viewers, damage, Roman adaptation, museum reception; no catalog of sculptors or universal polychrome claim.
-- **Navigation:** #25 → #26 → #27 → #28 → earlier #30; unpublished #29 still absent. **30 planned, 29 in app = 28 Integrated + 1 Drafted (#30), 1 Not started (#29), 0 Validated, 0 Approved.**
-- **Compatibility:** additive new lesson, path-only older test updates, reader mock import; preserved all old lessons/quiz data, historic #15 fingerprint keys, XP/audio/replay, backups/sync. No migration.
-- **Verification:** repository and source/rights inspection + authoring-time static checks only. Local Node/npm, Android/iOS, media delivery and independent editorial QA pending. Keep #25–27 Integrated.
-
-### Ancient Greece Lesson 29 — research-first integration (2026-11-02)
-- **Integrated, NOT Validated or Approved:** `hellenistic-kingdoms-cities`, «Μετά τον Αλέξανδρο: ποιος όριζε τη ζωή μιας πόλης;». [Bibliography, rights, claim-level evidence, QA, full-path handoff](hellenistic-kingdoms-cities-research.md).
-- **Research focus:** Magnesia's letters, Athenian civic decree and two different Egyptian documentary archives test post-323 royal/civic power, social inequalities and local agency; not a military/royal chronology. Six sections, **29 stable paragraphs, 1,672 words (intro included), 9 min at 190 wpm** excluding six version-1 hard checkpoint interactions at 5/10/15/20/25/29.
-- **Media:** Zenon tax-related papyrus cover, Seleucid coin and Museo Egizio Greek/demotic papyrus inline; all credited remote Commons files and no pipeline/style change.
-- **Path:** `greek-stage-tragedy` → `greek-philosophy-in-context` → `greek-science-knowledge` → `greek-images-sculpture` → `hellenistic-kingdoms-cities` → `antikythera-gears`. **30 planned / 30 present / 29 Integrated / 1 Drafted (#30) / 0 Not started / 0 Validated / 0 Approved.**
-- **Compatibility:** Lessons 1–28 and 30 untouched; Lesson 15 historic `q_470dac57` and `q_22487292` untouched, no XP/audio/backup/sync rewrites. Reader mock import, dedicated Node test and five explicit order tests updated only for path positions.
-- **Not run:** npm/Node and native Android/iOS/remote media/Supabase/audio/XP tests; independent historian and Greek copyedit pending. #25–28 remain Integrated; no merge to main.
-
-### Ancient Greece Lesson 30 — research-first upgrade (2026-11-02)
-- **Integrated, not Validated or Approved:** existing `antikythera-gears` (previous older Drafted) rewritten in its **original catalogue position**, now «Μια μηχανή που υπολόγιζε τον ουρανό». [Research-first evidence, literature, rights, quiz compatibility and QA dossier](antikythera-gears-research.md).
-- **Narrative:** 27 stable paragraphs across six analytical sections, **1,391 Greek narrative words (including introduction) = 8 min at 190 wpm**. Surviving bronze fragments, 1902 identification, gearing ratios, 19-year Metonic calendar, 223-month Saros eclipse cycle, 4-year games dial, 2005 X-ray CT, 2021 hypothetical planetary model and creator/ownership limits. Six new version-2 hard reasoning questions after paragraphs 4/9/14/19/24/27.
-- **Media:** original cover kept and accurately captioned; two anchored Commons photographs of an authentic fragment and an explicitly labeled **modern Price reconstruction** added without local bundle/dependency or loader changes.
-- **Historical quiz safety:** shipped four-question fingerprint **`q_7ffb549e`** is documented, historical events and completion/XP preserved but **not** aliased to new incompatible six-question quiz. Removed old `compatibleQuizKeys` alias, set `requireCurrentAttemptQuiz:true`; old unfinished quiz positions deliberately not reused. Original historical fixture remains immutable; regression expectations recognize new incompatible #30. Lesson 15 `q_470dac57` and `q_22487292` unchanged.
-- **Final counts:** **30 planned / 30 present / 30 research-first Integrated / 0 Drafted / 0 Not started / 0 Validated / 0 Approved.** This is code integration, **not** quality acceptance; #25–29 still await their individual QA.
-- **Unexecuted:** npm typecheck/content validator, Node regressions, mock-native tests, real Android/iOS images, first-answer sounds, XP/replay, guest/offline/backup, Supabase synchronization and independent historian/Greek copyedit. No merge into `main`.
-
-
-### Ancient Greece Phase 1 — approved sequence amendment (2026-11-02)
-- **Order only:** original 1–24 unchanged; old slots 29, 25, 28, 26, 27, 30 now occupy 25–30.
-- **Source of truth:** `src/utils/lessonPath.ts` explicit `ancient-greece` array, 30 unique stable IDs. The chapter table above reflects current titles in the app; dated session notes below remain historical snapshots from the original integration order.
-- **No migrations:** no edits to definitions/quiz keys, checkpoint anchors, completion/XP/activity records, saved IDs, attempts, image/media URLs or Supabase schema. Previously completed and in-progress lesson IDs stay accessible through existing rules. Sequential *next lesson* links and prerequisites deliberately follow the new order.
-- **Verification:** updated order-dependent Node test fixtures plus `scripts/test-ancient-greece-order-v2.cjs`; local `npm run typecheck`, `npm run validate:content`, focused tests, Android/iOS, resume/replay/offline and Supabase QA must still be executed before `Validated`/merging to `main`. The GitHub connector cannot run local Node/Expo tests.

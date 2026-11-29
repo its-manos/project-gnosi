@@ -3,12 +3,15 @@ import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useLearningSession, useLearningSnapshot } from "../state/LearningSession";
 import { useAthensDate } from "../hooks/useAthensDate";
-import { shuffledIndices, weeklyPlan } from "../utils/weeklyReview";
+import { shuffledIndices, weeklyAnswerSolution, weeklyPlan } from "../utils/weeklyReview";
 import { mondayOf } from "../utils/learningActivity";
+import { adaptInteractiveLessonQuestion } from "../quiz/adapters";
 import ActionButton from "../components/ActionButton";
 import AtlasCard from "../components/AtlasCard";
 import ProfileSectionHeader, { profileSectionLayout } from "../components/ProfileSectionHeader";
 import AppBackground from "../components/AppBackground";
+import QuizQuestionRenderer from "../components/QuizQuestionRenderer";
+import ReportContentButton from "../components/ReportContentButton";
 import SingleChoiceQuestionCard from "../components/SingleChoiceQuestionCard";
 import SyncStatus from "../components/SyncStatus";
 import { lessonReportTarget } from "../utils/contentReports";
@@ -24,15 +27,18 @@ export default function WeeklyReviewScreen({ onBack }: { onBack: () => void }) {
     week: mondayOf(today), userId: snapshot.userId,
     items: weeklyPlan(snapshot.activity, snapshot.weeklyReviews, today),
   }));
-  const [feedbackId, setFeedbackId] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ id: string; value: unknown; answerIndex: number } | null>(null);
   const [message, setMessage] = useState("");
   const [showCorrections, setShowCorrections] = useState(false);
   const expired = initial.week !== mondayOf(today) || initial.userId !== snapshot.userId;
   const items = initial.items;
-  const item = items.find(q => q.id === feedbackId) ?? items.find(q => !snapshot.weeklyReviews[q.id]);
+  const item = items.find(q => q.id === feedback?.id) ?? items.find(q => !snapshot.weeklyReviews[q.id]);
   const question = item?.lesson.questions[item.questionIndex];
   const answer = item ? snapshot.weeklyReviews[item.id] : undefined;
-  const displayOrder = item && question ? shuffledIndices(question.answers.length, item.id) : [];
+  const interactive = item && adaptInteractiveLessonQuestion(item.lesson, item.questionIndex);
+  const typedAnswer = answer && feedback && feedback.id === item?.id && feedback.answerIndex === answer.answerIndex
+    ? feedback.value : undefined;
+  const displayOrder = item && question && !interactive ? shuffledIndices(question.answers.length, item.id) : [];
   const displayAnswers = displayOrder.map(index => question!.answers[index]);
   const committedDisplayIndex = answer ? displayOrder.indexOf(answer.answerIndex) : undefined;
   const done = items.filter(q => snapshot.weeklyReviews[q.id]).length;
@@ -51,16 +57,18 @@ export default function WeeklyReviewScreen({ onBack }: { onBack: () => void }) {
   useEffect(() => { if (opening) requestPracticeCue("question-open"); }, [opening]);
   const continuedId = useRef<string | null>(null);
   function continueReview() {
-    if (expired || !snapshot.ready || !feedbackId || continuedId.current === feedbackId) return;
-    continuedId.current = feedbackId;
-    setFeedbackId(null);
+    if (expired || !snapshot.ready || !feedback || continuedId.current === feedback.id) return;
+    continuedId.current = feedback.id;
+    setFeedback(null);
     if (items.every(q => store.getSnapshot().weeklyReviews[q.id])) requestPracticeCue("complete");
   }
 
-  function choose(answerIndex: number) {
+  function choose(value: unknown) {
     if (!item || expired || !snapshot.ready) return;
-    if (store.answerWeekly(item.id, answerIndex)) { setFeedbackId(item.id); setMessage(""); }
-    else setMessage("Η διαθέσιμη προσπάθεια ενημερώθηκε. Επέστρεψε και άνοιξε ξανά τη δεύτερη ευκαιρία.");
+    if (store.answerWeekly(item.id, value)) {
+      setFeedback({ id: item.id, value, answerIndex: store.getSnapshot().weeklyReviews[item.id].answerIndex });
+      setMessage("");
+    } else setMessage("Η διαθέσιμη προσπάθεια ενημερώθηκε. Επέστρεψε και άνοιξε ξανά τη δεύτερη ευκαιρία.");
   }
 
   return <View testID="weekly-review-screen" style={styles.root}>
@@ -155,7 +163,7 @@ export default function WeeklyReviewScreen({ onBack }: { onBack: () => void }) {
               const missed = q.lesson.questions[q.questionIndex];
               return <View key={q.id} style={styles.correction}>
                 <Text style={styles.correctionQuestion}>{missed.question}</Text>
-                <Text style={styles.correctAnswer}>Σωστή απάντηση: {missed.answers[missed.correctIndex]}</Text>
+                <Text style={styles.correctAnswer}>Λύση · {weeklyAnswerSolution(missed)}</Text>
                 <Text style={styles.body}>{missed.explanation}</Text>
               </View>;
             })}
@@ -168,7 +176,16 @@ export default function WeeklyReviewScreen({ onBack }: { onBack: () => void }) {
           <Text style={styles.eyebrow}>ΑΠΟ ΤΟ ΜΑΘΗΜΑ</Text>
           <Text style={styles.questionLesson}>{item.lesson.title}</Text>
         </View>
-        <SingleChoiceQuestionCard
+        {interactive ? <>
+          {!answer || typedAnswer !== undefined ? <QuizQuestionRenderer
+            key={item.id}
+            question={interactive}
+            questionNumber={itemNumber}
+            answer={typedAnswer}
+            onSubmit={choose}
+          /> : <Text style={styles.correctionQuestion}>{interactive.prompt}</Text>}
+          <ReportContentButton target={lessonReportTarget(item.lesson, item.questionIndex)} />
+        </> : <SingleChoiceQuestionCard
           key={item.id}
           id={item.id}
           question={question.question}
@@ -183,13 +200,16 @@ export default function WeeklyReviewScreen({ onBack }: { onBack: () => void }) {
           reportTarget={lessonReportTarget(item.lesson, item.questionIndex)}
           testID="weekly-choice-card"
           testPrefix="weekly-choice"
-        />
-        {answer ? <View testID="weekly-review-feedback"
+        />}
+        {answer && interactive && typedAnswer !== undefined ? <ActionButton
+          label={done === items.length ? "Δες το αποτέλεσμα" : "Συνέχεια"}
+          onPress={continueReview} style={styles.flatAction} />
+        : answer ? <View testID="weekly-review-feedback"
           style={[styles.feedback, isCorrect ? styles.feedbackCorrect : styles.feedbackWrong]}
           accessibilityLiveRegion="polite">
           <Text style={styles.feedbackTitle}>{isCorrect ? "Το κράτησες στη μνήμη σου!" : "Ας το θυμηθούμε"}</Text>
           {!isCorrect ? <Text style={styles.correctAnswer}>
-            Σωστή απάντηση: {question.answers[question.correctIndex]}
+            Λύση · {weeklyAnswerSolution(question)}
           </Text> : null}
           <Text style={styles.body}>{question.explanation}</Text>
           <ActionButton label={done === items.length ? "Δες το αποτέλεσμα" : "Συνέχεια"}

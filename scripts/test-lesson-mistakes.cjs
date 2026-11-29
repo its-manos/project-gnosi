@@ -54,7 +54,7 @@ function harness(store){
 
  // The real screens expose separate actions and branch correctly on feedback.
  const jsx=(type,props)=>({type,props});
- const components=['AppBackground','ProgressTrack','ReportContentButton','ActionButton','AppHeader','AnswerOption'];
+ const components=['AppBackground','ProgressTrack','ReportContentButton','ActionButton','AppHeader','AnswerOption','QuizQuestionRenderer'];
  const natives={
   'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'Fragment'},
   'react-native':{Pressable:'Pressable',ScrollView:'ScrollView',View:'View',Text:'Text',
@@ -82,5 +82,41 @@ function harness(store){
  tree=Drill({...drillProps,selected:(lesson.questions[1].correctIndex+1)%4});assert.equal(nodes(tree).find(n=>n.props?.label==='Δοκίμασε ξανά').props.onPress,drillProps.onRetry);
  tree=Drill({...drillProps,selected:lesson.questions[1].correctIndex});assert.equal(nodes(tree).find(n=>n.props?.label==='Επόμενη ερώτηση').props.onPress,drillProps.onNext);
  tree=Drill({...drillProps,index:2});assert.equal(nodes(tree).filter(n=>n.type==='AnswerOption').length,0);
+
+ const typedLesson=data.lessons.find(l=>l.id==='ancient-athens');
+ const typedIndex=typedLesson.questions.findIndex(q=>q.presentation?.type==='multiple-select');
+ const authored=typedLesson.questions[typedIndex], correctSet=[...authored.presentation.correctIndices].reverse();
+ assert.ok(correctSet.length>1);
+ const partial=correctSet.slice(1);
+ const typedStore=new LearningStore(null,disk());stores.push(typedStore);await typedStore.start();
+ const answers=Object.fromEntries(typedLesson.questions.map((q,i)=>[i,i===typedIndex?(q.correctIndex+1)%q.answers.length:q.correctIndex]));
+ typedStore.complete(typedLesson.id,{id:'typed_mistake',answers});
+ const renderTyped=harness(typedStore);
+ let typedApp=renderTyped();
+ typedApp.openLesson(typedLesson.id);typedApp=renderTyped();
+ assert.equal(typedApp.screen,'results');
+ typedApp.startMistakeReview();typedApp=renderTyped();
+ assert.deepEqual(plain(typedApp.reviewIndices),[typedIndex]);
+ const renderTypedDrill=()=>Drill({...drillProps,lesson:typedLesson,indices:typedApp.reviewIndices,
+   index:typedApp.reviewIndex,selected:typedApp.reviewAnswer,onChoose:typedApp.answerReview,onRetry:typedApp.retryReviewQuestion,onNext:typedApp.nextReviewQuestion});
+ let card=nodes(renderTypedDrill()).find(n=>n.type==='QuizQuestionRenderer');
+ assert.equal(card.props.question.type,'multiple-select');
+ card.props.onSubmit(authored.correctIndex);typedApp=renderTyped();
+ assert.equal(typedApp.reviewAnswer,null,'a compatibility slot cannot answer a typed drill');
+ card.props.onSubmit(partial);typedApp=renderTyped();
+ assert.deepEqual(plain(typedApp.reviewAnswer),partial);
+ assert.ok(nodes(renderTypedDrill()).some(n=>n.props?.label==='Δοκίμασε ξανά'));
+ typedApp.nextReviewQuestion();typedApp=renderTyped();
+ assert.equal(typedApp.reviewIndex,0,'a partial set cannot advance');
+ typedApp.retryReviewQuestion();typedApp=renderTyped();
+ card=nodes(renderTypedDrill()).find(n=>n.type==='QuizQuestionRenderer');
+ assert.equal(card.props.answer,undefined);
+ card.props.onSubmit(correctSet);typedApp=renderTyped();
+ assert.ok(nodes(renderTypedDrill()).some(n=>n.props?.label==='Ολοκλήρωση εξάσκησης'));
+ typedApp.nextReviewQuestion();typedApp=renderTyped();
+ assert.equal(typedApp.reviewIndex,1);
+ const typedRecord=Object.values(typedStore.getSnapshot().mistakes)[0];
+ assert.deepEqual(plain(typedRecord.wrong.value),partial);
+ assert.ok(typedRecord.correctAt>typedRecord.wrong.at);
  console.log('Lesson mistake checks passed: missed-only drill, correct-before-advance, duplicate Next guard, unchanged original score/activity, restart/reopen persistence, full-replay choice, legacy/changed-quiz handling, richer-record sync merge and actual results/drill screen controls. Native views mocked.');
 })().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>stores.forEach(s=>s.stop()));

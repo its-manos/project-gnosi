@@ -32,6 +32,7 @@ const native = {
   useWindowDimensions: () => ({ width: screenWidth, height: 810, fontScale: 1 }),
 };
 const { lessons } = load("src/data/lessons.ts");
+const { readingCategoriesWithLessons, readingLessons } = load("src/data/readingCatalogue.ts");
 const { quizFingerprint } = load("src/utils/learningActivity.ts");
 let learning = {
   ready: true, userId: null,
@@ -240,7 +241,7 @@ slots=[];cursor=0;
 const renderReadingTiles=()=>{cursor=0;return Reading({detail:true});};
 tree=renderReadingTiles();
 let readingTiles=nodes(tree).filter(n=>n.type==='MotionPressable');
-assert.equal(readingTiles.length,4,'reading detail shows four tappable categories initially');
+assert.equal(readingTiles.length,readingCategoriesWithLessons.length,'reading detail shows the categories with lessons');
 assert.ok(readingTiles.every(n=>n.props.accessibilityRole==='button'),
   'reading tiles are accessible buttons');
 const readingFirst=readingTiles.find(n=>n.props.testID==='reading-subject-'+lessons[0].categoryId);
@@ -254,7 +255,7 @@ nodes(tree).find(n=>n.props.testID==='reading-subject-'+lessons[0].categoryId).p
 tree=renderReadingTiles();
 assert.ok(!nodes(tree).some(n=>n.props.testID==='reading-selected-subject'),
   'selected reading tile can collapse');
-const categoryLessons=lessons.filter(l=>l.categoryId===lessons[0].categoryId);
+const categoryLessons=readingLessons.filter(l=>l.categoryId===lessons[0].categoryId);
 readingSnapshot={backup:{completedIds:categoryLessons.map(l=>l.id)}};
 tree=renderReadingTiles();
 const completeReadingTile=nodes(tree).find(n=>n.props.testID==='reading-subject-'+lessons[0].categoryId);
@@ -264,11 +265,12 @@ assert.ok(nodes(completeReadingTile).some(n=>n.type==='ProgressBarFill'&&n.props
 completeReadingTile.props.onPress();tree=renderReadingTiles();
 assert.ok(text(nodes(tree).find(n=>n.props.testID==='reading-selected-subject')).includes('Ολοκλήρωσες όλα'),
   'reading milestone is grounded in the live completed lesson count');
-const allReading=nodes(tree).find(n=>n.props.testID==='reading-all-subjects');
-assert.ok(allReading,'all categories remain reachable through disclosure');
-allReading.props.onPress();tree=renderReadingTiles();
-assert.equal(nodes(tree).filter(n=>n.type==='MotionPressable').length,7,
-  'expanded reading detail preserves all seven category tiles');
+assert.ok(!nodes(tree).some(n=>n.props.testID==='reading-all-subjects'), 'the current categories fit without disclosure');
+assert.deepEqual(
+  nodes(tree).filter(n=>n.props?.testID?.startsWith('reading-subject-')).map(n=>n.props.testID).sort(),
+  Array.from(readingCategoriesWithLessons, category => 'reading-subject-' + category.id).sort(),
+  'reading detail contains the worlds with measurable lesson progress',
+);
 
 let resumed=[];
 model={...model,pending:[]};ready=true;

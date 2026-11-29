@@ -8,7 +8,8 @@ export type WorldIconId =
   | "culture"
   | "technology"
   | "geography"
-  | "difficult-history";
+  | "difficult-history"
+  | "philosophy";
 
 // Faceted artwork shares the player-character identity.
 // Bundled artwork is deliberately static: Metro resolves every asset at build time,
@@ -21,6 +22,7 @@ const artwork: Record<WorldIconId, number> = {
   technology: require("../../../assets/category-world-icons/faceted/gnosi_technology.webp"),
   geography: require("../../../assets/category-world-icons/faceted/gnosi_geography.webp"),
   "difficult-history": require("../../../assets/category-world-icons/faceted/gnosi_difficult_history.webp"),
+  philosophy: require("../../../assets/category-world-icons/faceted/gnosi_philosophy.webp"),
 };
 
 function WorldArtwork({
@@ -68,4 +70,7 @@ export function GeographyWorldIcon(props: WorldIconProps) {
 }
 export function DifficultHistoryWorldIcon(props: WorldIconProps) {
   return <WorldArtwork {...props} icon="difficult-history" testID="home-world-art-difficult-history" />;
+}
+export function PhilosophyWorldIcon(props: WorldIconProps) {
+  return <WorldArtwork {...props} icon="philosophy" testID="home-world-art-philosophy" />;
 }

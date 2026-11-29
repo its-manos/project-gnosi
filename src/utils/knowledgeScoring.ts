@@ -1,6 +1,6 @@
 import { playerTitle, LEGACY_REWARD_RULES } from "../gamification/rules";
 import { totalRewardXP, type RewardLedger } from "../gamification/rewards";
-import type { Lesson } from "../data/lessons";
+import type { LessonQuiz } from "../data/lessons";
 import type { DailyChallengeHistoryEntry } from "./dailyChallengeHistory";
 import { getAthensDateKey } from "./dailyChallenge";
 import { lessonQuizMatches, type CompletionEvents } from "./learningActivity";
@@ -25,7 +25,7 @@ export function dailyXP(correctCount: number) {
  * Without a ledger, retain the frozen v1 projection for compatibility tests.
  * Immediate lesson answers/practice are familiarity; delayed review is recall.
  */
-export function knowledgeProfile(catalogue: readonly Lesson[], completedIds: readonly string[], events: CompletionEvents, reviews: WeeklyAnswers, history: readonly DailyChallengeHistoryEntry[], today: string, rewards?: RewardLedger) {
+export function knowledgeProfile(catalogue: readonly LessonQuiz[], completedIds: readonly string[], events: CompletionEvents, reviews: WeeklyAnswers, history: readonly DailyChallengeHistoryEntry[], today: string, rewards?: RewardLedger) {
   const byId = new Map(catalogue.map(l => [l.id, l]));
   const rows = Object.entries(events).filter(([, e]) => getAthensDateKey(new Date(e.at)) <= today)
     .sort(([aId, a], [bId, b]) => a.at - b.at || aId.localeCompare(bId));

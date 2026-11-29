@@ -62,13 +62,14 @@ function compile(file, imports = {}) {
 }
 const progress = compile('src/utils/lessonProgress.ts');
 const readerScrollPosition = compile('src/utils/readerScrollPosition.ts', { './lessonProgress': progress });
-const addition = compile('src/data/additionalLessons.ts');
-const expansion = compile('src/data/catalogueExpansion.ts');
-common['./psychologyLessons'] = compile('src/data/psychologyLessons.ts');
-const data = compile('src/data/lessons.ts', { './additionalLessons': addition, './greekWorldLessons': compile('src/data/greekWorldLessons.ts'), './greekEvidenceLessons': compile('src/data/greekEvidenceLessons.ts'), './greekChronologyLessons': compile('src/data/greekChronologyLessons.ts'), './greekGeographyLessons': compile('src/data/greekGeographyLessons.ts'), './aegeanBronzeAgeLessons': compile('src/data/aegeanBronzeAgeLessons.ts'), './minoanCreteLessons': compile('src/data/minoanCreteLessons.ts'), './mycenaeanPalacesLessons': compile('src/data/mycenaeanPalacesLessons.ts'), './palaceCollapseLessons': compile('src/data/palaceCollapseLessons.ts'), './geometricGreeceLessons': compile('src/data/geometricGreeceLessons.ts'), './riseOfPolisLessons': compile('src/data/riseOfPolisLessons.ts'), './greekSettlementsLessons': compile('src/data/greekSettlementsLessons.ts'), './spartaSocietyLessons': compile('src/data/spartaSocietyLessons.ts'), './athensLawCourtsLessons': compile('src/data/athensLawCourtsLessons.ts'), './greekWarHoplitesLessons': compile('src/data/greekWarHoplitesLessons.ts'), './greekSanctuariesGamesLessons': compile('src/data/greekSanctuariesGamesLessons.ts'), './persianWarsGreekWorldLessons': compile('src/data/persianWarsGreekWorldLessons.ts'), './athenianEmpireLessons': compile('src/data/athenianEmpireLessons.ts'), './peloponnesianWarLessons': compile('src/data/peloponnesianWarLessons.ts'), './greekCrisesFourthCenturyLessons': compile('src/data/greekCrisesFourthCenturyLessons.ts'), './macedonPhilipLessons': compile('src/data/macedonPhilipLessons.ts'), './alexanderConquestsLessons': compile('src/data/alexanderConquestsLessons.ts'), './greekStageTragedyLessons': compile('src/data/greekStageTragedyLessons.ts'), './greekPhilosophyInContextLessons': compile('src/data/greekPhilosophyInContextLessons.ts'), './greekScienceKnowledgeLessons': compile('src/data/greekScienceKnowledgeLessons.ts'), './greekImagesSculptureLessons': compile('src/data/greekImagesSculptureLessons.ts'), './hellenisticKingdomsCitiesLessons': compile('src/data/hellenisticKingdomsCitiesLessons.ts'), './catalogueExpansion': expansion, './architectureLessons': compile('src/data/architectureLessons.ts'), './astronomyLessons': compile('src/data/astronomyLessons.ts'), './worldHistoryLessons': compile('src/data/worldHistoryLessons.ts'), './geologyLessons': compile('src/data/geologyLessons.ts'), './perceptionLessons': compile('src/data/perceptionLessons.ts'), './perceptionAttentionLessons': compile('src/data/perceptionAttentionLessons.ts') });
-const media = compile('src/data/articleMedia.ts', { './architectureMedia': compile('src/data/architectureMedia.ts'), './astronomyMedia': compile('src/data/astronomyMedia.ts'), './worldHistoryMedia': compile('src/data/worldHistoryMedia.ts'), './supplementaryMedia': compile('src/data/supplementaryMedia.ts') });
+const { load } = require('./helpers/load-typescript.cjs');
+const { lessons } = require('./helpers/historical-reading.cjs');
+const data = { lessons };
+const { inlineArticleMedia } = load('src/data/articleMedia.ts');
+const { archivedArticleMedia } = load('content/archive/reading/articleMedia.ts');
+const media = { inlineArticleMedia: { ...inlineArticleMedia, ...archivedArticleMedia } };
 const theme = compile('src/theme.ts');
-const stubs = Object.fromEntries(['KnowledgeProgress','ZoomableLessonImage','ActionButton','ArticleFigure','ExpandableImageCaption','InlineQuestionCard','QuizQuestionRenderer','LessonCover','NextImageWarmup','SourceLink','AppHeader','ReportContentButton'].map(name => ['../components/'+name, { __esModule: true, default: name }]));
+const stubs = Object.fromEntries(['KnowledgeProgress','ActionButton','ArticleFigure','InlineQuestionCard','QuizQuestionRenderer','NextImageWarmup','SourceLink','AppHeader','ReportContentButton'].map(name => ['../components/'+name, { __esModule: true, default: name }]));
 const rewardEngine = compile('src/quiz/engine.ts');
 const rewardRules = compile('src/gamification/rules.ts');
 const rewardLogic = compile('src/gamification/rewards.ts', { '../quiz/engine': rewardEngine, './rules': rewardRules });
@@ -87,7 +88,7 @@ const calls = [], scrolls = [];
 let props;
 function reset(answers = {}) {
   states=[]; refs=[]; fontStore.size = 18;
-  props = { lesson, category: data.categories.find(c => c.id === lesson.categoryId), subcategory: data.subcategories.find(c => c.id === lesson.subcategoryId),
+  props = { lesson,
     isSaved:false, bookmarksLoaded:true, checkpointAnswers:answers, onToggleSaved: id => calls.push(['save',id]), onBack: () => calls.push(['back']),
     onAnswerCheckpoint: (...args) => calls.push(['answer',...args]), onFinishLesson: () => calls.push(['finish']) };
 }
@@ -114,14 +115,9 @@ reset();
 assert.equal(Entry(props).type, Reader);
 let tree = render();
 assert.equal(nodes(tree).find(n => n.type === 'NextImageWarmup').props.uri, nextFigureWarmup.nextPendingFigureUrl(lesson, progress.getReadingVisibleParagraphLimit(lesson, props.checkpointAnswers)), 'reader passes only the next unrevealed figure to warmup');
-const coverStyle = nodes(tree).find(n => n.type === 'LessonCover').props.style;
-assert.equal(coverStyle.aspectRatio, 16 / 10, 'reader cover uses responsive framing');
-assert.equal(coverStyle.height, undefined, 'no fixed reader cover height');
-assert.equal(coverStyle.minHeight, 180);
-assert.equal(coverStyle.maxHeight, 330);
-assert.equal(nodes(tree).find(n => n.type === 'ExpandableImageCaption').props.caption, lesson.imageCaption,
-  'cover image uses the shared expandable description component');
 const scroll = nodes(tree).find(n => n.type === 'ScrollView');
+assert.equal(nodes(scroll).find(n => n.props?.accessibilityRole === 'header').props.children, lesson.sections[0].title,
+  'the first reading heading is the first section title');
 scroll.props.ref.current = { scrollTo: args => scrolls.push(args) };
 assert.ok(byId(tree,'reader-paragraph-3')); assert.ok(!byId(tree,'reader-paragraph-4'));
 assert.ok(!byId(tree,'reader-finish')); assert.ok(byId(tree,'reader-locked'));
@@ -129,7 +125,10 @@ assert.equal(nodes(tree).find(n => n.props?.accessibilityRole === 'progressbar')
 press(tree,'Πηγές άρθρου'); tree=render();
 assert.ok(byId(tree,'reader-sources'), 'Sources are available before any answer.');
 const source = nodes(byId(tree,'reader-sources')).find(n => typeof n.type === 'function');
-assert.equal(nodes(source.type(source.props)).filter(n => n.type === 'SourceLink').length, lesson.sources.length);
+const sourceLinks = nodes(source.type(source.props)).filter(n => n.type === 'SourceLink');
+assert.equal(sourceLinks.length, lesson.sources.length + 1);
+assert.equal(sourceLinks.at(-1).props.source.url, lesson.imageCreditUrl, 'the cover credit is available from Sources');
+assert.equal(sourceLinks.at(-1).props.source.publisher, lesson.imageCredit);
 press(tree,'Ρυθμίσεις ανάγνωσης'); tree=render();
 for(let i=0;i<6;i++) { press(tree,'Μεγαλύτερο κείμενο άρθρου'); tree=render(); }
 assert.equal(fontStore.getSnapshot(),24);
@@ -212,7 +211,7 @@ assert.equal(feedback.props.readingSize,24);
 assert.equal(feedback.props.correctIndex,lesson.questions[0].correctIndex);
  // The second pilot lesson also connects the new spot-the-mistake renderer to numeric persistence.
 reset(); const greekWorld=data.lessons.find(l=>l.id==='greek-world-not-a-country');
-props={...props,lesson:greekWorld,category:data.categories.find(c=>c.id===greekWorld.categoryId),subcategory:data.subcategories.find(c=>c.id===greekWorld.subcategoryId)};
+props={...props,lesson:greekWorld};
 tree=render();
 tree=openGate(tree);
 const worldSpot=nodes(byId(tree,'reader-question-screen')).find(n=>n.type==='QuizQuestionRenderer');
@@ -227,7 +226,7 @@ const display=progress.getReadingQuestionPlacements(grouped);
 assert.equal(display[0].afterParagraphNumber,6);
 assert.equal(display[1].afterParagraphNumber,6);
 reset();
-props={...props,lesson:grouped,category:data.categories.find(c=>c.id===grouped.categoryId),subcategory:data.subcategories.find(s=>s.id===grouped.subcategoryId)};
+props={...props,lesson:grouped};
 tree=render();
 assert.ok(byId(tree,'reader-paragraph-6'));
 assert.ok(!byId(tree,'reader-paragraph-7'));
@@ -256,41 +255,117 @@ tree=render();
 assert.ok(byId(tree,'reader-paragraph-7'),'subsequent text unlocks only after both confirmations');
 assert.equal(progress.getReadingResumeParagraphNumber(grouped,props.checkpointAnswers),7);
 
-// Exercise every real article, including content notes, long titles, media,
+// Exercise every real article, including section headings, content notes, media,
 // all checkpoint boundaries and full source lists. No catalogue fixtures are substituted.
 let notes=0, figures=0;
 for(const article of data.lessons) {
   reset();
-  props={ ...props, lesson:article, category:data.categories.find(c=>c.id===article.categoryId), subcategory:data.subcategories.find(c=>c.id===article.subcategoryId) };
+  props={ ...props, lesson:article };
   const entry=Entry(props);
   assert.equal(entry.type,Reader,article.id+' uses the shared reader');
   assert.equal(entry.props.lesson.id,article.id);
   const count=progress.getInlineQuestionCount(article);
   const paragraphs=article.sections.flatMap(s=>s.paragraphs);
+  const articleMedia=media.inlineArticleMedia[article.id]??[];
+  const firstParagraphId=progress.getParagraphId(paragraphs[0],1);
+  const authoredOpening=articleMedia.find(f=>f.afterParagraphId ? f.afterParagraphId===firstParagraphId : f.afterParagraphCount===1);
+  const isAstronomy=article.subcategoryId==='space';
+  const usesCoverOpening=isAstronomy && !articleMedia.some(figure=>figure.url===article.imageUrl);
   for(let answered=0;answered<=count;answered++) {
     props={...props,checkpointAnswers:Object.fromEntries(Array.from({length:answered},(_,i)=>[i,article.questions[i].correctIndex]))};
     tree=render();
-    assert.ok(nodes(tree).some(n=>n.type==='Text' && n.props.children===article.title));
     if(article.contentNote) {
       assert.ok(nodes(tree).some(n=>n.type==='Text' && n.props.children===article.contentNote));
     }
     const limit=progress.getReadingVisibleParagraphLimit(article,props.checkpointAnswers);
+    if (answered === 0) {
+      const headings = nodes(tree).filter(n => n.props?.accessibilityRole === 'header').map(n => n.props.children);
+      let paragraphStart = 1;
+      const expected = [];
+      for (const section of article.sections) {
+        if (paragraphStart > limit) break;
+        expected.push(section.title);
+        paragraphStart += section.paragraphs.length;
+      }
+      assert.deepEqual(headings, expected, article.id + ' starts with the visible section headings');
+      if (isAstronomy) {
+        const reading = nodes(tree);
+        const first = byId(tree, 'reader-paragraph-1');
+        const [body, image] = first.props.children.flat(Infinity);
+        assert.equal(body.type, 'Text');
+        assert.equal(body.props.children, progress.getParagraphText(paragraphs[0]));
+        if (authoredOpening || usesCoverOpening) {
+          assert.equal(image.type, 'ArticleFigure');
+          assert.equal(image.props.figure.url, authoredOpening?.url ?? article.imageUrl);
+          assert.equal(image.props.compact, true, 'the first illustration uses the smaller frame');
+          assert.ok(reading.indexOf(body) < reading.indexOf(image));
+          assert.ok(reading.indexOf(image) < reading.indexOf(byId(tree, 'reader-checkpoint-0')));
+        } else {
+          assert.ok(!image, 'a cover placed later in the article is not repeated at the opening');
+        }
+        assert.ok(!reading.some(n=>n.type==='Text' && n.props.children===article.intro), 'the selection intro stays out of the reader');
+      }
+    }
     for(let number=1;number<=paragraphs.length;number++) {
       assert.equal(Boolean(byId(tree,`reader-paragraph-${number}`)),number<=limit,article.id+' paragraph '+number);
       if(number<=limit) assert.ok(nodes(byId(tree,`reader-paragraph-${number}`)).some(n=>n.type==='Text' && n.props.children===progress.getParagraphText(paragraphs[number-1])));
     }
     assert.equal(Boolean(byId(tree,'reader-finish')),answered===count,article.id+' completion gate');
-    const visibleMedia=nodes(tree).filter(n=>n.type==='ArticleFigure').map(n=>n.props.figure);
-    const expectedMedia=(media.inlineArticleMedia[article.id]??[]).filter(f=>f.afterParagraphId ? paragraphs.slice(0,limit).some((p,i)=>progress.getParagraphId(p,i+1)===f.afterParagraphId) : f.afterParagraphCount<=limit);
-    assert.deepEqual(visibleMedia,Array.from(expectedMedia),article.id+' inline figures');
+    const visibleMedia=nodes(tree).filter(n=>n.type==='ArticleFigure').map(n=>({ ...n.props.figure }));
+    const expectedMedia=articleMedia.filter(f=>f.afterParagraphId ? paragraphs.slice(0,limit).some((p,i)=>progress.getParagraphId(p,i+1)===f.afterParagraphId) : f.afterParagraphCount<=limit);
+    if (usesCoverOpening && !authoredOpening) expectedMedia.unshift({
+      url: article.imageUrl, caption: article.imageCaption, credit: article.imageCredit, creditUrl: article.imageCreditUrl,
+    });
+    assert.deepEqual(visibleMedia,Array.from(expectedMedia,figure=>({ ...figure })),article.id+' inline figures');
   }
   figures+=(media.inlineArticleMedia[article.id]??[]).length;
   if(article.contentNote)notes++;
-  assert.equal(nodes(tree).filter(n=>n.type==='LessonCover').length,1);
   const sources=nodes(tree).find(n=>typeof n.type==='function');
-  assert.deepEqual(nodes(sources.type(sources.props)).filter(n=>n.type==='SourceLink').map(n=>n.props.source.url),Array.from(article.sources,s=>s.url));
+  const expectedSources = Array.from(article.sources, item => item.url);
+  if (article.imageCreditUrl) expectedSources.push(article.imageCreditUrl);
+  assert.deepEqual(nodes(sources.type(sources.props)).filter(n=>n.type==='SourceLink').map(n=>n.props.source.url), expectedSources);
 }
 assert.ok(data.lessons.length>=45); assert.ok(notes>0); assert.ok(figures>0);
+// The eclipse figures land within their newly visible sections, before each next question.
+const eclipse = data.lessons.find(article=>article.id==='AST-02');
+for (const [answered, paragraph, figureIndex] of [[1,3,0],[2,5,1]]) {
+  const answers = Object.fromEntries(eclipse.questions.slice(0,answered).map((q,i)=>[i,q.correctIndex]));
+  reset(answers);
+  props = { ...props, lesson: eclipse };
+  tree = render();
+  const image = nodes(byId(tree,`reader-paragraph-${paragraph}`)).find(n=>n.type==='ArticleFigure');
+  assert.equal(image.props.figure.url, media.inlineArticleMedia[eclipse.id][figureIndex].url);
+  assert.ok(nodes(tree).indexOf(image)<nodes(tree).indexOf(byId(tree,`reader-paragraph-${paragraph+1}`)));
+  assert.equal(image.props.compact,false,'later diagrams use the full figure frame');
+}
+// The two approved Euthyphro questions open at their distinct argument breaks.
+reset();
+const philosophy = data.lessons.find(article => article.id === 'phi-16');
+props = { ...props, lesson: philosophy };
+tree = render();
+const firstEthicsGate = byId(tree, 'reader-paragraph-4');
+assert.ok(byId(firstEthicsGate, 'reader-checkpoint-0'));
+assert.ok(!byId(tree, 'reader-paragraph-5'));
+tree = openGate(tree);
+const fill = nodes(tree).find(node => node.type === 'QuizQuestionRenderer');
+assert.equal(fill.props.question.type, 'fill-in-the-blank');
+fill.props.onSubmit('option-1');
+assert.deepEqual(calls.at(-1), ['answer', 0, 1, 1]);
+props = { ...props, checkpointAnswers: { 0: 1 } };
+footerAction(render()).onPress();
+tree = render();
+assert.ok(byId(byId(tree, 'reader-paragraph-7'), 'reader-checkpoint-1'));
+assert.ok(!byId(tree, 'reader-paragraph-8'));
+tree = openGate(tree);
+const choice = nodes(tree).find(node => node.type === 'InlineQuestionCard');
+choice.props.onSelectAnswer(2, choice.props.question.correctIndex);
+assert.deepEqual(calls.at(-1), ['answer', 1, 2, 2]);
+props = { ...props, checkpointAnswers: { 0: 1, 1: 2 } };
+footerAction(render()).onPress();
+tree = render();
+assert.ok(byId(tree, 'reader-paragraph-9'));
+assert.ok(byId(tree, 'reader-finish'));
+
 // Completion -> results -> next unlocked lesson uses the existing callback contract.
 const lessonPath=compile('src/utils/lessonPath.ts', {
   '../data/lessonPaths': compile('src/data/lessonPaths.ts'),

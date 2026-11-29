@@ -11,18 +11,22 @@ import type { InlineArticleImage } from "../data/articleMedia";
 import ResolvedCommonsImage from "./ResolvedCommonsImage";
 import { reading } from "../theme";
 
-type Props = { figure: InlineArticleImage };
+type Props = { figure: InlineArticleImage; compact?: boolean };
 
-export default function ArticleFigure({ figure }: Props) {
+export default function ArticleFigure({ figure, compact = false }: Props) {
+  const background = figure.backgroundColor ? { backgroundColor: figure.backgroundColor } : undefined;
   return (
     <View style={styles.container}>
-      <ZoomableLessonImage image={{ uri: figure.url, caption: figure.caption, credit: figure.credit, creditUrl: figure.creditUrl }}>
-      <View style={styles.imageFrame}>
+      <ZoomableLessonImage image={{
+        uri: figure.url, caption: figure.caption, credit: figure.credit, creditUrl: figure.creditUrl,
+        backgroundColor: figure.backgroundColor,
+      }}>
+      <View style={[styles.imageFrame, background]}>
         {/* Commons FilePath URLs request raster thumbnails even for .svg originals.
             The source filename is not the format of the redirected response. */}
           <ResolvedCommonsImage
             uri={figure.url}
-            style={styles.image}
+            style={compact ? [styles.image, styles.compactImage] : styles.image}
             resizeMode="contain"
             accessibilityLabel={figure.caption}
             fallbackLabel="Η εικόνα δεν είναι διαθέσιμη"
@@ -57,6 +61,7 @@ const styles = StyleSheet.create({
   // Reserve the space before remote images load to avoid changing scroll positions.
   // Contain preserves the whole photo/diagram, even when its source is portrait.
   image: { width: "100%", aspectRatio: 4 / 3, minHeight: 210, maxHeight: 340 },
+  compactImage: { aspectRatio: 16 / 10, minHeight: 140, maxHeight: 220 },
   creditControl: { minHeight: 44, justifyContent: "center" },
   credit: {
     color: reading.accent,

@@ -1,4 +1,4 @@
-import type { Lesson } from "../data/lessons";
+import type { LessonQuiz } from "../data/lessons";
 import type { GeneralKnowledgeQuestion } from "../data/questions";
 import { quizFingerprint } from "./learningActivity";
 
@@ -12,7 +12,7 @@ export type ReportReason = typeof REPORT_REASONS[number]["id"];
 export type ReportTarget = { kind: "lesson" | "daily"; itemId: string; title: string; questionIndex: number | null; questionText: string | null; contentKey: string };
 export type ContentReport = { id: string; clientId: string; createdAt: number; target: ReportTarget; reason: ReportReason; note: string };
 const fingerprint = (value: unknown) => quizFingerprint([{ question: JSON.stringify(value), answers: [], correctIndex: 0 }]);
-export function lessonReportTarget(lesson: Lesson, questionIndex: number | null = null): ReportTarget {
+export function lessonReportTarget(lesson: LessonQuiz, questionIndex: number | null = null): ReportTarget {
   if (questionIndex !== null && (!Number.isInteger(questionIndex) || !lesson.questions[questionIndex])) throw new Error("invalid_report_target");
   const question = questionIndex === null ? null : lesson.questions[questionIndex];
   return { kind: "lesson", itemId: lesson.id, title: lesson.title, questionIndex, questionText: question?.question ?? null, contentKey: fingerprint(question ?? lesson) };

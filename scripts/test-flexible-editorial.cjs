@@ -3,11 +3,13 @@
 const fs=require("node:fs"), path=require("node:path"), assert=require("node:assert/strict"),ts=require("typescript");
 require.extensions[".ts"]=(m,f)=>m._compile(ts.transpileModule(fs.readFileSync(f,"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,esModuleInterop:true}}).outputText,f);
 const root=path.join(__dirname,"..");
-const {lessons}=require(root+"/src/data/lessons.ts");
+const {lessons}=require("./helpers/historical-reading.cjs");
 const progress=require(root+"/src/utils/lessonProgress.ts");
 const {parseLearningBackup}=require(root+"/src/utils/learningBackup.ts");
 const {quizFingerprint,lessonQuizMatches}=require(root+"/src/utils/learningActivity.ts");
-const {inlineArticleMedia}=require(root+"/src/data/articleMedia.ts");
+const {inlineArticleMedia: activeMedia}=require(root+"/src/data/articleMedia.ts");
+const {archivedArticleMedia}=require(root+"/content/archive/reading/articleMedia.ts");
+const inlineArticleMedia={...activeMedia,...archivedArticleMedia};
 const lesson=lessons.find(l=>l.id==="perception-eyes-not-cameras");
 assert.ok(lesson);
 assert.equal(progress.getParagraphCount(lesson),15);

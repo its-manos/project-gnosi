@@ -1,4 +1,4 @@
-import type { Lesson } from '../data/lessons';
+import type { LessonQuiz } from '../data/lessons';
 import type { CompletionEvents } from '../utils/learningActivity';
 import type { RewardLedger } from './rewards';
 import type { DailyChallengeHistoryEntry } from '../utils/dailyChallengeHistory';
@@ -6,7 +6,7 @@ import { getAthensDateKey } from '../utils/dailyChallenge';
 import { calculateDailyChallengeProgress } from '../utils/progressStats';
 /** Shared projection for the Profile and local milestone notifications. */
 export function learningTrophyMetrics(
-  catalogue: readonly Lesson[],
+  catalogue: readonly Pick<LessonQuiz, "id" | "categoryId">[],
   completedIds: readonly string[],
   activity: CompletionEvents,
   rewards: RewardLedger = {},

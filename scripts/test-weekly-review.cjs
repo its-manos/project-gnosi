@@ -14,7 +14,7 @@ function load(file, overrides = {}) {
  }});
  if(!Object.keys(overrides).length) cache.set(file,m.exports);return m.exports;
 }
-const {lessons}=load('src/data/lessons.ts'), weekly=load('src/utils/weeklyReview.ts'), activity=load('src/utils/learningActivity.ts'), sync=load('src/utils/syncDocument.ts'), {LearningStore}=load('src/state/LearningStore.ts');
+const {lessonQuizzes: lessons}=load('src/data/lessonHistory.ts'), weekly=load('src/utils/weeklyReview.ts'), activity=load('src/utils/learningActivity.ts'), sync=load('src/utils/syncDocument.ts'), {LearningStore}=load('src/state/LearningStore.ts');
 const lesson=lessons.find(l=>l.id==='why-mars-is-red'), plain=x=>JSON.parse(JSON.stringify(x));
 assert.equal(lesson.questions.length,4,'historical 4-question weekly review fixture');
 const event=(l,missed,at=Date.parse('2026-10-22T12:00:00Z'))=>({lessonId:l.id,at,wasCompleted:false,correctCount:4-missed.length,questionCount:4,quizKey:activity.quizFingerprint(l.questions),missedQuestionIndices:missed});
@@ -67,12 +67,12 @@ function disk(payload=doc(),userId=null){const map=new Map([['@gnosi/sync-device
  await user.importGuest(store.getSnapshot().backup,events,snapshot.weeklyReviews);assert.equal(Object.keys(user.getSnapshot().weeklyReviews).length,3,'repeat import deduplicates');
  // Render the real weekly screen: persisted answers, original shuffled indices, feedback and summary.
  now=Date.parse('2026-10-30T10:00:00Z');
- const uiStore=new LearningStore(null,disk());stores.push(uiStore);await uiStore.start();
+ let uiStore=new LearningStore(null,disk());stores.push(uiStore);await uiStore.start();
  let slots=[],cursor=0,effects=[],screenCues=[];
  const react={useRef:init=>{const i=cursor++;return slots[i]??={current:init};},useEffect:(fn,deps)=>{const i=cursor++;if(!slots[i]||deps.some((d,j)=>d!==slots[i][j])){slots[i]=deps;effects.push(fn);}},useState:init=>{const i=cursor++;if(!(i in slots))slots[i]=typeof init==='function'?init():init;return[slots[i],v=>{slots[i]=typeof v==='function'?v(slots[i]):v;}];}};
  const jsx=(type,props)=>({type,props});
- const stubs=Object.fromEntries(['ActionButton','SingleChoiceQuestionCard','AppHeader','SyncStatus','AtlasCard','ProfileSectionHeader','AppBackground'].map(n=>['../components/'+n,{__esModule:true,default:n,profileSectionLayout:{horizontal:18,top:8,below:13}}]));
- const Screen=load('src/screens/WeeklyReviewScreen.tsx',{...stubs,'../play/soundStatus':{requestPracticeCue:kind=>screenCues.push(kind)},react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{ScrollView:'ScrollView',View:'View',Text:'Text',Pressable:'Pressable',ActivityIndicator:'ActivityIndicator',StyleSheet:{create:x=>x}},'../hooks/useAthensDate':{useAthensDate:()=>load('src/utils/dailyChallenge.ts').getAthensDateKey()},'../state/LearningSession':{useLearningSession:()=>({store:uiStore}),useLearningSnapshot:()=>uiStore.getSnapshot()}}).default;
+ const stubs=Object.fromEntries(['ActionButton','SingleChoiceQuestionCard','QuizQuestionRenderer','ReportContentButton','AppHeader','SyncStatus','AtlasCard','ProfileSectionHeader','AppBackground'].map(n=>['../components/'+n,{__esModule:true,default:n,profileSectionLayout:{horizontal:18,top:8,below:13}}]));
+ const Screen=load('src/screens/WeeklyReviewScreen.tsx',{...stubs,'../play/soundStatus':{requestPracticeCue:kind=>screenCues.push(kind)},react,'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'Fragment'},'react-native':{ScrollView:'ScrollView',View:'View',Text:'Text',Pressable:'Pressable',ActivityIndicator:'ActivityIndicator',StyleSheet:{create:x=>x}},'../hooks/useAthensDate':{useAthensDate:()=>load('src/utils/dailyChallenge.ts').getAthensDateKey()},'../state/LearningSession':{useLearningSession:()=>({store:uiStore}),useLearningSnapshot:()=>uiStore.getSnapshot()}}).default;
  const nodes=t=>t&&typeof t==='object'?[t,...[t.props?.children].flat(Infinity).flatMap(nodes)]:[];
  const named=(tree,id)=>nodes(tree).find(n=>n.props?.testID===id);
  const render=()=>{cursor=0;const tree=Screen({onBack(){}});const pending=effects;effects=[];pending.forEach(fn=>fn());return tree;};
@@ -117,5 +117,48 @@ function disk(payload=doc(),userId=null){const map=new Map([['@gnosi/sync-device
  const q=plan[0], rec={sourceId:q.sourceId,questionIndex:q.questionIndex,week:'2026-10-26',answerIndex:0,at:monday};
  weekly.parseWeeklyAnswers({[q.id]:rec},events);assert.throws(()=>weekly.parseWeeklyAnswers({[q.id]:{...rec,at:sunday}},events));
  for(let n=1;n<10;n++){const order=plain(weekly.shuffledIndices(n,'seed'));assert.deepEqual([...order].sort((a,b)=>a-b),Array.from({length:n},(_,i)=>i));}
- console.log('Weekly review passed: delayed eligibility, 10-question cap, deterministic shuffle, one answer/week, resume, mastery/best separation, missed return, changed/legacy quiz safety, date/DST boundary, guest import, old-client sync preservation and deterministic conflict merge.');
+
+ const typedLesson=lessons.find(l=>l.id==='ancient-athens');
+ const typedIndex=typedLesson.questions.findIndex(q=>q.presentation?.type==='multiple-select');
+ const authored=typedLesson.questions[typedIndex], solution=[...authored.presentation.correctIndices].reverse();
+ const extra=authored.answers.findIndex((_, i)=>!solution.includes(i));
+ assert.ok(solution.length>1 && extra>=0,'fixture has multiple correct and at least one incorrect option');
+ const typedActivity={typed:{...event(typedLesson,[typedIndex]),questionCount:typedLesson.questions.length,correctCount:typedLesson.questions.length-1}};
+ const typedDisk=disk({...sync.emptySyncDocument(),activity:typedActivity});
+ now=Date.parse('2026-10-30T10:00:00Z');
+ uiStore=new LearningStore(null,typedDisk);stores.push(uiStore);await uiStore.start();
+ slots=[];tree=render();
+ let typedCard=nodes(tree).find(n=>n.type==='QuizQuestionRenderer');
+ const typedItem=slots[0].items[0], typedQuestion=typedCard.props.question;
+ const mistKey=load('src/knowledge/mistakes.ts').mistakeKey(typedQuestion);
+ assert.equal(typedQuestion.type,'multiple-select');
+ assert.equal(typedCard.props.answer,undefined);
+ assert.equal(store.answerWeekly(typedItem.id,solution),false,'an unrelated store cannot submit the item');
+ assert.equal(uiStore.answerWeekly(typedItem.id,authored.correctIndex),false,'the compatibility slot is not a valid typed submission');
+ assert.equal(uiStore.answerWeekly(typedItem.id,[solution[0],solution[0]]),false,'duplicates are invalid');
+ assert.equal(uiStore.getSnapshot().weeklyReviews[typedItem.id],undefined);
+ const wrongSet=[...solution,extra];
+ typedCard.props.onSubmit(wrongSet);tree=render();
+ typedCard=nodes(tree).find(n=>n.type==='QuizQuestionRenderer');
+ assert.deepEqual(typedCard.props.answer,wrongSet,'feedback receives the exact confirmed set');
+ assert.notEqual(uiStore.getSnapshot().weeklyReviews[typedItem.id].answerIndex,authored.correctIndex,'an extra choice makes the full submission incorrect');
+ assert.deepEqual(plain(uiStore.getSnapshot().mistakes[mistKey].wrong.value),wrongSet);
+ assert.equal(uiStore.answerWeekly(typedItem.id,solution),false,'one scored submission per week');
+ nodes(tree).find(n=>n.props?.label==='Δες το αποτέλεσμα').props.onPress();tree=render();
+ named(tree,'weekly-review-corrections-toggle').props.onPress();tree=render();
+ const correctionText=nodes(named(tree,'weekly-review-corrections')).flatMap(n=>[n.props?.children].flat().filter(child=>typeof child==='string')).join(' ');
+ for(const index of solution) assert.ok(correctionText.includes(authored.answers[index]),'the result shows every correct option');
+ await uiStore.flushLocal();
+ const typedRestored=new LearningStore(null,typedDisk);stores.push(typedRestored);await typedRestored.start();
+ assert.deepEqual(plain(typedRestored.getSnapshot().weeklyReviews),plain(uiStore.getSnapshot().weeklyReviews));
+ assert.deepEqual(plain(typedRestored.getSnapshot().mistakes[mistKey].wrong.value),wrongSet);
+ now=Date.parse('2026-11-02T10:00:00Z');
+ const typedRetry=weekly.weeklyPlan(typedActivity,typedRestored.getSnapshot().weeklyReviews,'2026-11-02')[0];
+ assert.equal(typedRestored.answerWeekly(typedRetry.id,solution),true,'the exact set is correct regardless of selection order');
+ const restoredSnapshot=typedRestored.getSnapshot();
+ assert.equal(restoredSnapshot.weeklyReviews[typedRetry.id].answerIndex,authored.correctIndex);
+ assert.ok(restoredSnapshot.mistakes[mistKey].correctAt>restoredSnapshot.mistakes[mistKey].wrong.at);
+ assert.ok(restoredSnapshot.rewards[`recall:${typedLesson.id}:${typedIndex}`]>0);
+ assert.equal(weekly.weeklyPlan(typedActivity,restoredSnapshot.weeklyReviews,'2026-11-09').length,0);
+ console.log('Weekly review passed: legacy history, weekly eligibility, single-choice and typed scoring, full corrections, resume, rewards, guest import and sync conflict resolution.');
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>stores.forEach(s=>s.stop()));

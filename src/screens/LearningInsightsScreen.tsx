@@ -18,6 +18,8 @@ type Props = {
   onBack: () => void;
   onKnowledgeReview: () => void;
   completedLessons: Lesson[];
+  completedReadingLessonCount: number;
+  inProgressLessons: Lesson[];
   totalLessonCount: number;
   lessonProgressLoaded: boolean;
   onOpenLesson: (id: string) => void;
@@ -25,7 +27,7 @@ type Props = {
 
 export default function LearningInsightsScreen({
   initialView, onViewChange, onBack, onKnowledgeReview,
-  completedLessons, totalLessonCount, lessonProgressLoaded, onOpenLesson,
+  completedLessons, completedReadingLessonCount, inProgressLessons, totalLessonCount, lessonProgressLoaded, onOpenLesson,
 }: Props) {
   const [view, setView] = useState<LearningInsightsView>(initialView);
   const [lessonsExpanded, setLessonsExpanded] = useState(false);
@@ -37,7 +39,7 @@ export default function LearningInsightsScreen({
   const readingTab = view === "reading";
   const mastered = model.revised;
   const totalConcepts = model.total;
-  const current = readingTab ? completedLessons.length : mastered;
+  const current = readingTab ? completedReadingLessonCount : mastered;
   const total = readingTab ? totalLessonCount : totalConcepts;
   const ready = readingTab ? lessonProgressLoaded : knowledgeReady;
   const percent = total > 0 ? Math.max(0, Math.min(100, Math.round(current / total * 100))) : 0;
@@ -86,7 +88,7 @@ export default function LearningInsightsScreen({
           <View style={styles.overviewRow}>
             <View style={styles.overviewMain}>
               <Text style={[styles.overviewEyebrow, readingTab && styles.readingAccent]}>
-                {readingTab ? "ΜΑΘΗΜΑΤΑ" : "ΛΑΘΗ ΠΟΥ ΔΙΟΡΘΩΣΕΣ"}
+                  {readingTab ? "ΜΑΘΗΜΑΤΑ ΚΑΤΑΛΟΓΟΥ" : "ΛΑΘΗ ΠΟΥ ΔΙΟΡΘΩΣΕΣ"}
               </Text>
               <View style={styles.overviewValues}>
                 <Text style={[styles.overviewValue, compact && styles.overviewValueCompact]}>
@@ -123,6 +125,18 @@ export default function LearningInsightsScreen({
               <CategoryProgress detail singleColumn={compact} threeColumn={wide} />
             </MotionView>
           ) : <Text style={styles.empty}>Φόρτωση μαθημάτων…</Text>}
+          {lessonProgressLoaded && inProgressLessons.length > 0 ? (
+            <View style={styles.lessons} testID="insights-in-progress">
+              <Text accessibilityRole="header" style={styles.disclosureTitle}>Μαθήματα σε εξέλιξη</Text>
+              {inProgressLessons.map(lesson => (
+                <Pressable key={lesson.id} style={({ pressed }) => [styles.lesson, pressed && styles.lessonPressed]}
+                  accessibilityRole="button" onPress={() => onOpenLesson(lesson.id)}>
+                  <Text style={styles.lessonText}>{lesson.title}</Text>
+                  <Text style={styles.chevron}>›</Text>
+                </Pressable>
+              ))}
+            </View>
+          ) : null}
           {lessonProgressLoaded && completedLessons.length > 0 ? <>
             <MotionView entranceDelay={195}>
               <Pressable testID="insights-completed-toggle"

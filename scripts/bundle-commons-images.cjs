@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 /* global __dirname */
 /**
- * Download remaining Commons lesson photos into checked-in Metro assets.
- * Run manually: node scripts/bundle-commons-images.cjs --apply
- * No third-party image proxy and no production runtime dependency on Wikimedia.
+ * Archive Commons lesson photos and attribution for editorial use.
+ * Runtime images use the remote catalogue URLs.
  */
 "use strict";
 const fs = require("node:fs");
@@ -14,9 +13,6 @@ const ts = require("typescript");
 const root = path.resolve(__dirname, "..");
 const imageDir = path.join(root, "assets/lesson-images/commons");
 const manifestPath = path.join(imageDir, "manifest.json");
-const mapPath = path.join(root, "src/data/bundledLessonImages.ts");
-const START = "  // BEGIN GENERATED COMMONS IMAGE ASSETS - scripts/bundle-commons-images.cjs";
-const END = "  // END GENERATED COMMONS IMAGE ASSETS";
 const PREFIX = "https://commons.wikimedia.org/wiki/Special:FilePath/";
 const UA = "GnosiMobile/1.0 (https://github.com/its-manos/project-gnosi)";
 const MAX_BYTES = 12 * 1024 * 1024;
@@ -64,20 +60,7 @@ for (const [id, figures] of Object.entries(inlineArticleMedia)) {
   for (const fig of figures) add(fig.url, fig.credit, fig.creditUrl, id);
 }
 
-const originalMap = fs.readFileSync(mapPath, "utf8");
-function removeGenerated(source) {
-  const start = source.indexOf(START);
-  if (start === -1) return source;
-  const end = source.indexOf(END, start);
-  if (end < 0 || source.indexOf(START, start + START.length) !== -1) {
-    throw new Error("Malformed generated asset block: refuse to edit file");
-  }
-  return source.slice(0, start) + source.slice(end + END.length).replace(/^\r?\n/, "");
-}
-const manualMap = removeGenerated(originalMap);
-const manuallyBundled = new Set([...manualMap.matchAll(/^\s*"([^"]+)":\s*require\(/gm)].map(m => m[1]));
-if (!manualMap.trimEnd().endsWith("};")) throw new Error("Unexpected bundledLessonImages.ts file ending");
-const wanted = [...catalogue.values()].filter(row => !manuallyBundled.has(row.url));
+const wanted = [...catalogue.values()];
 const sha = text => crypto.createHash("sha256").update(text).digest("hex");
 function fileFormat(buffer) {
   if (buffer.length > 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) return "jpg";
@@ -97,31 +80,19 @@ function matches(row) {
   return sha(fs.readFileSync(file)) === row.sha256;
 }
 const missing = wanted.filter(row => !matches(stored.get(row.url)));
-console.log("Commons catalogue: " + catalogue.size + " URLs; " + manuallyBundled.size +
-  " existing packaged URL keys; " + wanted.length + " additional URLs; " +
-  missing.length + " unbundled/missing images.");
+console.log("Commons catalogue: " + wanted.length + " remote URLs; " +
+  missing.length + " missing from the editorial archive.");
 if (!apply && !verify) {
   for (const row of missing.slice(0, 12)) console.log("  • " + row.url);
   if (missing.length > 12) console.log("  … and " + (missing.length - 12) + " more");
-  console.log("Run --apply to download the missing images, then --verify to check all are packaged.");
+  console.log("Run --apply to download archival copies, then --verify to check the archive.");
   process.exit(0);
 }
 if (verify) {
-  for (const row of missing) console.error("NOT BUNDLED " + row.url);
+  for (const row of missing) console.error("NOT ARCHIVED " + row.url);
   if (missing.length) process.exit(1);
-  if (originalMap.includes(START)) {
-    for (const row of wanted) {
-      if (!originalMap.includes(JSON.stringify(row.url) + ": require(")) {
-        console.error("MISSING GENERATED MAPPING " + row.url);
-        process.exitCode = 1;
-      }
-    }
-  } else if (wanted.length) {
-    console.error("Missing generated asset mapping in src/data/bundledLessonImages.ts");
-    process.exitCode = 1;
-  }
-  if (!process.exitCode) console.log("Commons bundle verified: every currently referenced Commons lesson image has a local Metro asset.");
-  process.exit();
+  console.log("Commons archive verified: every referenced Commons lesson image has a local archival copy.");
+  process.exit(0);
 }
 
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -195,23 +166,11 @@ async function main() {
     await delay(600);
   }
   // Copy metadata/credits from the CURRENT lesson references; no false licence audit claim.
-  const entries = wanted.filter(row => matches(stored.get(row.url))).map(row => ({
-    ...row,
-    filename: stored.get(row.url).filename,
-    sha256: stored.get(row.url).sha256,
-    bytes: stored.get(row.url).bytes,
+  const entries = [...stored.values()].map(row => ({
+    ...row, ...catalogue.get(row.url),
   })).sort((a, b) => a.url.localeCompare(b.url, "en"));
   fs.writeFileSync(manifestPath, JSON.stringify(entries, null, 2) + "\n");
-  const generated = entries.map(row =>
-    "  " + JSON.stringify(row.url) + ": require(\"../../assets/lesson-images/commons/" + row.filename + "\"),"
-  ).join("\n");
-  const trimmed = manualMap.trimEnd();
-  const brace = trimmed.lastIndexOf("};");
-  const newMap = trimmed.slice(0, brace) + (entries.length
-    ? START + "\n" + generated + "\n" + END + "\n"
-    : "") + trimmed.slice(brace) + "\n";
-  if (newMap !== originalMap) fs.writeFileSync(mapPath, newMap);
-  console.log("Downloaded " + downloaded + ", packaged " + entries.length +
+  console.log("Downloaded " + downloaded + ", archived " + entries.filter(matches).length +
     ", failed " + failures.length + " image(s).");
   console.log("Next: node scripts/bundle-commons-images.cjs --verify");
   if (failures.length) process.exitCode = 1;

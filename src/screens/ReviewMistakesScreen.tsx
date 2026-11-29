@@ -4,6 +4,9 @@ import ActionButton from "../components/ActionButton";
 import AnswerOption from "../components/AnswerOption";
 import AppHeader from "../components/AppHeader";
 import ReportContentButton from "../components/ReportContentButton";
+import QuizQuestionRenderer from "../components/QuizQuestionRenderer";
+import { adaptInteractiveLessonQuestion } from "../quiz/adapters";
+import { evaluateAnswer } from "../quiz/engine";
 import { lessonReportTarget } from "../utils/contentReports";
 import { colors } from "../theme";
 
@@ -11,16 +14,18 @@ type Props = {
   lesson: Lesson;
   indices: number[];
   index: number;
-  selected: number | null;
-  onChoose: (answer: number) => void;
+  selected: unknown;
+  onChoose: (answer: unknown) => void;
   onNext: () => void;
   onRetry: () => void;
   onBack: () => void;
 };
 export default function ReviewMistakesScreen({ lesson, indices, index, selected, onChoose, onNext, onRetry, onBack }: Props) {
-  const question = lesson.questions[indices[index]];
+  const questionIndex = indices[index];
+  const question = lesson.questions[questionIndex];
+  const interactive = adaptInteractiveLessonQuestion(lesson, questionIndex);
   const finished = indices.length > 0 && index >= indices.length;
-  const correct = question && selected === question.correctIndex;
+  const correct = interactive ? evaluateAnswer(interactive, selected).correct : question && selected === question.correctIndex;
   return <ScrollView contentContainerStyle={styles.content}>
     <AppHeader onBack={onBack} backLabel="ΑΠΟΤΕΛΕΣΜΑ" />
     <Text style={styles.eyebrow}>ΕΞΑΣΚΗΣΗ ΣΤΑ ΛΑΘΗ</Text>
@@ -32,13 +37,17 @@ export default function ReviewMistakesScreen({ lesson, indices, index, selected,
       <ActionButton label="Πίσω στο αποτέλεσμα" onPress={onBack} />
     </View> : question ? <>
       <Text style={styles.counter}>{index + 1} / {indices.length} ερωτήσεις</Text>
-      <View style={styles.card}><Text style={styles.question}>{question.question}</Text></View>
-      <ReportContentButton key={indices[index]} target={lessonReportTarget(lesson, indices[index])} />
-      <View style={styles.answers}>{question.answers.map((answer, answerIndex) => <AnswerOption key={answerIndex} label={answer} index={answerIndex}
-        selected={selected === answerIndex} correct={answerIndex === question.correctIndex} locked={selected !== null} onPress={() => onChoose(answerIndex)} />)}</View>
+      {interactive ? <QuizQuestionRenderer key={`${questionIndex}:${selected === null ? "draft" : "submitted"}`}
+        question={interactive} answer={selected ?? undefined} onSubmit={onChoose} compactAnswered />
+      : <View style={styles.card}><Text style={styles.question}>{question.question}</Text></View>}
+      <ReportContentButton key={questionIndex} target={lessonReportTarget(lesson, questionIndex)} />
+      {!interactive ? <View style={styles.answers}>{question.answers.map((answer, answerIndex) => <AnswerOption key={answerIndex} label={answer} index={answerIndex}
+        selected={selected === answerIndex} correct={answerIndex === question.correctIndex} locked={selected !== null} onPress={() => onChoose(answerIndex)} />)}</View> : null}
       {selected !== null ? <View style={styles.card} accessibilityLiveRegion="polite">
-        <Text style={styles.cardTitle}>{correct ? "Το βρήκες!" : "Ας το δούμε ακόμη μία φορά"}</Text>
-        <Text style={styles.body}>{question.explanation}</Text>
+        {!interactive ? <>
+          <Text style={styles.cardTitle}>{correct ? "Το βρήκες!" : "Ας το δούμε ακόμη μία φορά"}</Text>
+          <Text style={styles.body}>{question.explanation}</Text>
+        </> : null}
         {!correct ? <Text style={styles.body}>Βρες τη σωστή απάντηση για να προχωρήσεις.</Text> : null}
         <ActionButton label={correct ? (index === indices.length - 1 ? "Ολοκλήρωση εξάσκησης" : "Επόμενη ερώτηση") : "Δοκίμασε ξανά"} onPress={correct ? onNext : onRetry} />
       </View> : null}

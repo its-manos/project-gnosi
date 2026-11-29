@@ -23,7 +23,7 @@ const native = {
   StyleSheet: { create: value => value },
   useWindowDimensions: () => ({ height: 810, width: windowWidth, fontScale }),
 };
-const { lessons, categories } = load("src/data/lessons.ts");
+const { readingLessons: lessons, readingCategoriesWithLessons: categories } = load("src/data/readingCatalogue.ts");
 const knowledge = { revised:4,total:12,pending:[], due: [], categories: [
   { id: "history", mastered: 3, total: 8 },
   { id: "science", mastered: 1, total: 4 },
@@ -186,6 +186,8 @@ const insightProps = {
   initialView: "knowledge", onViewChange: view => insights.push(view),
   onBack: () => backs++, onKnowledgeReview: () => review++,
   completedLessons: lessons.slice(0, 7),
+  completedReadingLessonCount: 7,
+  inProgressLessons: [],
   totalLessonCount: lessons.length,
   lessonProgressLoaded: true,
   onOpenLesson: id => opened.push(id),
@@ -254,6 +256,12 @@ assert.equal(node(tree, "insights-completed-toggle").props.accessibilityState.ex
   "the completed list announces its open state");
 button(tree, lessons[6].title).props.onPress();
 assert.equal(opened.at(-1), lessons[6].id, "all completed lessons remain reachable");
+insightProps.inProgressLessons = lessons.slice(7, 9);
+tree = renderInsights();
+const unfinished = node(tree, "insights-in-progress");
+assert.equal(nodes(unfinished).filter(item => item.type === "Pressable").length, 2);
+button(unfinished, lessons[8].title).props.onPress();
+assert.equal(opened.at(-1), lessons[8].id, "the reading history can resume any unfinished lesson");
 button(tree, "Γνώσεις").props.onPress();
 tree = renderInsights();
 assert.ok(nodes(tree).some(n => n.type === "Mastery"), "switching back restores knowledge detail");
@@ -271,6 +279,7 @@ assert.ok(text(node(tree, "insights-overview")).includes("—"),
 assert.ok(text(tree).includes("Φόρτωση μαθημάτων"));
 insightProps.lessonProgressLoaded = true;
 insightProps.completedLessons = [];
+insightProps.completedReadingLessonCount = 0;
 tree = renderInsights();
 assert.ok(text(tree).includes("Τα ολοκληρωμένα μαθήματα θα εμφανιστούν εδώ."));
 assert.ok(!button(tree, "Ολοκληρωμένα μαθήματα"), "fresh account cannot open a nonexistent list");

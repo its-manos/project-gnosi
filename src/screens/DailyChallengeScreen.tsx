@@ -15,7 +15,7 @@ import { useQuestionStageAction } from "../hooks/useQuestionStageAction";
 import QuestionStageFooter from "../components/QuestionStageFooter";
 import { dailyReportTarget } from "../utils/contentReports";
 import { DAILY_CHALLENGE_SIZE, questions } from "../data/questions";
-import { lessons } from "../data/lessons";
+import { readingLessons } from "../data/readingCatalogue";
 import { DAILY_CHALLENGE_TOPICS, CHALLENGE_DIFFICULTIES, type DailyChallengePreferences } from "../data/dailyChallengeTopics";
 import { dailyResultAnalysis, recommendDailyLesson } from "../utils/dailyResults";
 import { selectSharedDailyQuestions } from "../utils/sharedDailyChallenge";
@@ -51,7 +51,7 @@ export default function DailyChallengeScreen({onHome,onOpenPreferences,preferenc
   const resultMask=useMemo(()=>analysis.rows.map(row=>row.correct),[analysis.rows]);
   const recommendation=useMemo(
     ()=>record.completed&&!previewIntro
-      ? recommendDailyLesson(analysis.rows,lessons,completedLessonIds,inProgressLessonIds,preferences)
+      ? recommendDailyLesson(analysis.rows,readingLessons,completedLessonIds,inProgressLessonIds,preferences)
       : null,
     [record.completed,previewIntro,analysis.rows,completedLessonIds,inProgressLessonIds,preferences],
   );

@@ -1,0 +1,16 @@
+{
+  "note": "Astronomy figure placement revised to accompany the relevant text. Earlier curriculum and question snapshots are retained.",
+  "figures": {
+    "astronomy-introduction": "5bd8b697d632302fa9a221ee0e507fc14e44ef0ef1926ceefb6436dfed824bee",
+    "astronomy-sky-motion": "3b138fd99823c085461e6adac7aa6086e53b08a909c9483cd363fc899276dc01",
+    "moon-phases-not-shadow": "f1abccea2b9fe13c5c09735ec566459df40cdd27f124697a362b1c04af0335e7",
+    "astronomy-solar-system": "e87d55d84bbee82792f0c0fcc7f0f0ea060f1c0091e30be8b23b7ce53fb589a7",
+    "why-mars-is-red": "8dca932e6fe1f33da2258cbbe271de73c87ccc33efe372726ffbe385c7c12254",
+    "orbit-continuous-fall": "4fa96a3c117b18a6184f51cbc7d94c8a6af3a5dfa1785a322d6bd0039af3dff3",
+    "astronomy-light": "a1637a34dbbeae258c3e2481c09f79ca18648c41d6a509a5ecfde33c46142438",
+    "astronomy-stars": "e235584bd8f423513ab231ad960328b1d9a76b25ebc7ba02336c6b9958bad1ba",
+    "astronomy-galaxies": "07fbaaeb979481f08e2d56049c6255fa5fa3e0c47fc804ba8c2d2fa6711bb2e1",
+    "astronomy-expanding-universe": "ed3a15f07cb13e7500bb1af477e884eb1639cefeee8298fcfdc960e21cdb0a25",
+    "astronomy-exoplanet-evidence": "47f4700bb8669a05ce1af354655e706ed0f1b9b6221b505abebc947ce2587264"
+  }
+}

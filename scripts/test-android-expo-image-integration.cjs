@@ -4,6 +4,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const ts = require('typescript');
+const { load } = require('./helpers/load-typescript.cjs');
+const { astronomyRemoteImageUrls } = load('src/data/astronomyRemoteImages.ts');
+const { inlineArticleMedia } = load('src/data/articleMedia.ts');
+const { lessons } = load('src/data/lessons.ts');
 const root = path.resolve(__dirname, '..');
 const file = path.join(root, 'src/components/ResolvedCommonsImage.tsx');
 const code = ts.transpileModule(fs.readFileSync(file, 'utf8'), {
@@ -55,9 +59,10 @@ vm.runInNewContext(code, {
       __esModule: true, default: 'LegacyImage', ImageStatusPlaceholder: 'ErrorPlaceholder',
     };
     if (id === '../data/bundledLessonImages') return { bundledLessonImages: { [bundled]: 42 } };
-    // Mirror the real helper: Commons redirect URLs carry headers; direct CDN URLs do not.
+    if (id === '../data/astronomyRemoteImages') return { astronomyRemoteImageUrls };
+    // Every Commons FilePath request keeps the app identity and standard width.
     if (id === '../utils/commonsImage') return { remoteImageCandidates: uri => uri.startsWith(base)
-      ? [{ uri: `${base}Test.jpg?width=960`, headers: { 'User-Agent': 'GnosiMobile/1.0', 'Api-User-Agent': 'GnosiMobile/1.0' } }]
+      ? [{ uri: `${uri.split('?')[0]}?width=960`, headers: { 'User-Agent': 'GnosiMobile/1.0', 'Api-User-Agent': 'GnosiMobile/1.0' } }]
       : [{ uri }] };
     if (id === '../utils/commonsImageResolver') return {
       isCommonsFilePath: uri => uri.startsWith(base),
@@ -124,7 +129,57 @@ const tick = async () => { const queue = effects; effects = []; queue.forEach(fn
   assert.equal(tree.type, 'LegacyImage', 'metadata failure exposes fallback without redirect loop');
   assert.equal(tree.props.uri, null);
   assert.equal(warnings.length, 2);
+
+  const getImageUrls = lesson => [lesson.imageUrl, ...(inlineArticleMedia[lesson.id] ?? []).map(figure => figure.url)];
+  const astronomyUrls = new Set(lessons.filter(lesson => lesson.subcategoryId === 'space')
+    .flatMap(getImageUrls).filter(uri => uri && !uri.includes('#gnosi-')));
+  assert.deepEqual(new Set(Object.keys(astronomyRemoteImageUrls)), astronomyUrls, 'all unbundled Astronomy images are covered');
+  for (const lesson of lessons.filter(lesson => lesson.subcategoryId !== 'space')) {
+    assert.ok(getImageUrls(lesson).every(uri => !astronomyRemoteImageUrls[uri]), 'the direct routing is scoped to Astronomy');
+  }
+  for (const [original, direct] of Object.entries(astronomyRemoteImageUrls)) {
+    if (original.startsWith(base)) {
+      const filename = decodeURIComponent(original.slice(base.length).split('?')[0]).replaceAll(' ', '_');
+      const url = new URL(direct);
+      assert.equal(url.hostname, 'thumb.wikimedia.org');
+      assert.ok(decodeURIComponent(url.pathname).endsWith(`/${filename}/960px-${filename}`));
+    } else {
+      assert.equal(direct, original, 'NASA retains its direct source');
+    }
+  }
+  const commons = [...astronomyUrls].find(uri => uri.startsWith(base));
+  const nasa = [...astronomyUrls].find(uri => uri.startsWith('https://assets.science.nasa.gov/'));
+  for (const os of ['android', 'ios']) {
+    platform.OS = os;
+    for (const original of astronomyUrls) {
+      const astro = render(Wrapper, { ...props, uri: original }, []);
+      assert.equal(astro.type, ImageComponent, `${os} loads the direct astronomy URL with Expo Image`);
+      const view = render(astro.type, astro.props, []);
+      assert.equal(nodes(view).find(n => n.type === 'ExpoImage').props.source.uri, astronomyRemoteImageUrls[original]);
+    }
+  }
+  await tick();
+  assert.equal(calls.filter(x => typeof x === 'string').length, 2, 'direct Astronomy images skip runtime metadata calls');
+
+  const astronomyCommons = render(Wrapper, { ...props, uri: commons }, []);
+  const astronomySlots = [];
+  rendered = render(astronomyCommons.type, astronomyCommons.props, astronomySlots);
+  nodes(rendered).find(n => n.type === 'ExpoImage').props.onError({ error: 'HTTP 403' });
+  rendered = render(astronomyCommons.type, astronomyCommons.props, astronomySlots);
+  image = nodes(rendered).find(n => n.type === 'ExpoImage');
+  assert.equal(image.props.source.uri, `${commons.split('?')[0]}?width=960`);
+  image.props.onError({ error: 'HTTP 403' });
+  rendered = render(astronomyCommons.type, astronomyCommons.props, astronomySlots);
+  assert.ok(nodes(rendered).some(n => n.type === 'ErrorPlaceholder'), 'retry is bounded');
+
+  const astronomyNasa = render(Wrapper, { ...props, uri: nasa }, []);
+  const nasaSlots = [];
+  rendered = render(astronomyNasa.type, astronomyNasa.props, nasaSlots);
+  nodes(rendered).find(n => n.type === 'ExpoImage').props.onError({ error: 'Image load error' });
+  rendered = render(astronomyNasa.type, astronomyNasa.props, nasaSlots);
+  assert.equal(rendered.type, 'LegacyImage', 'NASA can fall back to React Native Image');
+  assert.equal(rendered.props.uri, nasa);
   const source = fs.readFileSync(path.join(root, 'src/screens/ReaderLessonScreen.tsx'), 'utf8');
   assert.ok(!source.includes('AndroidImageProbe'), 'manual diagnostic no longer rendered in lessons');
-  console.log('Expo Image Android integration passed: direct Wikimedia CDN, original headers, disk-memory cache, loading/errors, dimensions, iOS/local bypass and diagnostic removal. Native/network mocked.');
+  console.log('Expo Image integration passed: direct Astronomy sources on Android and iOS, bounded fallbacks, CDN headers, caching, dimensions and existing rendering paths. Native/network mocked.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

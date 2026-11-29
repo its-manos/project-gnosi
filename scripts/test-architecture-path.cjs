@@ -2,15 +2,21 @@
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict'), ts = require('typescript');
 require.extensions['.ts'] = (module, file) => module._compile(ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText, file);
 const root = path.resolve(__dirname, '..');
-const { lessons, subcategories } = require(root + '/src/data/lessons.ts');
-const { architectureLessons } = require(root + '/src/data/architectureLessons.ts');
-const { getSubcategoryPath, getLessonAccess, getNextPathLesson } = require(root + '/src/utils/lessonPath.ts');
+const { subcategories } = require(root + '/src/data/lessons.ts');
+const { lessons, archivedPath } = require('./helpers/historical-reading.cjs');
+const { architectureLessons } = require(root + '/content/archive/reading/architectureLessons.ts');
+const { load } = require('./helpers/load-typescript.cjs');
+const { lessonPaths, lessonPathChapters } = load('src/data/lessonPaths.ts');
+const { archivedLessonPaths } = load('content/archive/reading/lessonPaths.ts');
+const { getLessonAccess, getNextPathLesson } = load('src/utils/lessonPath.ts', {
+  '../data/lessonPaths': { lessonPaths: { ...lessonPaths, ...archivedLessonPaths }, lessonPathChapters },
+});
 const { getInlineQuestionCount, getParagraphCount } = require(root + '/src/utils/lessonProgress.ts');
 const { lessonReview } = require(root + '/src/utils/lessonReview.ts');
 const { lessonScores, weeklyPlan } = require(root + '/src/utils/weeklyReview.ts');
 const { LearningStore } = require(root + '/src/state/LearningStore.ts');
 const expected = ['architecture-introduction', 'architecture-reading-drawings', 'architecture-space-light', 'architecture-structure', 'architecture-materials', 'architecture-climate', 'architecture-city', 'architecture-reuse'];
-const sequence = getSubcategoryPath([...lessons].reverse(), 'architecture');
+const sequence = archivedPath('architecture');
 assert.deepEqual(sequence.map(l => l.id), expected);
 assert.equal(sequence[0].title, 'Εισαγωγή στην αρχιτεκτονική');
 assert.equal(subcategories.find(s => s.id === 'architecture').categoryId, 'culture');

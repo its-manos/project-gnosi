@@ -1,7 +1,7 @@
 import { evaluateChoice } from "../quiz/engine";
 import { adaptInteractiveLessonQuestion, projectInteractiveLessonAnswer } from "../quiz/adapters";
 import type { QuizAnswer } from "../quiz/types";
-import { lessons } from "../data/lessons";
+import { lessonQuizById } from "../data/lessonHistory";
 import { getInlineQuestionCount } from "./lessonProgress";
 import { quizFingerprint } from "./learningActivity";
 
@@ -21,7 +21,6 @@ export type LearningBackup = {
   savedIds: string[];
   attempts: Record<string, BackupAttempt>;
 };
-const catalogue = new Map(lessons.map(lesson => [lesson.id, lesson]));
 const record = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** Reject unsupported/corrupt envelopes and unknown catalogue IDs; validate answers. */
@@ -30,12 +29,12 @@ export function parseLearningBackup(value: unknown): LearningBackup {
     throw new Error("invalid_backup");
   }
   if (!value.completedIds.every(id => typeof id === "string") || !value.savedIds.every(id => typeof id === "string")) throw new Error("invalid_backup");
-  if ([...value.completedIds, ...value.savedIds, ...Object.keys(value.attempts)].some(id => typeof id !== "string" || !catalogue.has(id))) throw new Error("unknown_catalogue");
-  const ids = (items: unknown[]) => [...new Set(items.filter((id): id is string => typeof id === "string" && catalogue.has(id)))].sort();
+  if ([...value.completedIds, ...value.savedIds, ...Object.keys(value.attempts)].some(id => typeof id !== "string" || !lessonQuizById.has(id))) throw new Error("unknown_catalogue");
+  const ids = (items: unknown[]) => [...new Set(items.filter((id): id is string => typeof id === "string" && lessonQuizById.has(id)))].sort();
   const completedIds = ids(value.completedIds);
   const attempts: LearningBackup["attempts"] = {};
   for (const [id, raw] of Object.entries(value.attempts)) {
-    const lesson = catalogue.get(id);
+    const lesson = lessonQuizById.get(id);
     if (!lesson) continue;
     if (!record(raw) || !record(raw.checkpointAnswers) || typeof raw.updatedAt !== "number" || !Number.isFinite(raw.updatedAt) || raw.updatedAt < 0) throw new Error("invalid_backup");
     const replayOfCompletedLesson = raw.replayOfCompletedLesson === true;

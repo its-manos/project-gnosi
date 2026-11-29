@@ -1,7 +1,14 @@
-# ΓΝΩΣΗ — Lesson content refresh
+# ΓΝΩΣΗ reading catalogue
 
-The 35 expanded lessons now have web image covers with linked source/credit pages, a more engaging opening, and a tailored section that connects each topic to a concrete example or interpretation. Thirteen of the more conceptually demanding lessons also include an additional context section. Reading estimates now range from 3 to 5 minutes based on lesson depth.
+Use the active index for editorial lookups. Each lesson row shows its ID, title and source line range in reading order.
 
-Each lesson retains its existing references and now has four quiz questions, including a new reasoning question. The added questions ask readers to apply ideas, compare evidence, or make a careful inference rather than repeat a fact. Captions explain the image's relevance; source links remain available at the end of each article.
+~~~bash
+npm run --silent content:index
+npm run --silent content:index -- science
+npm run --silent content:index -- science space
+npm run --silent content:index -- science space AST-02
+~~~
 
-The Greek text favors direct language, brief explanations of unfamiliar ideas, and clear distinctions between established evidence and interpretation. Lessons on violence, discrimination, and historical trauma keep a respectful, evidence-based tone. The 9 previously refreshed lessons with existing image coverage are not overwritten by this patch.
+Read the returned range and the relevant approved brief in `docs/content/` when one exists. The app reads active articles from `src/data/lessons.ts` and their order from `src/data/lessonPaths.ts`.
+
+Full retired articles, figures and path definitions live in the [reading archive](content/archive/reading/README.md). Historical quiz data still supports backups, progress and reviews. Research dossiers and image-rights records for Ancient Greece are in the [editorial archive](content/archive/editorial/ancient-greece/README.md).

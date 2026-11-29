@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),{load}=require('./helpers/load-typesc
 const { subscribeTrophyUnlocks }=load('src/play/trophyEvents.ts');
 const { REWARD_RULES }=load('src/gamification/rules.ts');
 const {subscribePlayFeedback}=load('src/play/events.ts'),{LearningStore}=load('src/state/LearningStore.ts'),{DailyStore}=load('src/state/DailyStore.ts');
-const {lessons}=load('src/data/lessons.ts'),{questions}=load('src/data/questions.ts'),{getAthensDateKey}=load('src/utils/dailyChallenge.ts');
+const {lessons}=load('src/data/lessons.ts'),{lessonQuizById}=load('src/data/lessonHistory.ts'),{questions}=load('src/data/questions.ts'),{getAthensDateKey}=load('src/utils/dailyChallenge.ts');
 const {createSharedDailyRecord}=load('src/utils/sharedDailyChallenge.ts'),{dailyRecordSession,updateDailyRecord}=load('src/quiz/compatibility.ts'),{questionToken,submitQuizAnswer,advanceQuizSession}=load('src/quiz/engine.ts');
 const {emptySyncDocument}=load('src/utils/syncDocument.ts'),{quizFingerprint,shiftDateKey}=load('src/utils/learningActivity.ts'),{masteryConcepts}=load('src/knowledge/concepts.ts'),{restoreKnowledgeQuiz}=load('src/knowledge/session.ts');
 const map=new Map(),storage={getItem:async k=>map.get(k)??null,setItem:async(k,v)=>{map.set(k,v);}};
@@ -23,7 +23,7 @@ const map=new Map(),storage={getItem:async k=>map.get(k)??null,setItem:async(k,v
  const dailyAnswers=events.filter(e=>e.id.startsWith('daily:')&&e.answerXP!==undefined);assert.equal(dailyAnswers.length,7);assert.ok(dailyAnswers.every(e=>e.answerXP>0&&e.pendingXP));const banked=daily.getSnapshot().doc.rewards[`day:${today}`];assert.equal(dailyAnswers.reduce((sum,e)=>sum+e.answerXP,0)+REWARD_RULES.daily+REWARD_RULES.perfectDaily,banked,'answer popups plus completion/perfect bonuses equal banked XP');
  const dailyCount=events.length;await daily.flushLocal();daily.stop();daily=new DailyStore('one',storage);await daily.start();assert.equal(events.length,dailyCount);
  // One fresh third transfer scenario emits mastery; the saved result never does.
- const c=masteryConcepts[0],l=lessons.find(l=>l.id===c.lessonIds[0]),doc=emptySyncDocument();doc.progress[l.id]={stamp:[0,'seed'],value:{completed:true,attempt:null}};
+ const c=masteryConcepts[0],l=lessonQuizById.get(c.lessonIds[0]),doc=emptySyncDocument();doc.progress[l.id]={stamp:[0,'seed'],value:{completed:true,attempt:null}};
  doc.activity.seed={lessonId:l.id,at:Date.parse(shiftDateKey(today,-30)+'T12:00:00Z'),wasCompleted:false,correctCount:l.questions.length,questionCount:l.questions.length,quizKey:quizFingerprint(l.questions),missedQuestionIndices:[]};
  doc.knowledgeReviews=Object.fromEntries(c.variants.slice(0,2).map((q,i)=>{const date=shiftDateKey(today,i===0?-29:-26);return[q.id,{[date]:{version:q.version,answerIndex:q.content.correctIndex,at:Date.parse(date+'T12:00:00Z'),mode:'scheduled'}}];}));
  map.set('@gnosi/learning-v2/mastery',JSON.stringify({format:1,userId:'mastery',dirty:false,doc}));const mastery=new LearningStore('mastery',storage);await mastery.start();const beforeMastery=events.length;mastery.startKnowledgeReview('scheduled',{schemaVersion:1,clock:0,preferences:null,days:{}});const saved=mastery.getSnapshot().knowledgeSession,token=questionToken(restoreKnowledgeQuiz(saved)),q=c.variants.find(q=>q.id===token.id);

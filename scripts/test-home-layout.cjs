@@ -16,6 +16,7 @@ let avatarVariant = "female";
 let avatarReady = true;
 const native = {
   View: "View", Text: "Text", Image: "Image", Pressable: "Pressable", ScrollView: "ScrollView",
+  Modal: "Modal",
   ActivityIndicator: "Spinner", useWindowDimensions: () => ({ width: homeWindowWidth, height: 740 }),
   Platform: { OS: "ios" },
   StyleSheet: { create: value => value },
@@ -45,6 +46,7 @@ const react = {
 };
 const adventureAnimationCalls = [];
 const adventureCancelCalls = [];
+const adventureScrollCalls = [];
 const reanimated = {
   __esModule: true,
   default: { ScrollView: "ScrollView" },
@@ -52,7 +54,7 @@ const reanimated = {
   useAnimatedRef: () => ({ current: {} }),
   useSharedValue: initial => ({ value: initial }),
   useAnimatedReaction: () => {},
-  scrollTo: () => {},
+  scrollTo: (_ref, _x, y, animated) => adventureScrollCalls.push({ y, animated }),
   withTiming: (target, config) => {
     adventureAnimationCalls.push({ target, duration: config.duration });
     return target;
@@ -98,6 +100,7 @@ const categories = [
   ["nature", "Φύση & Ζώα", "🌿"], ["technology", "Τεχνολογία", "⚡"],
   ["culture", "Τέχνες & Πολιτισμός", "🎨"], ["geography", "Γεωγραφία & Κοινωνία", "🌍"],
   ["difficult-history", "Ταμπού της Ιστορίας", "🕯️"],
+  ["philosophy", "Φιλοσοφία", "📖"],
 ].map(([id, title, emoji]) => ({ id, title, emoji }));
 const subcategories = [
   { id: "ancient-greece", categoryId: "history", title: "Αρχαία Ελλάδα" },
@@ -118,6 +121,7 @@ const iconFiles = {
   nature: "gnosi_nature.webp", culture: "gnosi_arts.webp",
   technology: "gnosi_technology.webp", geography: "gnosi_geography.webp",
   "difficult-history": "gnosi_difficult_history.webp",
+  philosophy: "gnosi_philosophy.webp",
 };
 const imageImports = Object.fromEntries(Object.values(iconFiles).map(file => [
   "../../../assets/category-world-icons/faceted/" + file, file,
@@ -130,7 +134,7 @@ const categoryIconModule = compile("src/components/worldIcons/categoryIconMap.ts
   "./CategoryArtworkIcons": artworkComponents,
 }, true);
 const worldArtwork = categoryIconModule.categoryWorldIcons;
-assert.equal(Object.keys(worldArtwork).length, 7, "exactly seven shared world icons");
+assert.deepEqual(Object.keys(worldArtwork).sort(), categories.map(category => category.id).sort());
 for (const [id, Component] of Object.entries(worldArtwork)) {
   assert.equal(categoryIconModule.getCategoryWorldIcon(id), Component,
     "shared category map resolves " + id);
@@ -289,7 +293,7 @@ assert.ok(!nodes(levelBadge).some(node => node.props?.children === "Επίπεδ
   "level caption is not displayed beside the ring");
 assert.match(levelBadge.props.accessibilityLabel, /Επίπεδο 3/,
   "the level remains understandable to screen readers");
-assert.equal(nodes(tree).filter(node => node.props?.testID?.startsWith("home-category-")).length, 7);
+assert.equal(nodes(tree).filter(node => node.props?.testID?.startsWith("home-category-")).length, categories.length);
 press("home-category-history");
 assert.equal(actions.at(-1), "category:history");
 const textById = (id, t = tree) => nodes(t).find(node => node.props?.testID === id);
@@ -338,7 +342,6 @@ assert.equal(textById("home-daily-quiz").props.style({ pressed: false })[0].minH
   "daily card keeps its current compact footprint");
 // Each category uses its own bundled square artwork. Keep navigation,
 // accessibility, responsive sizing and the unknown-category fallback intact.
-assert.equal(Object.keys(worldArtwork).length, 7);
 for (const category of categories) {
   const card = nodes(tree).find(node => node.props?.testID === "home-category-" + category.id);
   assert.equal(card.props.accessibilityRole, "button");
@@ -392,6 +395,18 @@ assert.match(artworkSource, /pointerEvents="none"/,
   "only the category card owns touch events");
 assert.match(artworkSource, /contentFit="contain"/,
   "square art retains its aspect ratio");
+const { readingCategories } = require("./helpers/load-typescript.cjs").load("src/data/readingCatalogue.ts");
+const readingWorldTree = home({ ...props, categories: readingCategories });
+const readingWorldCards = nodes(readingWorldTree).filter(node => node.props?.testID?.startsWith("home-category-"));
+assert.equal(readingWorldCards.length, 4);
+for (const [index, card] of readingWorldCards.entries()) {
+  const category = readingCategories[index];
+  assert.equal(card.props.style({ pressed: false })[0].width, "48%", "a standard world tile uses half the grid");
+  const worldLabel = nodes(card).find(node => node.props?.children === category.title);
+  assert.ok(worldLabel, "the world tile displays the full title");
+  assert.equal(worldLabel.props.numberOfLines, undefined, "long world labels can wrap naturally");
+  assert.ok(nodes(card).some(node => node.type === worldArtwork[category.id]), "every reading world uses bundled art");
+}
 const futureCategory = { id: "future-world", title: "Νέος κόσμος", emoji: "🌟" };
 const futureTree = home({ ...props, categories: [...categories, futureCategory] });
 const futureCard = nodes(futureTree).find(node => node.props?.testID === "home-category-future-world");
@@ -698,19 +713,24 @@ const map = compile("src/components/FantasyMap.tsx");
 const mapProps = { regions: categories.map(category => ({ id: category.id, title: category.title, emoji: category.emoji })), overview: true, onSelectRegion: id => actions.push(id) };
 const mapTree = map(mapProps);
 assert.ok(nodes(mapTree).some(node => node.type === "svg"));
-assert.equal(nodes(mapTree).filter(node => node.type === "g" && node.props?.onPress).length, 7);
+assert.equal(nodes(mapTree).filter(node => node.type === "g" && node.props?.onPress).length, categories.length);
 
 // Each subcategory has an accessible, ordered series of checkpoints.
-const adventureLessons = Array.from({ length: 30 }, (_v, index) => ({
-  id: "anc-" + index, subcategoryId: "ancient-greece", title: "Ενότητα " + (index + 1),
+const adventurePaths = compile("src/data/lessonPaths.ts", {}, true);
+const adventureLessons = adventurePaths.lessonPaths["ancient-greece"].map((id, index) => ({
+  id, subcategoryId: "ancient-greece", title: "Ενότητα " + (index + 1),
 }));
 const adventureAccess = compile("src/utils/lessonPath.ts", {
-  "../data/lessonPaths": compile("src/data/lessonPaths.ts", {}, true),
+  "../data/lessonPaths": adventurePaths,
   "./devLessonAccess": { devLessonsUnlocked: () => false },
 }, true);
-const adventurePathRules = {
-  getSubcategoryPath: catalogue => catalogue,
-  getOrderedPathAccess: adventureAccess.getOrderedPathAccess,
+const adventureChapterPicker = compile("src/components/AdventureChapterPicker.tsx", {
+  "react-native-safe-area-context": { SafeAreaProvider: "SafeAreaProvider", SafeAreaView: "SafeAreaView" },
+}, true);
+const adventureStubs = {
+  "../components/AdventureChapterPicker": adventureChapterPicker,
+  "../utils/lessonPath": adventureAccess,
+  "react-native-worklets": { scheduleOnUI: worklet => worklet() },
 };
 const continueModule = compile("src/components/AtlasContinueCard.tsx", {
   "./HomeMotion": { MotionPressable: "Pressable" },
@@ -718,7 +738,7 @@ const continueModule = compile("src/components/AtlasContinueCard.tsx", {
 const atlasContinueStub = { __esModule: true, default: "Pressable",
   atlasContinueStyles: continueModule.atlasContinueStyles };
 const adventureModule = compile("src/screens/SubcategoryScreen.tsx", {
-  "../utils/lessonPath": adventurePathRules,
+  ...adventureStubs,
   "../utils/devLessonAccess": { devLessonsUnlocked: () => false },
   "../components/AdventureAtlasBackground": { __esModule: true, default: "AtlasBackground" },
   "../components/AtlasContinueCard": atlasContinueStub,
@@ -752,6 +772,11 @@ const emptyAdventure = nodes(adventure({ ...adventureProps, lessons: [] }));
 assert.ok(emptyAdventure.some(node => node.props?.children === "Νέες αποστολές έρχονται"));
 assert.ok(!emptyAdventure.some(node => node.props?.testID === "adventure-continue" ||
   node.props?.testID?.startsWith("adventure-node-")), "an empty path renders no destinations");
+const ungroupedAdventure = nodes(adventure({ ...adventureProps, subcategory: subcategories[1],
+  lessons: [{ id: "astronomy-introduction", subcategoryId: "space", title: "Ο ουρανός" }],
+}));
+assert.ok(!ungroupedAdventure.some(node => node.props?.testID === "adventure-chapters"),
+  "a path without chapters has no picker");
 assert.equal(nodes(tree).filter(node => node.props?.testID?.startsWith("adventure-node-")).length, 30);
 assert.equal(nodes(tree).filter(node => node.props?.children?.startsWith?.("ΚΕΦΑΛΑΙΟ ")).length, 5);
 const categoryHeader = nodes(tree).find(node => node.props?.testID === "adventure-category-header");
@@ -819,32 +844,32 @@ headerBack.props.onPress();
 assert.equal(actions.at(-1), "back", "compact header preserves back navigation");
 assert.equal(headerBack.props.pressScale, 0.95,
   "Back reuses Home's press feedback without altering its 44pt hit target");
-const first = nodes(tree).find(node => node.props?.testID === "adventure-node-anc-0");
-const second = nodes(tree).find(node => node.props?.testID === "adventure-node-anc-1");
+const first = nodes(tree).find(node => node.props?.testID === "adventure-node-ancient-athens");
+const second = nodes(tree).find(node => node.props?.testID === "adventure-node-greek-world-not-a-country");
 assert.equal(first.props.disabled, false);
 assert.equal(second.props.disabled, true);
-// On Android, all 29 locked checkpoints use ordinary native Pressables
+// On Android, locked checkpoints use ordinary native Pressables
 // instead of mounting Reanimated hooks that cannot provide press feedback.
 native.Platform.OS = "android";
 const androidAdventureTree = adventure(adventureProps);
 const androidStops = nodes(androidAdventureTree).filter(node =>
   node.props?.testID?.startsWith("adventure-node-"));
 assert.equal(androidStops.length, 30, "Android retains all checkpoint controls");
-assert.equal(androidStops.filter(node => node.type?.name === "AndroidLockedCheckpoint").length, 29,
+assert.equal(androidStops.filter(node => node.type?.name === "AndroidLockedCheckpoint").length, 25,
   "locked Android checkpoints do not allocate Reanimated press animations");
-assert.equal(androidStops.filter(node => node.type === "Pressable").length, 1,
-  "the usable Android checkpoint keeps its animated press feedback");
+assert.equal(androidStops.filter(node => node.type === "Pressable").length, 5,
+  "each available chapter start keeps its animated press feedback");
 const firstLockedAndroidStop = androidStops.find(node =>
-  node.props.testID === "adventure-node-anc-1");
+  node.props.testID === "adventure-node-greek-world-not-a-country");
 assert.equal(firstLockedAndroidStop.type(firstLockedAndroidStop.props).type, "Pressable",
   "the Android locked-stop wrapper forwards native pressable semantics");
 assert.equal(firstLockedAndroidStop.props.disabled, true);
 native.Platform.OS = "ios";
 first.props.onPress();
-assert.equal(actions.at(-1), "open:anc-0");
-tree = adventure({ ...adventureProps, completedLessonIds: ["anc-0"] });
-assert.equal(nodes(tree).find(node => node.props?.testID === "adventure-node-anc-1").props.disabled, false);
-assert.equal(nodes(tree).find(node => node.props?.testID === "adventure-node-anc-2").props.disabled, true);
+assert.equal(actions.at(-1), "open:ancient-athens");
+tree = adventure({ ...adventureProps, completedLessonIds: ["ancient-athens"] });
+assert.equal(nodes(tree).find(node => node.props?.testID === "adventure-node-greek-world-not-a-country").props.disabled, false);
+assert.equal(nodes(tree).find(node => node.props?.testID === "adventure-node-greek-history-through-evidence").props.disabled, true);
 
 // Adventure 3.0: the geographical atlas belongs to the fixed map viewport,
 // not the screen header or 30-lesson scrolling content. Scroll focus is unchanged.
@@ -857,7 +882,7 @@ const stopPositions = nodes(mapFrame).filter(node => Array.isArray(node.props?.s
 const width = mapFrame.props.style[1].width;
 assert.equal(stops.length, 30);
 assert.equal(stopPositions.length, 30);
-const chapterMarker = nodes(mapFrame).find(node => node.props?.children === "ΚΕΦΑΛΑΙΟ IV");
+const chapterMarker = nodes(mapFrame).find(node => node.props?.children === "ΚΕΦΑΛΑΙΟ 4");
 assert.ok(chapterMarker, "chapter IV milestone is still positioned on the path");
 assert.equal(chapterMarker.props.style.color, "#E3CEAA",
   "warm engraved chapter badges are distinct from the active violet checkpoint");
@@ -866,10 +891,19 @@ assert.equal(chapterMarker.props.style.top, -28,
 // Chapter badges sit 28pt above the following stop. Allow a full
 // 3-line title but do not reserve empty space for redundant status captions.
 const chapterBeginnings = [5, 11, 18, 24];
+const routeCurves = new Set(nodes(mapFrame).filter(node => node.type === "path" && node.props?.d?.includes(" C "))
+  .map(node => node.props.d));
+assert.equal(routeCurves.size, 25, "the map draws only the connections inside its five chapters");
 for (const start of chapterBeginnings) {
   const previousTop = stopPositions[start - 1].props.style[1].top;
   const chapterBadgeTop = stopPositions[start].props.style[1].top - 28;
   const worstCasePreviousEnd = previousTop + 74 + 5 + 3 * 16;
+  const chapterY = stopPositions[start].props.style[1].top + 36;
+  const followingLessonY = stopPositions[start + 1].props.style[1].top + 36;
+  assert.ok(![...routeCurves].some(curve => curve.endsWith(" " + chapterY)),
+    "the preceding chapter has no line into chapter " + start);
+  assert.ok([...routeCurves].some(curve => curve.endsWith(" " + followingLessonY)),
+    "the lessons inside the chapter still connect");
   assert.ok(chapterBadgeTop - worstCasePreviousEnd >= 20,
     "chapter " + start + " must clear a long 3-line Greek lesson title");
 }
@@ -903,9 +937,9 @@ const medallionParts = lessonId => {
     node.props?.style?.[0]?.position === "absolute" && node.props?.style?.[0]?.top === 7);
   return { press, outer, coin, inset };
 };
-const completedMedal = medallionParts("anc-0");
-const activeMedal = medallionParts("anc-19");
-const lockedMedal = medallionParts("anc-20");
+const completedMedal = medallionParts("ancient-athens");
+const activeMedal = medallionParts("athenian-empire");
+const lockedMedal = medallionParts("peloponnesian-war");
 assert.equal(completedMedal.outer.props.style[1].borderColor, "#AE9671",
   "completed checkpoints use a bronze outer seal");
 assert.equal(completedMedal.coin.props.style[1].backgroundColor, "#254339",
@@ -943,13 +977,13 @@ assert.ok(nodes(mapFrame).some(node => node.type === "path" && node.props?.strok
 assert.ok(nodes(mapFrame).some(node => node.type === "path" && node.props?.stroke === "#A89BFF"),
   "the next leg is distinctly highlighted");
 assert.equal(nodes(mapFrame).filter(node => node.type === "path" &&
-  node.props?.stroke === "#BBA889").length, 29,
-"every route leg receives a static engraved casing");
+  node.props?.stroke === "#BBA889").length, routeCurves.size,
+  "every connection inside a chapter receives a static engraved casing");
 assert.ok(nodes(mapFrame).some(node => node.type === "path" && node.props?.stroke === "#3F9A7C"),
   "completed path receives a subtle static emerald halo");
 assert.ok(nodes(mapFrame).some(node => node.type === "path" && node.props?.stroke === "#AD9FFB"),
   "the next active segment receives a lavender halo");
-const titleOnMap = nodes(mapFrame).find(node => node.props?.testID === "adventure-label-anc-19");
+const titleOnMap = nodes(mapFrame).find(node => node.props?.testID === "adventure-label-athenian-empire");
 assert.ok(titleOnMap, "checkpoint title remains visible on the path");
 assert.equal(titleOnMap.props.numberOfLines, 3,
   "long Greek lesson titles may wrap onto a third line");
@@ -970,7 +1004,7 @@ const longLessonTree = adventure({
     i === 5 ? { ...lesson, title: longGreekTitle } : lesson),
 });
 const longGreekLabel = nodes(longLessonTree).find(node =>
-  node.props?.testID === "adventure-label-anc-5");
+  node.props?.testID === "adventure-label-aegean-bronze-age");
 assert.equal(longGreekLabel.props.children, longGreekTitle,
   "full editorial title is preserved without manually shortening content");
 assert.equal(longGreekLabel.props.numberOfLines, 3,
@@ -987,17 +1021,17 @@ assert.ok(nodes(tree).find(node => node.props?.testID === "adventure-continue"),
   "Continue card stays visible with older completion history");
 const next = nodes(tree).find(node => node.props?.testID === "adventure-continue");
 next.props.onPress();
-assert.equal(actions.at(-1), "open:anc-19", "Continue opens the next unlocked lesson");
+assert.equal(actions.at(-1), "open:athenian-empire", "Continue opens the next unlocked lesson");
 const mapScroll = nodes(tree).find(node => node.props?.testID === "adventure-map-scroll");
 assert.ok(mapScroll, "map remains independently scrollable");
 assert.ok(!nodes(tree).some(node => node.props?.testID === "adventure-jump-to-current"),
   "the redundant Η ΘΕΣΗ ΜΟΥ button has been removed");
-assert.ok(nodes(tree).find(node => node.props?.testID === "adventure-node-anc-20").props.disabled,
+assert.ok(nodes(tree).find(node => node.props?.testID === "adventure-node-peloponnesian-war").props.disabled,
   "later lessons remain locked after jumping");
 assert.ok(!nodes(tree).some(node => node.props?.children === "Ακολούθησε τους σταθμούς με τη σειρά."),
   "remove redundant tutorial copy above the first chapter");
 tree = adventure({ ...adventureProps, progressLoaded: false });
-assert.equal(nodes(tree).find(node => node.props?.testID === "adventure-node-anc-0").props.disabled, true);
+assert.equal(nodes(tree).find(node => node.props?.testID === "adventure-node-ancient-athens").props.disabled, true);
 const loadingCard = nodes(tree).find(node => node.props?.testID === "adventure-continue");
 assert.equal(nodes(loadingCard).filter(node => node.type === "AdventureContinueAccent").length, 0,
   "loading/inactive Continue cards never flash their border");
@@ -1026,7 +1060,7 @@ const motionReact = {
 };
 const motionScreen = compile("src/screens/SubcategoryScreen.tsx", {
   react: motionReact,
-  "../utils/lessonPath": adventurePathRules,
+  ...adventureStubs,
   "../utils/devLessonAccess": { devLessonsUnlocked: () => false },
   "../components/AdventureAtlasBackground": { __esModule: true, default: "AtlasBackground" },
   "../components/AtlasContinueCard": atlasContinueStub,
@@ -1085,6 +1119,83 @@ assert.equal(adventureCancelCalls.length, 1,
 renderMotion({ progressLoaded: true });
 motionState.effects[1]();
 assert.equal(autoCalls.length, 1, "re-rendering cannot restart the entry animation");
+
+const chapterTriggerIn = screen => nodes(screen).find(node => node.props?.testID === "adventure-chapters");
+const renderPicker = screen => {
+  const picker = nodes(screen).find(node => node.type === adventureChapterPicker.default);
+  return picker ? adventureChapterPicker.default(picker.props) : null;
+};
+const openMotionPicker = () => {
+  chapterTriggerIn(renderMotion({ progressLoaded: true })).props.onPress();
+  return renderPicker(renderMotion({ progressLoaded: true }));
+};
+
+const pickerTrigger = chapterTriggerIn(renderMotion({ progressLoaded: true }));
+assert.equal(pickerTrigger.props.disabled, false);
+assert.ok(!chapterTriggerIn(motionScroll));
+const pickerModal = openMotionPicker();
+const picker = nodes(pickerModal).find(node => node.props?.testID === "adventure-chapter-sheet");
+const pickerWindow = nodes(pickerModal).find(node => node.type === "SafeAreaProvider");
+const pickerSafeArea = nodes(pickerWindow).find(node => node.type === "SafeAreaView");
+assert.ok(nodes(pickerSafeArea).includes(picker), "picker stays within the modal window's safe area");
+assert.equal(pickerSafeArea.props.style.justifyContent, "center");
+assert.ok(pickerSafeArea.props.style.padding > 0, "leave space between the picker and the safe area edges");
+assert.equal(picker.props.style.flexShrink, 1, "the picker can fit a short window");
+const pickerList = nodes(picker).find(node => node.type === "ScrollView");
+assert.equal(pickerList.props.style.flexShrink, 1, "only the chapter list needs to scroll in a short window");
+const chapterRows = nodes(pickerList).filter(node => node.props?.testID?.startsWith("adventure-chapter-"));
+assert.deepEqual(chapterRows.map(row => row.props.testID),
+  Array.from(adventurePaths.lessonPathChapters["ancient-greece"], chapter => "adventure-chapter-" + chapter.startLessonId));
+assert.match(chapterRows[0].props.accessibilityLabel, /5 από 5 μαθήματα ολοκληρωμένα/);
+assert.match(chapterRows[3].props.accessibilityLabel, /1 από 6 μαθήματα ολοκληρωμένα\. Εδώ συνεχίζεις/);
+assert.match(chapterRows[4].props.accessibilityLabel, /0 από 6 μαθήματα ολοκληρωμένα/);
+adventureScrollCalls.length = 0;
+const previousActionCount = actions.length;
+chapterRows[4].props.onPress();
+const fifthChapterOffset = adventureModule.getAdventureEntryOffset(
+  75 + 24 * 142 + 4 * 40, 75 + 29 * 142 + 4 * 40 + 115, 540,
+);
+assert.deepEqual(adventureScrollCalls, [{ animated: true, y: fifthChapterOffset }],
+  "chapter selection scrolls to the first lesson of the chapter");
+assert.equal(actions.length, previousActionCount, "jumping chapters does not open a lesson");
+motionTree = renderMotion({ progressLoaded: true });
+assert.equal(renderPicker(motionTree), null);
+assert.equal(nodes(motionTree).find(node => node.props?.testID === "adventure-node-hellenistic-kingdoms-cities").props.disabled,
+  false, "the first lesson of a later chapter is available");
+assert.equal(nodes(motionTree).find(node => node.props?.testID === "adventure-node-greek-stage-tragedy").props.disabled,
+  true, "other lessons still wait for the prerequisite in their chapter");
+nodes(motionTree).find(node => node.props?.testID === "adventure-continue").props.onPress();
+assert.equal(actions.at(-1), "open:hellenistic-kingdoms-cities", "Continue follows a selected Ancient Greece chapter");
+openMotionPicker().props.onRequestClose();
+assert.equal(renderPicker(renderMotion({ progressLoaded: true })), null);
+assert.equal(adventureScrollCalls.length, 1, "dismissing the picker leaves the map in place");
+motionState.values[2] = true; // Reduce Motion is on.
+nodes(openMotionPicker()).find(node => node.props?.testID === "adventure-chapter-hellenistic-kingdoms-cities").props.onPress();
+assert.deepEqual(adventureScrollCalls.at(-1), { animated: false, y: fifthChapterOffset },
+  "selecting the same chapter with reduced motion still jumps directly to its start");
+
+const shortPath = { lessons: [adventureLessons[0], adventureLessons[5]] };
+const shortMap = nodes(renderMotion(shortPath)).find(node => node.props?.testID === "adventure-map-scroll");
+shortMap.props.onContentSizeChange(360, 404);
+assert.equal(chapterTriggerIn(renderMotion(shortPath)).props.disabled, false,
+  "chapter selection is available when the whole measured map fits in the viewport");
+
+const astronomyProps = {
+  category: categories[1], subcategory: subcategories[1], completedLessonIds: [],
+  lessons: adventurePaths.lessonPaths.space.map(id => ({ id, subcategoryId: "space", title: id })),
+};
+let astronomyMap = renderMotion(astronomyProps);
+nodes(astronomyMap).find(node => node.props?.testID === "adventure-map-scroll").props.onContentSizeChange(360, 1800);
+astronomyMap = renderMotion(astronomyProps);
+const astronomyNode = id => nodes(astronomyMap).find(node => node.props?.testID === "adventure-node-" + id);
+assert.equal(astronomyNode("astronomy-introduction").props.disabled, false, "the astronomy chapter starts unlocked");
+assert.equal(astronomyNode("moon-synchronous-rotation").props.disabled, true, "the second astronomy lesson requires the first");
+assert.equal(astronomyNode("astronomy-light"), undefined, "retired lessons have no nodes");
+const returningAstronomy = adventure({
+  ...adventureProps, ...astronomyProps, completedLessonIds: ["astronomy-introduction"], preferredLessonId: "moon-synchronous-rotation",
+});
+nodes(returningAstronomy).find(node => node.props?.testID === "adventure-continue").props.onPress();
+assert.equal(actions.at(-1), "open:moon-synchronous-rotation", "the map resumes after returning from a lesson");
 
 // Subcategory cartography has also moved to a cached WebP backdrop;
 // the animated halo stays in a separate native-composited view on both OSes.

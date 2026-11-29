@@ -8,9 +8,13 @@ require.extensions['.ts'] = (mod, file) => mod._compile(ts.transpileModule(fs.re
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
 }).outputText, file);
 const root = path.resolve(__dirname, '..');
-const { lessons } = require(root + '/src/data/lessons.ts');
-const { inlineArticleMedia } = require(root + '/src/data/articleMedia.ts');
-const { supplementaryArticleMedia } = require(root + '/src/data/supplementaryMedia.ts');
+const { lessons, imageMappingSource } = require('./helpers/historical-reading.cjs');
+const { archivedArticleMedia } = require(root + '/content/archive/reading/articleMedia.ts');
+const { inlineArticleMedia: activeMedia } = require(root + '/src/data/articleMedia.ts');
+const inlineArticleMedia = { ...activeMedia, ...archivedArticleMedia };
+const { supplementaryArticleMedia: activeFigures } = require(root + '/src/data/supplementaryMedia.ts');
+const { supplementaryArticleMedia: archivedFigures } = require(root + '/content/archive/reading/supplementaryMedia.ts');
+const supplementaryArticleMedia = { ...activeFigures, ...archivedFigures };
 const before = require('./fixtures/before-supplementary-images.json');
 const rights = require('./fixtures/supplementary-image-rights.json');
 const {assertPremergeCurriculum}=require('./helpers/assert-premerge-curriculum.cjs');
@@ -21,7 +25,7 @@ assertPremergeCurriculum(lessons,inlineArticleMedia);
 for (const id of Object.keys(before.media)) assert.ok(historicalIds.has(id),id+': previous media belongs to a historical lesson');
 assert.deepEqual(Object.keys(supplementaryArticleMedia).sort(), [...before.addedIds].sort());
 assert.equal(rights.length, 40);
-const mapping = fs.readFileSync(root + '/src/data/bundledLessonImages.ts', 'utf8');
+const mapping = imageMappingSource();
 const knownMissing=new Set(['perception-blind-spot','perception-color-context','perception-depth-two-eyes','perception-gestalt-whole','perception-inattentional-blindness','perception-expectations','perception-multitasking','perception-hidden-whole','geology-introduction','geology-what-is-rock','geology-rock-cycle','geology-deep-time','geology-fossil-evidence']);
 assert.deepEqual(lessons.filter(l=>!inlineArticleMedia[l.id]?.length).map(l=>l.id).sort(),[...knownMissing].sort(),
   'exactly the 13 separately tracked supplementary-image gaps remain, with no regression');
@@ -32,7 +36,8 @@ for (const [id, figures] of Object.entries(supplementaryArticleMedia)) {
   const fig = figures[0];
   assert.equal(fig.resizeMode, 'contain', 'retain complete documents, diagrams and photos');
   assert.ok(fig.afterParagraphCount > 0 && fig.afterParagraphCount <= lesson.sections.reduce((n, s) => n + s.paragraphs.length, 0));
-  assert.equal(fig.afterParagraphCount % 2, 0, 'placement follows the taught paragraph pair');
+  if (lesson.subcategoryId === 'space') assert.equal(fig.afterParagraphCount, 1, 'read the first paragraph before seeing its diagram');
+  else assert.equal(fig.afterParagraphCount % 2, 0, 'placement follows the taught paragraph pair');
   assert.ok(mapping.includes(JSON.stringify(fig.url)) || fig.url.startsWith('https://commons.wikimedia.org/wiki/Special:FilePath/'),
   'either original bundled image or authorized Commons remote delivery');
   const record = rights.find(a => a.lessonId === id);
