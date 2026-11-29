@@ -5,8 +5,8 @@ export type TrophyMetrics = Record<TrophyFamily, number>;
 const families: { family: TrophyFamily; title: string; description: string; targets: number[] }[] = [
   { family: 'lessons', title: 'Ανακαλύψεις', description: 'Ολοκλήρωσε διαφορετικά μαθήματα', targets: [1, 5, 15, 30, 60] },
   { family: 'worlds', title: 'Ανοιχτοί ορίζοντες', description: 'Ολοκλήρωσε ένα μάθημα σε διαφορετικούς κόσμους', targets: [1, 3, 5] },
-  { family: 'daily', title: 'Καθημερινή περιέργεια', description: 'Ολοκλήρωσε Daily Quiz σε διαφορετικές ημέρες', targets: [1, 7, 30, 100] },
-  { family: 'streak', title: 'Σταθερά βήματα', description: 'Πέτυχε συνεχόμενες ημέρες Daily Quiz', targets: [3, 7, 14, 30] },
+  { family: 'daily', title: 'Καθημερινή περιέργεια', description: 'Ολοκλήρωσε το Καθημερινό Κουίζ σε διαφορετικές ημέρες', targets: [1, 7, 30, 100] },
+  { family: 'streak', title: 'Σταθερά βήματα', description: 'Παίξε το Καθημερινό Κουίζ συνεχόμενες ημέρες', targets: [3, 7, 14, 30] },
   { family: 'revision', title: 'Δεύτερη ματιά', description: 'Ολοκλήρωσε επανάληψη σε διαφορετικές ημέρες', targets: [1, 10, 25, 50] },
   { family: 'hangman', title: 'Λέξεις που κέρδισες', description: 'Κέρδισε Κρεμάλα με ανταμοιβή XP (έως 3 ανά ημέρα)', targets: [1, 10, 25, 50] },
 ];

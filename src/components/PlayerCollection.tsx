@@ -7,8 +7,8 @@ import PlayerCharacter from './PlayerCharacter';
 import ProgressTrack from './ProgressTrack';
 import { colors } from '../theme';
 
-const shortTitles: Record<TrophyFamily, string> = { lessons: 'Ανακαλύψεις', worlds: 'Ορίζοντες', daily: 'Daily Quiz', streak: 'Συνέπεια', revision: 'Επανάληψη', hangman: 'Κρεμάλα' };
-const units: Record<TrophyFamily, string> = { lessons: 'μαθήματα', worlds: 'κόσμοι', daily: 'Daily Quiz', streak: 'ημέρες σερί', revision: 'ημέρες επανάληψης', hangman: 'νίκες με XP' };
+const shortTitles: Record<TrophyFamily, string> = { lessons: 'Ανακαλύψεις', worlds: 'Ορίζοντες', daily: 'Περιέργεια', streak: 'Συνέπεια', revision: 'Επανάληψη', hangman: 'Κρεμάλα' };
+const units: Record<TrophyFamily, string> = { lessons: 'μαθήματα', worlds: 'κόσμοι', daily: 'ημέρες με κουίζ', streak: 'ημέρες σερί', revision: 'ημέρες επανάληψης', hangman: 'νίκες με XP' };
 function TrophyTile({ trophy, preview = false }: { trophy: Trophy; preview?: boolean }) {
   return <View style={[styles.tile, preview && styles.previewTile, !trophy.unlocked && styles.locked]} accessible
     accessibilityLabel={`${trophy.title}, βαθμίδα ${trophy.tier}. ${trophy.description}: ${Math.min(trophy.current, trophy.target)} από ${trophy.target}. ${trophy.unlocked ? 'Κερδήθηκε' : 'Κλειδωμένο'}`}>
