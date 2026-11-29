@@ -12,12 +12,13 @@ const root = path.join(__dirname, "..");
 const atlasTestEnv = {};
 const jsx = (type, props) => ({ type, props });
 let homeWindowWidth = 360;
+let homeWindowHeight = 740;
 let avatarVariant = "female";
 let avatarReady = true;
 const native = {
   View: "View", Text: "Text", Image: "Image", Pressable: "Pressable", ScrollView: "ScrollView",
   Modal: "Modal",
-  ActivityIndicator: "Spinner", useWindowDimensions: () => ({ width: homeWindowWidth, height: 740 }),
+  ActivityIndicator: "Spinner", useWindowDimensions: () => ({ width: homeWindowWidth, height: homeWindowHeight }),
   Platform: { OS: "ios" },
   StyleSheet: { create: value => value },
 };
@@ -309,8 +310,16 @@ assert.equal(textById("home-category-science").props.accessibilityHint, undefine
 assert.equal(textById("home-hero-location").props.children, "Ιστορία · Αρχαία Ελλάδα",
   "continue card shows real category and subcategory titles");
 assert.match(textById("home-primary-action").props.accessibilityLabel, /Ιστορία · Αρχαία Ελλάδα/);
+// A 740pt window is a tight layout: the hero keeps its gradient but drops the landmark,
+// which would otherwise sit under a one-line title. Taller phones show it.
 assert.equal(nodes(textById("home-primary-action")).find(node => node.type === "HomeLessonBackdrop")
+  .props.subcategoryId, undefined, "tight screens hide the hero landmark");
+homeWindowHeight = 900;
+assert.equal(nodes(textById("home-primary-action", home(props))).find(node => node.type === "HomeLessonBackdrop")
   .props.subcategoryId, "ancient-greece", "hero decoration follows the actual lesson destination");
+assert.equal(nodes(textById("home-primary-action", home({ ...props, inProgressLesson: null })))
+  .find(node => node.type === "HomeLessonBackdrop").props.categoryId, "science");
+homeWindowHeight = 740;
 const longLessonTitle = "Πελοποννησιακός Πόλεμος: φόβος, επιλογές και εξάντληση";
 const longTitleTree = home({ ...props, inProgressLesson: { ...lessons[0], title: longLessonTitle } });
 assert.equal(nodes(longTitleTree).find(node => node.props?.children === longLessonTitle)
@@ -320,8 +329,6 @@ assert.equal(textById("home-lesson-progress", nextLessonTree), undefined,
   "a recommended lesson does not inherit progress from the resumed lesson");
 assert.equal(textById("home-category-history", nextLessonTree).props.accessibilityHint, undefined,
   "world highlights refer only to the lesson actually being resumed");
-assert.equal(nodes(textById("home-primary-action", nextLessonTree))
-  .find(node => node.type === "HomeLessonBackdrop").props.categoryId, "science");
 assert.ok(!nodes(nextLessonTree).some(node => typeof node.props?.children === "string"
   && node.props.children.includes("39 ολοκληρωμένα")), "unrelated completion totals are absent");
 assert.equal(nodes(textById("home-primary-action")).filter(node => node.type === "HeroAccent").length, 0,

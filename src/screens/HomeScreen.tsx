@@ -196,7 +196,9 @@ export default function HomeScreen({
             + (!heroIsResume && hero.readingMinutes > 0 ? ". " + readingTimeLabel(hero.readingMinutes) : "")
             + ". " + REWARD_RULES.lesson + " XP με την ολοκλήρωση"
           : "Εξερεύνησε τους κόσμους γνώσης"}>
-        <HomeLessonBackdrop subcategoryId={heroSubcategory?.id} categoryId={hero?.categoryId} scale={fitDashboard && compact ? 0.8 : 1} />
+        {/* Small screens keep the title on one line, where the landmark would sit under it: drop the art there. */}
+        <HomeLessonBackdrop subcategoryId={tight ? undefined : heroSubcategory?.id} categoryId={tight ? undefined : hero?.categoryId}
+          scale={fitDashboard && compact ? 0.8 : 1} />
         <View style={[styles.heroCopy, compact && styles.compactHeroGroup, tight && styles.tightHeroGroup]}>
           <View style={[styles.heroIntro, { paddingRight: fitDashboard ? 88 : 112 }]}>
             <View style={styles.heroStatus}>
