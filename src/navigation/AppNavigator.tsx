@@ -472,6 +472,7 @@ export default function AppNavigator() {
           onOpenInsights={(view: LearningInsightsView) => { setProgressView(view); app.setScreen("learning-insights"); }}
           onKnowledgeReview={() => openKnowledgeReview("progress")}
           onOpenWorld={openWorld}
+          onOpenLesson={previewLesson}
           completedLessons={completedLessons}
           totalLessonCount={readingLessons.length}
           lessonProgressLoaded={app.progressLoaded}

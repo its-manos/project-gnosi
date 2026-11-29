@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
   letter: { color: colors.textMuted, fontSize: 11, lineHeight: 15, fontWeight: "700" },
   todayLetter: { color: colors.accentLight, fontWeight: "900" },
   futureLetter: { color: "#6E7387" },
-  node: { position: "absolute", top: 0, left: 0, borderWidth: 1.5, borderColor: "#3B3956", backgroundColor: "#151C2E" },
+  node: { position: "absolute", top: 0, left: 0, borderWidth: 1.5, borderColor: "#3B3956", backgroundColor: "rgba(21,28,46,0.45)" },
   futureNode: { borderColor: "#262B3D", backgroundColor: "transparent" },
   todayNode: { borderWidth: 2, borderColor: colors.accentLight },
   lit: { position: "absolute", top: 0, left: 0, alignItems: "center", justifyContent: "center", backgroundColor: colors.accent },

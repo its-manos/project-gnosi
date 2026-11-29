@@ -6,6 +6,7 @@ import { readingCategoriesWithLessons } from "../data/readingCatalogue";
 import type { LearningInsightsView } from "./LearningInsightsScreen";
 import AppBackground from "../components/AppBackground";
 import { MotionView } from "../components/HomeMotion";
+import ProgressRecent from "../components/ProgressRecent";
 import ProgressReview from "../components/ProgressReview";
 import ProgressWeekStrip from "../components/ProgressWeekStrip";
 import ProgressWorlds from "../components/ProgressWorlds";
@@ -18,6 +19,7 @@ type Props = {
   onOpenInsights: (view: LearningInsightsView) => void;
   onKnowledgeReview: () => void;
   onOpenWorld: (categoryId: string) => void;
+  onOpenLesson: (id: string) => void;
   completedLessons: Lesson[];
   totalLessonCount: number;
   lessonProgressLoaded: boolean;
@@ -26,7 +28,7 @@ type Props = {
 export function progressCaption(loaded: boolean, completed: number, total: number) {
   if (!loaded) return "Φόρτωση προόδου…";
   return completed > 0
-    ? "Ολοκλήρωσες " + completed + " από τα " + total + " μαθήματα."
+    ? "Ολοκλήρωσες " + completed + " από τα " + total + " μαθήματα"
     : "Κάθε μάθημα που ολοκληρώνεις φαίνεται εδώ.";
 }
 
@@ -35,7 +37,7 @@ export function progressCaption(loaded: boolean, completed: number, total: numbe
  * Continuing a lesson lives on Home; level and XP live on Profile.
  */
 export default function ProgressScreen({
-  onOpenInsights, onKnowledgeReview, onOpenWorld, completedLessons, totalLessonCount, lessonProgressLoaded,
+  onOpenInsights, onKnowledgeReview, onOpenWorld, onOpenLesson, completedLessons, totalLessonCount, lessonProgressLoaded,
 }: Props) {
   const { height: windowHeight, fontScale } = useWindowDimensions();
   const [viewportHeight, setViewportHeight] = useState(0);
@@ -79,6 +81,9 @@ export default function ProgressScreen({
       <ProgressReview dense={dense} onReview={onKnowledgeReview}
         onOpenMistakes={() => onOpenInsights("knowledge")} />
     </MotionView>
+    {gap}
+    {lessonProgressLoaded ? <ProgressRecent completedLessons={completedLessons}
+      onOpenLesson={onOpenLesson} fitToHeight={!scroll} /> : null}
   </>;
 
   return (

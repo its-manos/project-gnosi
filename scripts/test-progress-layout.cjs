@@ -43,6 +43,7 @@ const common = {
   "../components/HomeMotion": { MotionView: "MotionView", MotionPressable: "MotionPressable", MotionXpCircle: "MotionXpCircle", MotionCounter: "MotionCounter" },
   "./HomeMotion": { MotionView: "MotionView", MotionPressable: "MotionPressable" },
   "../components/ProgressReview": { __esModule: true, default: "ProgressReview" },
+  "../components/ProgressRecent": { __esModule: true, default: "ProgressRecent" },
   "../components/ProgressWeekStrip": { __esModule: true, default: "ProgressWeekStrip" },
   "../components/ProgressWorlds": { __esModule: true, default: "ProgressWorlds" },
   "./ProgressMotion": { ProgressBarFill: "ProgressBarFill" },
@@ -63,6 +64,7 @@ let props = {
   onOpenInsights: view => insights.push(view),
   onKnowledgeReview: () => review++,
   onOpenWorld: id => worlds.push(id),
+  onOpenLesson: id => opened.push(id),
   completedLessons: lessons.slice(0, 7),
   totalLessonCount: lessons.length,
   lessonProgressLoaded: true,
@@ -76,7 +78,7 @@ assert.ok(node(tree, "progress-fixed-dashboard"));
 assert.ok(nodes(tree).some(n => n.type === "AppBackground"), "shared atlas backdrop stays mounted");
 assert.deepEqual(nodes(tree).filter(n => ["ProgressWeekStrip", "ProgressWorlds", "ProgressReview"].includes(n.type)).map(n => n.type),
   ["ProgressWeekStrip", "ProgressWorlds", "ProgressReview"], "week, worlds, then review");
-assert.equal(text(node(tree, "progress-caption")), "Ολοκλήρωσες 7 από τα " + lessons.length + " μαθήματα.");
+assert.equal(text(node(tree, "progress-caption")), "Ολοκλήρωσες 7 από τα " + lessons.length + " μαθήματα");
 assert.ok(!text(tree).includes("%"), "no percentage ring repeats the lesson count");
 assert.ok(!text(tree).includes("Προφίλ"), "the Profile tab is not repeated as a button");
 assert.ok(!/[✦◇↗]/.test(source("src/screens/ProgressScreen.tsx")), "no typed glyph icons");
@@ -89,7 +91,8 @@ assert.equal(review, 1); assert.deepEqual(insights, ["knowledge"], "all mistakes
 node(tree, "progress-lessons-link").props.onPress();
 assert.equal(insights.at(-1), "reading", "the lesson total opens the completed lessons list");
 const gaps = nodes(node(tree, "progress-fixed-dashboard")).filter(n => n.type === "View" && n.props.pointerEvents === "none" && style(n).flexGrow !== undefined);
-assert.equal(gaps.length, 3, "three spacers between four blocks");
+assert.equal(gaps.length, 4, "spacers between the five blocks");
+assert.equal(nodes(tree).find(n => n.type === "ProgressRecent").props.fitToHeight, true, "recent lessons fill only the room left");
 assert.ok(gaps.every(n => style(n).maxHeight <= 30), "spare height stays capped, never space-between");
 props = { ...props, lessonProgressLoaded: false }; tree = render();
 assert.equal(text(node(tree, "progress-caption")), "Φόρτωση προόδου…", "loading never shows a false zero");
@@ -175,6 +178,37 @@ assert.equal(style(node(weekTree, "progress-day-2026-11-26")).borderWidth, 2, "t
 learning = { ...learning, activity: {} }; dailyDates = [];
 weekTree = ProgressWeekStrip({});
 assert.ok(!node(weekTree, "progress-week-count"), "an empty week shows no 0 count");
+
+// Recent lessons: latest completion per lesson, relative days, only rows that fit.
+const recentModule = load("src/components/ProgressRecent.tsx", { ...common, "../utils/dailyChallenge": { getAthensDateKey: date => date.toISOString().slice(0, 10) } });
+const { relativeDay, recentLessons } = recentModule;
+assert.equal(relativeDay("2026-11-26", "2026-11-26"), "Σήμερα");
+assert.equal(relativeDay("2026-11-25", "2026-11-26"), "Χθες");
+assert.equal(relativeDay("2026-11-22", "2026-11-26"), "Κυριακή");
+assert.match(relativeDay("2026-11-12", "2026-11-26"), /^12 Νοε/);
+const events = {
+  a: { lessonId: lessons[0].id, at: Date.parse("2026-11-20T10:00:00Z") },
+  b: { lessonId: lessons[1].id, at: Date.parse("2026-11-26T10:00:00Z") },
+  c: { lessonId: lessons[0].id, at: Date.parse("2026-11-25T10:00:00Z") },
+  d: { lessonId: "retired-lesson", at: Date.parse("2026-11-26T11:00:00Z") },
+};
+assert.deepEqual(Array.from(recentLessons(events, lessons.slice(0, 3)), row => row.lesson.id), [lessons[1].id, lessons[0].id],
+  "newest first, one row per lesson, unknown lessons skipped");
+learning = { ...learning, activity: events }; slots = []; cursor = 0;
+const ProgressRecent = recentModule.default;
+const recentProps = { completedLessons: lessons.slice(0, 3), onOpenLesson: id => opened.push(id), fitToHeight: true };
+let recentTree = ProgressRecent(recentProps);
+assert.ok(!nodes(recentTree).some(n => /^progress-recent-[^a]/.test(n.props.testID ?? "")), "nothing before the height is measured");
+recentTree.props.onLayout({ nativeEvent: { layout: { height: 90 } } }); cursor = 0;
+assert.equal(nodes(ProgressRecent(recentProps)).filter(n => /^progress-recent-./.test(n.props.testID ?? "") && n.type === "Pressable").length, 0,
+  "room for one row shows none");
+recentTree.props.onLayout({ nativeEvent: { layout: { height: 200 } } }); cursor = 0;
+recentTree = ProgressRecent(recentProps);
+assert.equal(nodes(recentTree).filter(n => n.type === "Pressable").length, 2);
+assert.ok(text(recentTree).includes("Σήμερα"));
+node(recentTree, "progress-recent-" + lessons[1].id).props.onPress();
+assert.equal(opened.at(-1), lessons[1].id, "a recent lesson opens to reread");
+learning = { ...learning, activity: {} };
 
 // No endless motion on Progress.
 for (const file of ["src/components/ProgressWeekStrip.tsx", "src/components/ProgressWorlds.tsx", "src/components/ProgressReview.tsx", "src/components/ProgressMotion.tsx"])
