@@ -5,6 +5,7 @@ These are acceptance principles, not a formula to make every lesson look the sam
 ## Voice
 
 - Write directly in idiomatic modern Greek. Use a calm, rigorous, approachable nonfiction voice for adults.
+- Approachable means plain syntax, not colloquial vocabulary. Use the term a Greek textbook would use for the process and explain it once; spoken-register verbs (μαζεύονται, αφήνει, γέρνουν, φεύγει) read as imprecise. See [the Greek prose guide](../../../../docs/greek-prose-style.md) for the recurring corrections.
 - Prefer concrete mechanisms, evidence, names, events and consequences to editorial commentary about how amazing a topic is.
 - Permit nuance and authentic uncertainty. Never disguise disagreement with confident, rounded-off statements.
 - Make terminology consistent with earlier approved lessons and credible Greek-language sources.
