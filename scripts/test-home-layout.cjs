@@ -704,7 +704,8 @@ for (const height of [650, 705, 880]) {
     "Continue cannot absorb unused viewport height as empty padding");
   assert.equal(nodes(fitted).find(node => node.type === worldArtwork.history).props.size, Math.round(46 * 0.8),
     "normal and large phones keep full category artwork after compacting cards");
-  const sections = [scrollNode().props.children].flat(Infinity).filter(Boolean);
+  const sections = [scrollNode().props.children].flat(Infinity).filter(Boolean)
+    .filter(node => !(node.props?.pointerEvents === "none" && [node.props.style].flat().some(style => style?.maxHeight === 28)));
   assert.equal(sections.length, 5);
   assert.equal(sections.at(-1).props.testID, "home-minigames-section");
   assert.ok(nodes(sections.at(-1)).some(n => n.props?.children === "Μίνι παιχνίδια"));

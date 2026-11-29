@@ -184,6 +184,7 @@ export default function HomeScreen({
         </View>
       </MotionView>
 
+      <View style={[styles.sectionSpacer, tight && styles.tightSectionSpacer]} pointerEvents="none" />
       <MotionPressable entranceDelay={60} testID="home-primary-action" style={({ pressed }) => [styles.hero, compact && styles.compactHero, tight && styles.tightHero, { minHeight: layout.heroHeight }, pressed && styles.pressed]}
         onPress={startHero} disabled={!progressLoaded}
         accessibilityRole="button"
@@ -212,7 +213,7 @@ export default function HomeScreen({
               {heroLocation}</Text> : null}
           </View>
           <Text numberOfLines={fitDashboard ? 2 : undefined} adjustsFontSizeToFit={fitDashboard} minimumFontScale={0.85}
-            style={[styles.heroTitle, tight && styles.tightHeroTitle]}>
+            style={[styles.heroTitle, tight && styles.tightHeroTitle, width >= 410 && !tight && styles.wideHeroTitle]}>
             {hero?.title ?? "Ανακάλυψε έναν νέο κόσμο"}
           </Text>
         </View>
@@ -237,6 +238,7 @@ export default function HomeScreen({
         </View>
       </MotionPressable>
 
+      <View style={[styles.sectionSpacer, tight && styles.tightSectionSpacer]} pointerEvents="none" />
       <MotionView entranceDelay={130} style={{ ...styles.actions, minHeight: layout.quizHeight }}>
         <MotionPressable testID="home-daily-quiz" style={({ pressed }) => [styles.actionCard, styles.quizCard, compact && styles.compactActionCard, tight && styles.tightActionCard, pressed && styles.pressed]}
           accessibilityRole="button"
@@ -293,6 +295,7 @@ export default function HomeScreen({
         </MotionPressable>
       </MotionView>
 
+      <View style={[styles.sectionSpacer, tight && styles.tightSectionSpacer]} pointerEvents="none" />
       <MotionView entranceDelay={200} testID="home-exploration" style={[styles.worlds]}>
         <View style={styles.sectionRow}>
           <Text accessibilityRole="header" style={[styles.sectionTitle, tight && styles.tightSectionTitle]}>Κόσμοι γνώσης</Text>
@@ -351,6 +354,7 @@ export default function HomeScreen({
           })}
         </View>
       </MotionView>
+      <View style={[styles.sectionSpacer, tight && styles.tightSectionSpacer]} pointerEvents="none" />
       <MotionView entranceDelay={260} testID="home-minigames-section" style={[styles.miniGames, compact && styles.compactMiniGames, tight && styles.tightMiniGames]}>
         <View style={styles.sectionRow}>
           <Text accessibilityRole="header" style={[styles.sectionTitle, tight && styles.tightSectionTitle]}>Μίνι παιχνίδια</Text>
@@ -390,9 +394,13 @@ const styles = StyleSheet.create({
   // between the sections rather than left as a gap above the tab bar or
   // turned into card padding. Real text overflow stays scrollable.
   content: { width: "100%", maxWidth: 620, alignSelf: "center", paddingHorizontal: 16,
-    paddingTop: 4, paddingBottom: 18, gap: 8, flexGrow: 1, justifyContent: "space-between" },
+    paddingTop: 4, paddingBottom: 18, flexGrow: 1, justifyContent: "flex-start" },
+  // Sections are 8pt apart; spare height opens each gap up to 28pt, and on
+  // tall phones the rest stays below the content instead of scattering it.
+  sectionSpacer: { flexGrow: 1, minHeight: 8, maxHeight: 28 },
+  tightSectionSpacer: { minHeight: 5, maxHeight: 12 },
   // Compact screens reduce spacing; tight screens also use smaller artwork.
-  tightContent: { gap: 5, paddingTop: 4, paddingBottom: 10 },
+  tightContent: { paddingTop: 4, paddingBottom: 10 },
   fittedHangman: { minHeight: 54, paddingVertical: 6 },
   compactHero: { padding: 14, gap: 8 },
   tightHero: { padding: 10, gap: 4 },
@@ -403,6 +411,8 @@ const styles = StyleSheet.create({
   compactHeroGroup: { gap: 8 },
   tightHeroGroup: { gap: 4 },
   tightHeroTitle: { fontSize: 18, lineHeight: 23 },
+  // Wide phones fit a short title on one line; keep it clear of the landmark.
+  wideHeroTitle: { paddingRight: 72 },
   compactActionCard: { minHeight: 90, padding: 10, gap: 4 },
   tightActionCard: { minHeight: 80, padding: 8, gap: 2 },
   tightSectionTitle: { fontSize: 15, lineHeight: 20 },
