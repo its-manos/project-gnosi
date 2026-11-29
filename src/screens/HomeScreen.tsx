@@ -7,6 +7,7 @@ import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-n
 import Svg, { Circle } from "react-native-svg";
 import type { Category, Lesson, Subcategory } from "../data/lessons";
 import { DAILY_CHALLENGE_SIZE } from "../data/questions";
+import { REWARD_RULES } from "../gamification/rules";
 import { useKnowledgeProfile } from "../hooks/useKnowledgeProfile";
 import { useAthensDate } from "../hooks/useAthensDate";
 import { useDailySnapshot, useLearningSession } from "../state/LearningSession";
@@ -36,9 +37,20 @@ type Props = {
   onOpenPvp: () => void;
   quickQuizInProgress?: boolean;
   onOpenProfile?: () => void;
+  /** Titles of the topics the Quick Quiz draws from, in preference order. */
+  quickQuizTopics?: readonly string[];
   /** Completed and total reading lessons for each world, keyed by category ID. */
   worldProgress?: Readonly<Record<string, { completed: number; total: number }>>;
 };
+
+// Most XP a daily quiz can award: every answer correct, completion and perfect bonus.
+const DAILY_MAX_XP = DAILY_CHALLENGE_SIZE * REWARD_RULES.dailyCorrect + REWARD_RULES.daily + REWARD_RULES.perfectDaily;
+
+/** "Ιστορία · Επιστήμη · +3": the first two topics, then how many more. */
+function topicSummary(topics: readonly string[]) {
+  const shown = topics.slice(0, 2).join(" · ");
+  return topics.length > 2 ? shown + " · +" + (topics.length - 2) : shown;
+}
 
 function readingTimeLabel(minutes: number) {
   return minutes === 1 ? "1 λεπτό ανάγνωσης" : minutes + " λεπτά ανάγνωσης";
@@ -48,7 +60,7 @@ export default function HomeScreen({
   categories, subcategories, featuredLesson, progressLoaded,
   inProgressLesson, inProgressAnsweredCount, inProgressQuestionCount,
   onResumeLesson, onOpenCategory, onOpenLesson, onStartDailyChallenge,
-  onOpenQuickQuiz, onOpenHangman, onOpenPvp, quickQuizInProgress, onOpenProfile, worldProgress,
+  onOpenQuickQuiz, onOpenHangman, onOpenPvp, quickQuizInProgress, onOpenProfile, worldProgress, quickQuizTopics,
 }: Props) {
   const { profile, ready: profileReady } = useKnowledgeProfile();
   const daily = useDailySnapshot();
@@ -206,6 +218,7 @@ export default function HomeScreen({
           accessibilityRole="button"
           accessibilityLabel={daily.ready
             ? "Καθημερινό κουίζ, " + dailyAnsweredCount + " από " + DAILY_CHALLENGE_SIZE + " απαντημένες ερωτήσεις"
+              + (todayCompleted ? "" : ". Έως " + DAILY_MAX_XP + " XP")
             : "Καθημερινό κουίζ, φόρτωση προόδου"}
           onPress={onStartDailyChallenge}>
           <View pointerEvents="none" accessible={false} style={[styles.actionHalo, styles.quizHalo]} />
@@ -216,26 +229,32 @@ export default function HomeScreen({
                 testID={filled ? "home-daily-segment-filled" : "home-daily-segment-empty"}
                 style={[styles.dailySegment, filled && styles.dailySegmentFilled]} />)}
             </View>
-            <MotionCounter progressKey={today + "-" + dailyProgress} testID="home-daily-answered"
-              style={styles.quizAnswered}
-              accessible={false} numberOfLines={1} adjustsFontSizeToFit>{dailyProgress}</MotionCounter>
+            {todayCompleted
+              ? <Text testID="home-daily-done" accessible={false} style={styles.quizAnswered}>✓</Text>
+              : <Text testID="home-daily-reward" accessible={false} style={styles.dailyReward}
+                numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{"έως +" + DAILY_MAX_XP + " XP"}</Text>}
           </View>
           <View style={[styles.actionLabels, tight && styles.tightActionLabels]}>
             <Text style={styles.actionTitle}>Καθημερινό Κουίζ</Text>
-            <Text style={styles.actionMeta}>{todayCompleted ? "Ολοκληρώθηκε ✓" : dailyAnsweredCount > 0 ? "Συνέχισε σήμερα" : "Ξεκίνα σήμερα"}</Text>
+            <MotionCounter progressKey={today + "-" + dailyProgress} testID="home-daily-answered" style={styles.actionMeta}
+              numberOfLines={1}>{!daily.ready ? "Φόρτωση…" : todayCompleted ? "Ολοκληρώθηκε · " + dailyProgress
+                : dailyAnsweredCount > 0 ? "Συνέχισε · " + dailyProgress : "Ξεκίνα σήμερα"}</MotionCounter>
           </View>
         </MotionPressable>
         <MotionPressable testID="home-quick-quiz" style={({ pressed }) => [styles.actionCard, styles.quickQuizCard, compact && styles.compactActionCard, tight && styles.tightActionCard, pressed && styles.pressed]}
-          accessibilityRole="button" accessibilityLabel={quickQuizInProgress ? "Συνέχισε το γρήγορο κουίζ" : "Γρήγορο κουίζ, 5 ερωτήσεις"}
+          accessibilityRole="button" accessibilityLabel={quickQuizInProgress ? "Συνέχισε το γρήγορο κουίζ" : "Γρήγορο κουίζ, 5 ερωτήσεις"
+            + (quickQuizTopics?.length ? ". Με έμφαση σε: " + quickQuizTopics.join(", ") : "")}
           onPress={onOpenQuickQuiz}>
           <View pointerEvents="none" accessible={false} style={[styles.actionHalo, styles.quickQuizHalo]} />
           <View style={styles.quizTop}>
             <Text style={[styles.actionIcon, styles.quickQuizIcon]}>ϟ</Text>
-            <Text accessible={false} style={styles.quickQuizCue}>{quickQuizInProgress ? "→" : "▸"}</Text>
+            <Text accessible={false} style={styles.quickQuizCue} numberOfLines={1}>{quickQuizInProgress ? "σε εξέλιξη" : "5 ερωτήσεις"}</Text>
           </View>
           <View style={[styles.actionLabels, tight && styles.tightActionLabels]}>
             <Text style={styles.actionTitle}>Γρήγορο Κουίζ</Text>
-            <Text style={styles.actionMeta}>{quickQuizInProgress ? "Συνέχισε τον γύρο" : "5 ερωτήσεις"}</Text>
+            <Text testID="home-quick-topics" style={styles.actionMeta} numberOfLines={1}>
+              {quickQuizInProgress ? "Συνέχισε τον γύρο" : quickQuizTopics?.length ? topicSummary(quickQuizTopics) : "Από όλα τα θέματα"}
+            </Text>
           </View>
         </MotionPressable>
       </MotionView>
@@ -378,7 +397,8 @@ const styles = StyleSheet.create({
     fontWeight: "900", letterSpacing: -0.6, fontVariant: ["tabular-nums"] },
   quickQuizCard: { backgroundColor: "#192B2A", borderColor: "#395D54" },
   actionIcon: { color: colors.accentLight, fontSize: 23, lineHeight: 26 },
-  quickQuizCue: { color: "#6CE0B6", fontSize: 19, lineHeight: 26, fontWeight: "700" },
+  quickQuizCue: { flexShrink: 1, marginLeft: 8, color: "#6CE0B6", fontSize: 12, lineHeight: 26, fontWeight: "800" },
+  dailyReward: { flexShrink: 1, color: colors.accentLight, fontSize: 12, lineHeight: 26, fontWeight: "800" },
   quickQuizIcon: { color: "#6CE0B6" },
   actionTitle: { color: colors.text, fontSize: 14, lineHeight: 19, fontWeight: "800" },
   actionMeta: { color: colors.textMuted, fontSize: 11, lineHeight: 15 },

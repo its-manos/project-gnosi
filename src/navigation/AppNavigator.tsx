@@ -23,7 +23,7 @@ import {
 import { useLearningApp, type AppScreen } from "../hooks/useLearningApp";
 import { useSavedLessons } from "../hooks/useSavedLessons";
 import { useDailyChallengePreferences } from "../hooks/useDailyChallengePreferences";
-import type { DailyChallengePreferences } from "../data/dailyChallengeTopics";
+import { DAILY_CHALLENGE_TOPICS, type DailyChallengePreferences } from "../data/dailyChallengeTopics";
 import BottomNavigation from "../components/BottomNavigation";
 import WelcomeScreen from "../screens/WelcomeScreen";
 import { useWelcome } from "../hooks/useWelcome";
@@ -173,6 +173,9 @@ export default function AppNavigator() {
     () => readingLessons.filter(lesson => completedIds.has(lesson.id)),
     [completedIds],
   );
+  const quickQuizTopics = useMemo(() => dailyPreferences.preferences.topicIds
+    .map(id => DAILY_CHALLENGE_TOPICS.find(topic => topic.id === id)?.title)
+    .filter((title): title is string => Boolean(title)), [dailyPreferences.preferences.topicIds]);
   // Home world tiles: completed and total reading lessons for each world.
   const worldProgress = useMemo(() => Object.fromEntries(readingCategories.map(category => {
     const worldLessons = getReadingCategoryLessons(category.id);
@@ -414,6 +417,7 @@ export default function AppNavigator() {
           onOpenLesson={previewLesson}
           onStartDailyChallenge={() => setIsDailyChallengeOpen(true)}
           worldProgress={worldProgress}
+          quickQuizTopics={dailyPreferences.isLoading ? undefined : quickQuizTopics}
         />
       );
       break;
