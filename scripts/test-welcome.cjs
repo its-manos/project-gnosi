@@ -250,7 +250,11 @@ const press=(t,label)=>{const n=nodes(t).find(n=>n.type==='Pressable'&&n.props.a
  nodes(routed).find(n=>n.type==='HomeScreen').props.onOpenHangman();routed=nav.render(()=>Navigator());
  unsubscribeBack=latestNavEffect();assert.equal(backHandler(),true);unsubscribeBack();routed=nav.render(()=>Navigator());assert.equal(app.screen,'home');
  nodes(routed).find(n=>n.type==='Tabs').props.onNavigate('progress');routed=nav.render(()=>Navigator());
- nodes(routed).find(n=>n.type==='ProgressScreen').props.onOpenProfile();routed=nav.render(()=>Navigator());
+ nodes(routed).find(n=>n.type==='ProgressScreen').props.onOpenWorld('history');routed=nav.render(()=>Navigator());
+ assert.equal(app.screen,'category','a Progress world tile opens that world');
+ nodes(routed).find(n=>n.type==='CategoryScreen').props.onBack();routed=nav.render(()=>Navigator());
+ assert.equal(app.screen,'progress','a world opened from Progress returns to Progress');
+ app.screen='progress';routed=nav.render(()=>Navigator());nodes(routed).find(n=>n.type==='ProgressScreen').props.onOpenInsights('knowledge');routed=nav.render(()=>Navigator());
  unsubscribeBack=latestNavEffect();backHandler();unsubscribeBack();assert.equal(app.screen,'progress');
  app.screen='profile';routed=nav.render(()=>Navigator());nodes(routed).find(n=>n.type==='ProfileScreen').props.onAccount();
  routed=nav.render(()=>Navigator());assert.equal(app.screen,'account');unsubscribeBack=latestNavEffect();backHandler();unsubscribeBack();assert.equal(app.screen,'profile');
@@ -357,7 +361,6 @@ const press=(t,label)=>{const n=nodes(t).find(n=>n.type==='Pressable'&&n.props.a
  app.screen='learning-insights';routed=nav.render(()=>Navigator());
  const readingHistory=nodes(routed).find(n=>n.type==='LearningInsightsScreen').props;
  assert.equal(readingHistory.completedLessons.length,0);
- assert.equal(readingHistory.completedReadingLessonCount,0);
  assert.equal(readingHistory.inProgressLessons.length,0);
  readingHistory.onOpenLesson(retiredAttempt.id);
  readingHistory.onOpenLesson(retired.id);

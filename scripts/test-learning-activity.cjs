@@ -96,23 +96,19 @@ const flush=async()=>{for(let i=0;i<100;i++)await Promise.resolve();};
   assert.equal(utils.activitySummary({},[],[],'2026-10-30').accuracy,null);
   assert.equal(utils.activityBuckets({future:event(lesson.id,'2026-11-01T10:00:00Z')},'2026-10-30','daily').reduce((n,x)=>n+x.first+x.replay,0),0);
 
-  // Native-view harness checks the actual chart controls and category bars.
+  // Native-view harness checks the actual chart controls.
   let slots=[],cursor=0;
   const react={useMemo:fn=>fn(),useState:init=>{const i=cursor++;if(!(i in slots))slots[i]=typeof init==='function'?init():init;return[slots[i],value=>{slots[i]=typeof value==='function'?value(slots[i]):value;}];}};
   const jsx=(type,props)=>({type,props});
   const component=load('src/components/LearningActivityPanel.tsx',{react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{View:'View',Text:'Text',Pressable:'Pressable',StyleSheet:{create:x=>x}},'../state/LearningSession':{useLearningSnapshot:()=>reopened.getSnapshot(),useLearningDataSnapshot:()=>reopened.getSnapshot(),useDailySnapshot:()=>({doc:{days:{}}}),useDailyDataSnapshot:()=>({doc:{days:{}}})},
     './HomeMotion':{MotionPressable:'MotionPressable',MotionView:'MotionView'},
     './MetricCard':{__esModule:true,default:'MetricCard'},
-    './SubjectProgressTile':{__esModule:true,default:'SubjectProgressTile'},
-    './LearningDetailSections':{LearningSectionHeading:'Text',SubjectInsightPanel:'View',SubjectShowAll:'Pressable'},
     './ProgressMotion':{ProgressBarFill:'ProgressBarFill'}});
   const nodes=tree=>tree&&typeof tree==='object'?[tree,...[tree.props?.children].flat(Infinity).flatMap(nodes)]:[];
   const render=()=>{cursor=0;return component.default({todayKey:'2026-10-30'});};
   let tree=render();assert.equal(nodes(tree).filter(n=>n.props?.accessibilityLabel?.includes('πρώτες ολοκληρώσεις')).length,7);
   nodes(tree).find(n=>n.props?.children?.props?.children==='Ανά εβδομάδα').props.onPress();tree=render();
   const bars=nodes(tree).filter(n=>n.props?.accessibilityLabel?.includes('πρώτες ολοκληρώσεις'));assert.equal(bars.length,8);bars[0].props.onPress();tree=render();assert.equal(nodes(tree).filter(n=>n.props?.accessibilityState?.selected===true).length,2);
-  const {readingCategoriesWithLessons}=load('src/data/readingCatalogue.ts');
-  assert.equal(nodes(component.CategoryProgress()).filter(n=>n.props?.accessibilityRole==='progressbar').length,readingCategoriesWithLessons.length);
   // The Statistics dashboard is a compact variant of the same activity data and chart.
   slots=[];cursor=0;
   const dashboardTree=component.default({todayKey:'2026-10-30',dashboard:true});
@@ -145,5 +141,5 @@ const flush=async()=>{for(let i=0;i<100;i++)await Promise.resolve();};
   button(importTree,'Ακύρωση εισαγωγής').props.onPress();importTree=renderImport();assert.equal(Object.keys(importUI.getSnapshot().activity).length,0);
   button(importTree,'Προεπισκόπηση εισαγωγής προόδου επισκέπτη').props.onPress();await flush();importTree=renderImport();
   button(importTree,'Προσθήκη στον λογαριασμό').props.onPress();await flush();assert.equal(Object.keys(importUI.getSnapshot().activity).length,2);
-  console.log('Learning activity checks passed: migration, atomic completion/event writes, duplicate taps, replays, frozen scores, imports, offline restart/sync, lost acknowledgement, account isolation, immutable merge, storage recovery, Athens/DST/year boundaries, chart controls and catalogue category bars. Native views and transport mocked.');
+  console.log('Learning activity checks passed: migration, atomic completion/event writes, duplicate taps, replays, frozen scores, imports, offline restart/sync, lost acknowledgement, account isolation, immutable merge, storage recovery, Athens/DST/year boundaries, chart controls. Native views and transport mocked.');
 })().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>stores.forEach(s=>s.stop()));

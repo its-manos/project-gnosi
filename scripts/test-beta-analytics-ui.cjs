@@ -65,8 +65,8 @@ const common={'../components/ScreenEntrance':{__esModule:true,default:'ScreenEnt
  nodes(tree).find(n=>n.type==='Profile').props.onAccount();tree=render();assert.equal(app.screen,'account');assert.equal(nodes(tree).find(n=>n.type==='Tabs').props.currentScreen,'profile');nodes(tree).find(n=>n.type==='Account').props.onBack();tree=render();assert.equal(app.screen,'profile');nodes(tree).find(n=>n.type==='Profile').props.onBack();assert.equal(app.screen,'home');
  app.screen='progress';tree=render();nodes(tree).find(n=>n.type==='Progress').props.onOpenInsights('reading');tree=render();
  const insights=nodes(tree).find(n=>n.type==='LearningInsights');assert.equal(insights.props.initialView,'reading');insights.props.onBack();
- tree=render();nodes(tree).find(n=>n.type==='Progress').props.onOpenProfile();tree=render();assert.equal(app.screen,'profile');
- nodes(tree).find(n=>n.type==='Profile').props.onBack();assert.equal(app.screen,'progress');
+ tree=render();assert.equal(app.screen,'progress','insights return to Progress');
+ app.screen='home';render();
  events.length=0;app.screen='learning-insights';render();
  assert.deepEqual(events.filter(e=>e[0]==='view'),[['view','progress']]);
  welcomeVisible=true;events.length=0;tree=render();

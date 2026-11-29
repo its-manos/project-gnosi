@@ -55,10 +55,13 @@ export default function AppNavigator() {
   const app = useLearningApp();
   const [browseEntrance, setBrowseEntrance] = useState<"category" | "subcategory" | null>(null);
   const browseTapOrigin = useRef<AppScreen | null>(null);
+  // A world opened from Progress returns there; Home stays the default.
+  const [worldOrigin, setWorldOrigin] = useState<"home" | "progress">("home");
   function openWorld(categoryId: string) {
-    if (app.screen !== "home" || browseTapOrigin.current === app.screen ||
+    if ((app.screen !== "home" && app.screen !== "progress") || browseTapOrigin.current === app.screen ||
       !readingCategories.some(category => category.id === categoryId)) return;
     browseTapOrigin.current = app.screen;
+    setWorldOrigin(app.screen);
     setBrowseEntrance("category");
     app.openCategory(categoryId);
     requestPracticeCue("world-open");
@@ -468,16 +471,11 @@ export default function AppNavigator() {
         <ProgressScreen
           onOpenInsights={(view: LearningInsightsView) => { setProgressView(view); app.setScreen("learning-insights"); }}
           onKnowledgeReview={() => openKnowledgeReview("progress")}
-          onOpenProfile={() => openProfile("progress")}
-          onHome={() => navigateTo("home")}
+          onOpenWorld={openWorld}
+          onOpenLesson={previewLesson}
           completedLessons={completedLessons}
-          inProgressLesson={inProgressLesson}
-          inProgressAnsweredCount={app.inProgressAnsweredCount}
-          inProgressQuestionCount={app.inProgressQuestionCount}
-          inProgressLessonCount={app.inProgressLessonCount}
           totalLessonCount={readingLessons.length}
           lessonProgressLoaded={app.progressLoaded}
-          onOpenLesson={previewLesson}
         />
       );
       break;
@@ -489,9 +487,7 @@ export default function AppNavigator() {
           onBack={() => app.setScreen("progress")}
           onKnowledgeReview={() => openKnowledgeReview("progress")}
           completedLessons={completedLessons}
-          completedReadingLessonCount={completedLessons.length}
           inProgressLessons={inProgressLessons}
-          totalLessonCount={readingLessons.length}
           lessonProgressLoaded={app.progressLoaded}
           onOpenLesson={previewLesson}
         />
@@ -523,7 +519,7 @@ export default function AppNavigator() {
             completedLessonIds={app.completedLessonIds}
             inProgressLessonIds={app.inProgressLessonIds}
             progressLoaded={app.progressLoaded}
-            onBack={() => navigateTo("home")}
+            onBack={() => navigateTo(worldOrigin)}
             onOpenSubcategory={openIsland}
           />
         </ScreenEntrance>

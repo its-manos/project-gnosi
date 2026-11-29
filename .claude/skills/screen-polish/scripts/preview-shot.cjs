@@ -9,6 +9,8 @@
 //   --tap <testID>       press an element by testID after Home loads (repeatable)
 //   --wait 5000          ms to wait after the last step, for images and entrances
 //   --url http://localhost:8082
+//   --seed doc.json      start as a guest with this saved learning document
+//                        (build one with make-seed.cjs) instead of a new guest
 // A fresh browser profile is used each run, so the welcome guide is skipped first.
 const path = require("node:path");
 const fs = require("node:fs");
@@ -25,6 +27,7 @@ const [width, height] = option("size", "393x852").split("x").map(Number);
 const scale = Number(option("scale", "1"));
 const wait = Number(option("wait", "5000"));
 const url = option("url", "http://localhost:8082");
+const seed = option("seed", "");
 
 const chromeCandidates = [
   process.env.CHROME_PATH,
@@ -39,6 +42,15 @@ const executablePath = chromeCandidates.find(candidate => fs.existsSync(candidat
   const browser = await chromium.launch(executablePath ? { executablePath } : {});
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale });
   // "load" can hang on slow remote images; the app's own readiness is checked below.
+  if (seed) {
+    // Once per run: the welcome guide is done and the guest store loads the seeded document.
+    await page.addInitScript(doc => {
+      if (sessionStorage.getItem("seeded")) return;
+      sessionStorage.setItem("seeded", "1");
+      localStorage.setItem("@gnosi/welcome-v1", "done");
+      localStorage.setItem("@gnosi/learning-v2/guest", doc);
+    }, fs.readFileSync(seed, "utf8"));
+  }
   await page.goto(url, { waitUntil: "commit", timeout: 180000 });
   const skip = page.getByRole("button", { name: "Παράλειψη οδηγού" });
   const home = page.locator('[data-testid="home-game-dashboard"]');

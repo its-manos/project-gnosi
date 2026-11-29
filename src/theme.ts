@@ -15,6 +15,8 @@ export const colors = {
   successSurface: "#17372F",
   error: "#F07585",
   errorSurface: "#40232E",
+  /** Antique brass from the faceted artwork: a finished world. */
+  brass: "#D9B46A",
 };
 
 // Midnight Atlas reading palette. Body text stays on a solid, high-contrast

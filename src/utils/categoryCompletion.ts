@@ -1,6 +1,6 @@
 import { readingCategoriesWithLessons, readingLessons } from "../data/readingCatalogue";
 
-/** Keep catalogue order for stable tie-breaking in the reading dashboard. */
+/** Lessons completed per world, in catalogue order (Progress world tiles). */
 export function categoryCompletionRows(completedLessonIds: readonly string[]) {
   const completed = new Set(completedLessonIds);
   const counts = new Map<string, { total: number; count: number }>();

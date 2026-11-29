@@ -32,7 +32,7 @@ import { astronomyLessons } from "./astronomyLessons";
 export type Category = {
   id: string;
   title: string;
-  /** Optional compact name for tight UI such as the Home world row. */
+  /** Optional compact name for tight UI: Home world nodes, Progress world tiles. */
   shortTitle?: string;
   emoji: string;
   description: string;
