@@ -733,10 +733,8 @@ const homeScreenSource = fs.readFileSync(path.join(root, "src/screens/HomeScreen
 assert.doesNotMatch(homeScreenSource, /MotionCardGlint|MotionQuizGlyph|MotionCtaArrow/,
   "Home cards carry no looping glints or bobbing icons");
 const profileSource = fs.readFileSync(path.join(root, "src/screens/ProfileScreen.tsx"), "utf8");
-assert.match(profileSource, /<QuickLink title="Αποθηκευμένα"/,
-  "saved lessons are visible as a full Profile shortcut");
-assert.match(profileSource, /title === "Αποθηκευμένα" \? "profile-saved-link"/,
-  "saved lessons tile keeps its stable test ID");
+assert.match(profileSource, /<SpaceTile testID="profile-saved-link" title="Αποθηκευμένα"/,
+  "saved lessons are visible as a full Profile shortcut with a stable test ID");
 const navigatorSource = fs.readFileSync(path.join(root, "src/navigation/AppNavigator.tsx"), "utf8");
 assert.match(navigatorSource, /onSaved=\{\(\) => app\.setScreen\("saved"\)\}/,
   "profile saved shortcut opens existing saved lessons route");

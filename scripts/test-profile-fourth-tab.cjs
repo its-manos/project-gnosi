@@ -34,27 +34,28 @@ assert.doesNotMatch(profile, /quizStats|StreakFlame/,
   "Profile no longer repeats the quiz streak row.");
 assert.doesNotMatch(profile, /completedIds|completedLessons|totalLessonCount/,
   "Reading/learning completion belongs to Progress and Insights, not Profile.");
-assert.match(profile, /onAction=\{onAccount\}/,
+assert.match(profile, /onPress=\{onAccount\}/,
   "The header Settings action is still wired to Account.");
 for (const callback of ["onStats", "onInterests", "onGuide", "onSaved"]) {
   assert.match(profile, new RegExp("onPress=\\{" + callback + "\\}"),
     "Existing Profile action must remain wired: " + callback);
 }
-assert.match(profile, /actionLabel="Ρυθμίσεις ›" actionAccessibilityLabel="Λογαριασμός και ρυθμίσεις"/,
+assert.match(profile, /testID="profile-settings"[^>]*accessibilityLabel="Λογαριασμός και ρυθμίσεις"/,
   "Account and settings remain accessible from the Profile header.");
-assert.doesNotMatch(profile, /<QuickLink title="Λογαριασμός"/,
+assert.doesNotMatch(profile, /<SpaceTile[^>]*title="Λογαριασμός"/,
   "The duplicate Account tile must not return under Ο χώρος σου.");
 for (const title of ["Δραστηριότητα", "Αποθηκευμένα", "Ενδιαφέροντα", "Οδηγός"]) {
-  assert.ok(profile.includes(`<QuickLink title="${title}"`), title + " stays in Ο χώρος σου.");
+  assert.match(profile, new RegExp('<SpaceTile[^>]*title="' + title + '"'), title + " stays in Ο χώρος σου.");
 }
-assert.match(profile, /title === "Αποθηκευμένα" \? "profile-saved-link"/,
+assert.match(profile, /testID="profile-saved-link" title="Αποθηκευμένα"/,
   "Saved lessons has a discoverable, tested profile tile.");
-assert.match(profile, /icon="saved" onPress=\{onSaved\}/,
+assert.match(profile, /title="Αποθηκευμένα"[^>]*onPress=\{onSaved\}/,
   "Saved lessons retains its existing navigation callback.");
 assert.match(routes, /onSaved=\{\(\) => app\.setScreen\("saved"\)\}/,
   "Saved lessons shortcut must navigate to the existing route.");
-assert.match(profile, /scrollEnabled=\{canScroll\}/,
+assert.match(profile, /profileLayout\(availableHeight, fontScale\)/,
   "Default Profile layout should fit the viewport with a scroll fallback.");
+assert.match(profile, /testID="profile-scroll"/);
 assert.match(profile, /AppBackground/);
 assert.doesNotMatch(profile, /XpRules|xpExpanded|Πώς κερδίζω XP/,
   "Profile no longer includes the XP-help control.");
