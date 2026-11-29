@@ -339,7 +339,7 @@ for (const category of categories) {
   const card = nodes(tree).find(node => node.props?.testID === "home-category-" + category.id);
   assert.equal(card.props.accessibilityRole, "button");
   assert.match(card.props.accessibilityLabel, /Άνοιξε τη θεματική/);
-  assert.equal(card.props.style({ pressed: false })[0].minHeight, 44);
+  assert.equal(card.props.style({ pressed: false })[0].minHeight, 52, "world tiles keep a tappable side-by-side row");
   assert.ok(!nodes(card).some(node => node.props?.children === category.emoji),
     "artwork replaces emoji for " + category.id);
   const Illustration = worldArtwork[category.id];
@@ -453,9 +453,10 @@ assert.equal(textById("home-world-progress-nature", progressTree), undefined, "a
 assert.equal(textById("home-world-progress-history", home({ ...props, worldProgress, progressLoaded: false })), undefined,
   "no zero counts flash before progress loads");
 
-// Both mini games read as tappable and the friends tile keeps its own colours.
-for (const id of ["home-hangman", "home-pvp"]) {
-  assert.ok(nodes(textById(id)).some(node => node.props?.children === "→"), id + " shows an arrow");
+// Mini-game titles never wrap (a wrapped title pushed Home past one screen),
+// and the friends tile keeps its own colours.
+for (const title of ["Κρεμάλα", "Με φίλους"]) {
+  assert.equal(nodes(tree).find(node => node.props?.children === title).props.numberOfLines, 1, title + " stays on one line");
 }
 assert.notEqual(mergedStyle(textById("home-pvp").props.style).borderColor,
   mergedStyle(textById("home-hangman").props.style).borderColor, "the friends tile has its own border colour");

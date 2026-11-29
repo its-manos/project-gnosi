@@ -265,13 +265,15 @@ export default function HomeScreen({
                     ? <WorldIllustration size={worldIconSize} displayScale={1.18} />
                     : <Text style={styles.categoryEmoji}>{category.emoji}</Text>}
                 </View>
-                <Text style={[styles.categoryLabel, isCurrentWorld && styles.currentCategoryLabel]}>
-                  {category.title}
-                </Text>
-                {showCount && worldCount ? <Text testID={"home-world-progress-" + category.id} accessible={false}
-                  style={[styles.worldCount, worldComplete && styles.worldCountComplete]}>
-                  {(worldComplete ? "✓ " : "") + worldCount.completed + "/" + worldCount.total}
-                </Text> : null}
+                <View style={styles.categoryCopy}>
+                  <Text style={[styles.categoryLabel, isCurrentWorld && styles.currentCategoryLabel]}>
+                    {category.title}
+                  </Text>
+                  {showCount && worldCount ? <Text testID={"home-world-progress-" + category.id} accessible={false}
+                    style={[styles.worldCount, worldComplete && styles.worldCountComplete]}>
+                    {(worldComplete ? "✓ " : "") + worldCount.completed + "/" + worldCount.total}
+                  </Text> : null}
+                </View>
               </MotionPressable>
             );
           })}
@@ -287,19 +289,17 @@ export default function HomeScreen({
             onPress={onOpenHangman} accessibilityRole="button" accessibilityLabel="Παίξε Κρεμάλα">
             <View accessible={false} style={styles.hangmanIcon}><Text style={styles.hangmanGlyph}>Α_Ω</Text></View>
             <View style={styles.hangmanCopy}>
-              <Text style={styles.hangmanTitle}>Κρεμάλα</Text>
-              <Text style={styles.hangmanMeta}>Βρες τη λέξη</Text>
+              <Text style={styles.hangmanTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>Κρεμάλα</Text>
+              <Text style={styles.hangmanMeta} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>Βρες τη λέξη</Text>
             </View>
-            <Text accessible={false} style={styles.miniGameArrow}>→</Text>
           </MotionPressable>
           <MotionPressable testID="home-pvp" style={[styles.hangmanCard, styles.miniGameTile, styles.friendsCard, fitDashboard && styles.fittedHangman]}
             onPress={onOpenPvp} accessibilityRole="button" accessibilityLabel="Παίξε κουίζ με φίλους, 2 έως 4 παίκτες">
             <View accessible={false} style={styles.friendsIcon}><Text style={styles.friendsGlyph}>2–4</Text></View>
             <View style={styles.hangmanCopy}>
-              <Text style={styles.hangmanTitle}>Με φίλους</Text>
-              <Text style={styles.hangmanMeta}>Ιδιωτικό κουίζ</Text>
+              <Text style={styles.hangmanTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>Με φίλους</Text>
+              <Text style={styles.hangmanMeta} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>Ιδιωτικό κουίζ</Text>
             </View>
-            <Text accessible={false} style={[styles.miniGameArrow, styles.friendsArrow]}>→</Text>
           </MotionPressable>
         </View>
       </MotionView>
@@ -314,8 +314,6 @@ const styles = StyleSheet.create({
   friendsIcon: { minWidth: 35, minHeight: 38, borderRadius: 11, backgroundColor: "#353052", alignItems: "center", justifyContent: "center" },
   friendsGlyph: { color: colors.accentLight, fontSize: 14, fontWeight: "800" },
   friendsCard: { borderColor: "#5A4F7A", backgroundColor: "#24223A" },
-  miniGameArrow: { color: "#E1BF88", fontSize: 17, lineHeight: 21, fontWeight: "800" },
-  friendsArrow: { color: colors.accentLight },
   screen: { flex: 1, overflow: "hidden", backgroundColor: "#101827" },
   viewport: { flex: 1 },
   // Cards keep bounded natural minimums; spare screen height is never
@@ -390,29 +388,29 @@ const styles = StyleSheet.create({
   sectionTitle: { color: colors.text, fontSize: 18, lineHeight: 24, fontWeight: "800" },
   categoryGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between",
     alignContent: "flex-start", columnGap: 8, rowGap: 4 },
-  category: { width: "48%", minHeight: 44, borderRadius: 14,
+  category: { width: "48%", minHeight: 52, borderRadius: 14,
     borderWidth: 1, borderColor: "#46435D", backgroundColor: "#1B2134",
-    alignItems: "center", justifyContent: "flex-start", paddingHorizontal: 7, paddingVertical: 2, gap: 3 },
+    flexDirection: "row", alignItems: "center", paddingLeft: 4, paddingRight: 8, paddingVertical: 3, gap: 4 },
+  categoryCopy: { flex: 1, minWidth: 0, gap: 1 },
   categoryFullWidth: { width: "100%" },
   currentCategory: { borderColor: "#7568A0", backgroundColor: "#282641" },
   currentCategoryLabel: { color: "#D4C8FF" },
-  // Sits in the tile's free top corner so the world rows keep their height budget.
-  worldCount: { position: "absolute", top: 5, right: 8, color: colors.textMuted, fontSize: 11,
-    lineHeight: 14, fontWeight: "800", fontVariant: ["tabular-nums"] },
+  worldCount: { color: colors.textMuted, fontSize: 11, lineHeight: 14, fontWeight: "800",
+    fontVariant: ["tabular-nums"] },
   worldCountComplete: { color: colors.accentLight },
   // Transparent artwork floats over the Atlas; only its frame scales with
   // the viewport, while the category's full-width tap target stays intact.
   categoryPlatform: { width: 62, height: 62,
     alignItems: "center", justifyContent: "center" },
   categoryEmoji: { fontSize: 23, lineHeight: 29 },
-  categoryLabel: { color: colors.textBody, fontSize: 12, lineHeight: 15, textAlign: "center", fontWeight: "700" },
+  categoryLabel: { color: colors.textBody, fontSize: 12, lineHeight: 15, fontWeight: "700" },
   miniGames: { gap: 6 },
   compactMiniGames: { gap: 4 },
   tightMiniGames: { gap: 3 },
   hangmanCard: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 66,
     borderRadius: 16, borderWidth: 1, borderColor: "#6D5947", backgroundColor: "#292536",
     paddingHorizontal: 14, paddingVertical: 10, overflow: "hidden" },
-  hangmanIcon: { minWidth: 45, minHeight: 40, borderRadius: 11, backgroundColor: "#3A3041", alignItems: "center", justifyContent: "center" },
+  hangmanIcon: { minWidth: 40, minHeight: 38, borderRadius: 11, backgroundColor: "#3A3041", alignItems: "center", justifyContent: "center" },
   hangmanGlyph: { color: "#E1BF88", fontSize: 16, fontWeight: "800" },
   hangmanCopy: { flex: 1, minWidth: 0, gap: 2 },
   hangmanTitle: { color: colors.text, fontSize: 15, lineHeight: 21, fontWeight: "800" },
