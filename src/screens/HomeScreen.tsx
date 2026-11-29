@@ -19,6 +19,7 @@ import { MotionCounter, MotionPressable, MotionShimmer, MotionView, MotionXpCirc
 import HomeAtlasBackground from "../components/HomeAtlasBackground";
 import HomeLessonBackdrop from "../components/HomeLessonBackdrop";
 import HomeStreakBadge from "../components/HomeStreakBadge";
+import HomeWorldRoute from "../components/HomeWorldRoute";
 
 type Props = {
   categories: Category[];
@@ -81,6 +82,12 @@ export default function HomeScreen({
   const tight = layout.density >= 2;
   const worldIconSize = layout.iconSize;
   const worldPlatformSize = layout.platformSize;
+  // Each world is a node on a route: artwork inside a progress ring, with
+  // a count pill on the ring and the short name below. Four share one row;
+  // large text uses two columns and drops the route.
+  const worldRing = worldPlatformSize + 8;
+  const worldColumns = layout.naturalText ? 2 : 4;
+  const showRoute = !layout.naturalText && categories.length > 1 && categories.length <= worldColumns;
   const fitDashboard = availableHeight >= 620 && !layout.naturalText;
   const canScroll = viewportHeight > 0 && contentHeight > viewportHeight + 1;
   const today = useAthensDate();
@@ -265,34 +272,51 @@ export default function HomeScreen({
           <View accessible={false} pointerEvents="none" style={styles.sectionRule} />
         </View>
         <View style={styles.categoryGrid}>
+          {showRoute ? <HomeWorldRoute count={categories.length} height={worldRing} centerY={worldRing / 2} /> : null}
           {categories.map(category => {
             const WorldIllustration = getCategoryWorldIcon(category.id);
             const isCurrentWorld = heroIsResume && category.id === hero?.categoryId;
             const worldCount = progressLoaded ? worldProgress?.[category.id] : undefined;
             const showCount = Boolean(worldCount && worldCount.total > 0);
             const worldComplete = Boolean(showCount && worldCount && worldCount.completed >= worldCount.total);
+            const ringRadius = worldRing / 2 - 2;
+            const ringLength = 2 * Math.PI * ringRadius;
+            const ringFraction = showCount && worldCount ? Math.min(1, worldCount.completed / worldCount.total) : 0;
             return (
               <MotionPressable key={category.id} testID={"home-category-" + category.id}
                 accessibilityRole="button" accessibilityLabel={"Άνοιξε τη θεματική " + category.title
                   + (showCount && worldCount ? ". " + worldCount.completed + " από " + worldCount.total + " μαθήματα ολοκληρωμένα" : "")}
                 accessibilityHint={isCurrentWorld ? "Εδώ βρίσκεται το μάθημα που συνεχίζεις" : undefined}
                 onPress={() => onOpenCategory(category.id)}
-                style={({ pressed }) => [styles.category, layout.naturalText && styles.categoryFullWidth,
-                  isCurrentWorld && styles.currentCategory, pressed && styles.pressed]}>
-                <View style={[styles.categoryPlatform, { width: worldPlatformSize, height: worldPlatformSize }]} accessible={false} pointerEvents="none">
-                  {WorldIllustration
-                    ? <WorldIllustration size={worldIconSize} displayScale={1.18} />
-                    : <Text style={styles.categoryEmoji}>{category.emoji}</Text>}
+                style={({ pressed }) => [styles.category, { width: (100 / worldColumns) + "%" }, pressed && styles.pressed]}>
+                <View style={[styles.worldNode, { width: worldRing, height: worldRing }]} accessible={false} pointerEvents="none">
+                  <View style={[styles.worldDisc, isCurrentWorld && styles.currentWorldDisc,
+                    { width: worldRing, height: worldRing, borderRadius: worldRing / 2 }]} />
+                  <Svg width={worldRing} height={worldRing} style={styles.worldRing} accessible={false} pointerEvents="none">
+                    <Circle cx={worldRing / 2} cy={worldRing / 2} r={ringRadius} fill="none"
+                      stroke={isCurrentWorld ? "#7568A0" : "#3B3956"} strokeWidth={3} />
+                    {ringFraction > 0 ? <Circle testID={"home-world-ring-" + category.id} cx={worldRing / 2} cy={worldRing / 2} r={ringRadius}
+                      fill="none" stroke={colors.accentLight} strokeWidth={3} strokeLinecap="round"
+                      strokeDasharray={String(ringLength * ringFraction) + " " + String(ringLength)}
+                      rotation={-90} origin={worldRing / 2 + ", " + worldRing / 2} /> : null}
+                  </Svg>
+                  <View style={[styles.categoryPlatform, { width: worldPlatformSize, height: worldPlatformSize }]}>
+                    {WorldIllustration
+                      ? <WorldIllustration size={worldIconSize} displayScale={1.18} />
+                      : <Text style={styles.categoryEmoji}>{category.emoji}</Text>}
+                  </View>
+                  {showCount && worldCount ? <View style={styles.worldCountRow}>
+                    <View style={[styles.worldCountPill, worldComplete && styles.worldCountPillComplete]}>
+                      <Text testID={"home-world-progress-" + category.id} accessible={false}
+                        style={[styles.worldCount, worldComplete && styles.worldCountComplete]}>
+                        {(worldComplete ? "✓ " : "") + worldCount.completed + "/" + worldCount.total}
+                      </Text>
+                    </View>
+                  </View> : null}
                 </View>
-                <View style={styles.categoryCopy}>
-                  <Text style={[styles.categoryLabel, isCurrentWorld && styles.currentCategoryLabel]}>
-                    {category.title}
-                  </Text>
-                  {showCount && worldCount ? <Text testID={"home-world-progress-" + category.id} accessible={false}
-                    style={[styles.worldCount, worldComplete && styles.worldCountComplete]}>
-                    {(worldComplete ? "✓ " : "") + worldCount.completed + "/" + worldCount.total}
-                  </Text> : null}
-                </View>
+                <Text numberOfLines={2} style={[styles.categoryLabel, isCurrentWorld && styles.currentCategoryLabel]}>
+                  {category.shortTitle ?? category.title}
+                </Text>
               </MotionPressable>
             );
           })}
@@ -406,24 +430,26 @@ const styles = StyleSheet.create({
   sectionRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   sectionRule: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: "rgba(177,165,255,0.32)" },
   sectionTitle: { color: colors.text, fontSize: 18, lineHeight: 24, fontWeight: "800" },
-  categoryGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between",
-    alignContent: "flex-start", columnGap: 8, rowGap: 4 },
-  category: { width: "48%", minHeight: 52, borderRadius: 14,
-    borderWidth: 1, borderColor: "#46435D", backgroundColor: "#1B2134",
-    flexDirection: "row", alignItems: "center", paddingLeft: 4, paddingRight: 8, paddingVertical: 3, gap: 4 },
-  categoryCopy: { flex: 1, minWidth: 0, gap: 1 },
-  categoryFullWidth: { width: "100%" },
-  currentCategory: { borderColor: "#7568A0", backgroundColor: "#282641" },
+  categoryGrid: { flexDirection: "row", flexWrap: "wrap", rowGap: 8 },
+  // No card chrome: each world is a ringed node sitting on the Atlas.
+  category: { minHeight: 44, alignItems: "center", gap: 6, paddingHorizontal: 2 },
+  worldNode: { alignItems: "center", justifyContent: "center" },
+  // Opaque disc so the dotted route passes behind the artwork, not through it.
+  worldDisc: { position: "absolute", top: 0, left: 0, backgroundColor: "#151C2E" },
+  currentWorldDisc: { backgroundColor: "#282641" },
+  worldRing: { position: "absolute", top: 0, left: 0 },
   currentCategoryLabel: { color: "#D4C8FF" },
-  worldCount: { color: colors.textMuted, fontSize: 11, lineHeight: 14, fontWeight: "800",
+  worldCountRow: { position: "absolute", left: 0, right: 0, bottom: -7, alignItems: "center" },
+  worldCountPill: { minWidth: 26, height: 16, paddingHorizontal: 5, borderRadius: 8, alignItems: "center",
+    justifyContent: "center", backgroundColor: "#1E2338", borderWidth: 1, borderColor: "#46435D" },
+  worldCountPillComplete: { backgroundColor: colors.accentSurface, borderColor: colors.accentLight },
+  worldCount: { color: colors.textBody, fontSize: 10, lineHeight: 13, fontWeight: "800",
     fontVariant: ["tabular-nums"] },
-  worldCountComplete: { color: colors.accentLight },
-  // Transparent artwork floats over the Atlas; only its frame scales with
-  // the viewport, while the category's full-width tap target stays intact.
-  categoryPlatform: { width: 62, height: 62,
-    alignItems: "center", justifyContent: "center" },
+  worldCountComplete: { color: colors.text },
+  categoryPlatform: { alignItems: "center", justifyContent: "center" },
   categoryEmoji: { fontSize: 23, lineHeight: 29 },
-  categoryLabel: { color: colors.textBody, fontSize: 12, lineHeight: 15, fontWeight: "700" },
+  categoryLabel: { color: colors.textBody, fontSize: 12, lineHeight: 15, fontWeight: "700", textAlign: "center",
+    marginTop: 2 },
   miniGames: { gap: 6 },
   compactMiniGames: { gap: 4 },
   tightMiniGames: { gap: 3 },

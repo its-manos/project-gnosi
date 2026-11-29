@@ -3,14 +3,15 @@
  */
 export function homeDashboardLayout(height: number, width: number, fontScale = 1) {
   const naturalText = fontScale > 1.15;
-  const worldCellWidth = (Math.min(width, 620) - 32) * (naturalText ? 1 : 0.48);
+  const worldCellWidth = (Math.min(width, 620) - 32) * (naturalText ? 0.5 : 0.25);
   const preferredIcon = Math.min(46, Math.floor((worldCellWidth - 16) / 1.18));
   const fullIcon = Math.max(28, preferredIcon);
   // Header, Mini Games heading/card, section gaps, outer padding and worlds
-  // heading. World tiles put artwork beside a two-line label plus progress
-  // count (44pt), with 8pt padding and a 4pt row gap.
+  // heading. Worlds sit in one row (two with large text): a ring 8pt wider
+  // than the artwork, the count pill's 7pt overhang, label gap and two label
+  // lines, plus the 8pt row gap.
   const fixed = 52 + 96 + 32 + 8 + 28;
-  const worldRows = (icon: number) => (naturalText ? 4 : 2) * (Math.max(Math.ceil(icon * 1.18), 44) + 12);
+  const worldRows = (icon: number) => (naturalText ? 2 : 1) * (Math.ceil(icon * 1.18) + 8 + 7 + 8 + 30 + 8);
   const minimumCards = 162 + 82;
   // Cards stay close to their natural content height; spare room is left
   // unused rather than turned into padding.

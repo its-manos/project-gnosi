@@ -32,6 +32,8 @@ import { astronomyLessons } from "./astronomyLessons";
 export type Category = {
   id: string;
   title: string;
+  /** Optional compact name for tight UI such as the Home world row. */
+  shortTitle?: string;
   emoji: string;
   description: string;
 };
