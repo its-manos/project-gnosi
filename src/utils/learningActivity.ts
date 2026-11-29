@@ -127,3 +127,31 @@ export function activitySummary(events: CompletionEvents, completedIds: string[]
     correct, questions,
   };
 }
+
+type LearningDateSources = {
+  activity: CompletionEvents;
+  weeklyReviews?: Record<string, { at: number }>;
+  knowledgeReviews?: Record<string, Record<string, unknown>>;
+};
+
+/** Athens dates with any learning: lessons, the daily quiz and reviews.
+ * The same sources as the "active days" count in activitySummary. */
+export function learningDateKeys(sources: LearningDateSources, dailyDates: readonly string[]): Set<string> {
+  return new Set([
+    ...Object.values(sources.activity).map(event => getAthensDateKey(new Date(event.at))),
+    ...dailyDates,
+    ...Object.values(sources.weeklyReviews ?? {}).map(answer => getAthensDateKey(new Date(answer.at))),
+    ...Object.values(sources.knowledgeReviews ?? {}).flatMap(dates => Object.keys(dates)),
+  ]);
+}
+
+export type LearningWeekDay = { key: string; active: boolean; today: boolean; future: boolean };
+
+/** Monday to Sunday of the week that holds `today`. Future days are never active. */
+export function learningWeek(today: string, learningDates: ReadonlySet<string>): LearningWeekDay[] {
+  const monday = mondayOf(today);
+  return Array.from({ length: 7 }, (_, index) => {
+    const key = shiftDateKey(monday, index);
+    return { key, active: key <= today && learningDates.has(key), today: key === today, future: key > today };
+  });
+}

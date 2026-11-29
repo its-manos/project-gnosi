@@ -190,18 +190,9 @@ assert.ok(text(tree).includes("Η πρώτη σου πρόκληση σε περ
 assert.ok(text(tree).includes("ΑΚΡΙΒΕΙΑ QUIZ—"), "Fresh history should not invent accuracy");
 console.log("Profile/Statistics fourth-tab tests passed: player identity, XP, achievements, links, activity hierarchy, expandable quiz history and empty accuracy.");
 
-// One review action, optional practice/weekly links, and no stray numeric zero.
+// Knowledge detail reads the shared mistakes model.
 let model={pending:[],subjects:[],rows:[],total:0,revised:0,unavailable:0},ready=true;
 const modelHook={'../hooks/useMistakesModel':{useMistakesModel:()=>({model,today:'2026-10-30',ready})}};
-learning={...learning,mistakeSession:null};
-let pending=[];
-const Review=load('src/components/ReviewActions.tsx',{...common,...modelHook,'../utils/weeklyReview':{weeklyPlan:()=>pending},'./ActionButton':{__esModule:true,default:'Action'},'./ProgressMotion':{ProgressActionHighlight:'ActionHighlight'}}).default;
-const actions={onReview:()=>calls.push('review'),onExplore:()=>calls.push('explore')};
-tree=Review(actions);assert.equal(nodes(tree).filter(n=>n.type==='Action').length,1);assert.ok(!text(tree).endsWith('0'));nodes(tree).find(n=>n.type==='Action').props.onPress();assert.equal(calls.at(-1),'explore');
-model={...model,pending:[{}]};tree=Review(actions);nodes(tree).find(n=>n.type==='Action').props.onPress();assert.equal(calls.at(-1),'review');
-learning={...learning,mistakeSession:{quiz:{completed:false}}};tree=Review(actions);assert.ok(text(tree).includes('Συνέχισε εκεί που έμεινες'));
-learning={...learning,mistakeSession:null};model={...model,pending:[]};pending=[{id:'miss'}];tree=Review(actions);assert.ok(text(tree).includes('Δεν έχεις εκκρεμείς επαναλήψεις')); assert.ok(!text(tree).includes('παλιά λάθη'),'legacy repeat prompts are retired');
-ready=false;tree=Review(actions);assert.equal(nodes(tree).filter(n=>n.type==='Action').length,0);ready=true;
 // Mistake detail reports real correction counts and exposes saved wrong choices.
 const detailSections=load('src/components/LearningDetailSections.tsx', {...common});
 detailSectionComponents=Object.values(detailSections).filter(value=>typeof value==='function');
@@ -271,25 +262,5 @@ assert.deepEqual(
   'reading detail contains the worlds with measurable lesson progress',
 );
 
-let resumed=[];
-model={...model,pending:[]};ready=true;
-learning={...learning,mistakeSession:null};
-const withLesson={...actions,inProgressLesson:lessons[0],lessonProgressLoaded:true,
-  inProgressAnsweredCount:2,inProgressQuestionCount:4,onResumeLesson:id=>resumed.push(id)};
-tree=Review(withLesson);
-assert.equal(nodes(tree).filter(n=>n.type==='Action').length,1);
-assert.equal(nodes(tree).find(n=>n.type==='Action').props.label,'Συνέχισε το μάθημα');
-nodes(tree).find(n=>n.type==='Action').props.onPress();
-assert.equal(resumed.at(-1),lessons[0].id);
-model={...model,pending:[{}]};
-tree=Review(withLesson);
-assert.equal(nodes(tree).find(n=>n.type==='Action').props.label,'Ξεκίνα την επανάληψη');
-assert.ok(nodes(tree).some(n=>n.props.testID==='progress-resume'),"resume remains available as secondary action");
-nodes(tree).find(n=>n.props.testID==='progress-resume').props.onPress();
-assert.equal(resumed.length,2);
-ready=false;tree=Review(withLesson);
-assert.equal(nodes(tree).find(n=>n.type==='Action').props.label,'Συνέχισε το μάθημα',
-  "hydrating review data does not hide the known in-progress lesson");
-ready=true;
-console.log('Progress Phase 1 action/map tests passed: preview disclosure, one primary action, review priority, resume accessibility, and hydration.');
+console.log('Learning detail tests passed: mistake counts and reading tiles.');
 

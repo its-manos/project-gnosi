@@ -1,5 +1,6 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const path = require("node:path");
 const { load } = require("./helpers/load-typescript.cjs");
 const jsx = (type, props) => ({ type, props });
 const nodes = tree => tree && typeof tree === "object"
@@ -9,6 +10,8 @@ const text = tree => typeof tree === "string" || typeof tree === "number"
   : tree && typeof tree === "object" ? text(tree.props?.children) : "";
 const node = (tree, testID) => nodes(tree).find(n => n.props.testID === testID);
 const button = (tree, label) => nodes(tree).find(n => n.type === "Pressable" && text(n).includes(label));
+const style = n => Object.assign({}, ...[n.props.style].flat(Infinity).filter(s => s && typeof s === "object"));
+const source = file => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
 
 let slots = [], cursor = 0, fontScale = 1, windowWidth = 390;
 const react = {
@@ -17,170 +20,165 @@ const react = {
     if (!(i in slots)) slots[i] = typeof init === "function" ? init() : init;
     return [slots[i], value => { slots[i] = typeof value === "function" ? value(slots[i]) : value; }];
   },
+  useMemo: fn => fn(),
 };
 const native = {
   View: "View", Text: "Text", Pressable: "Pressable", ScrollView: "ScrollView",
-  StyleSheet: { create: value => value },
+  StyleSheet: { create: value => value, hairlineWidth: 0.5 },
   useWindowDimensions: () => ({ height: 810, width: windowWidth, fontScale }),
 };
-const { readingLessons: lessons, readingCategoriesWithLessons: categories } = load("src/data/readingCatalogue.ts");
+const { readingLessons: lessons, readingCategoriesWithLessons: categories, getReadingCategoryLessons } = load("src/data/readingCatalogue.ts");
 const knowledge = { revised:4,total:12,pending:[], due: [], categories: [
   { id: "history", mastered: 3, total: 8 },
   { id: "science", mastered: 1, total: 4 },
 ] };
+let knowledgeReady = true;
+let learning = { ready: true, mistakeSession: null, activity: {}, weeklyReviews: {}, knowledgeReviews: {} };
+let daily = { doc: {} }, dailyDates = [], today = "2026-11-26";
 const common = {
   react, "react/jsx-runtime": { jsx, jsxs: jsx },
   "../utils/screenLayout": { availableScreenHeight: (viewport, window) => viewport > 0 ? viewport : Math.max(0, window - 130), stableLayoutHeight: (old, next) => next > 0 && Math.abs(old - next) >= 1 ? next : old }, "react-native": native,
   "../components/KnowledgeMastery": { __esModule: true, default: "Mastery" },
-  "../components/ReviewActions": { __esModule: true, default: "ReviewActions" },
   "../components/AppBackground": { __esModule: true, default: "AppBackground" },
   "../components/HomeMotion": { MotionView: "MotionView", MotionPressable: "MotionPressable", MotionXpCircle: "MotionXpCircle", MotionCounter: "MotionCounter" },
-  "../components/ProgressMotion": { ProgressBarFill: "ProgressBarFill", ProgressRingGlow: "ProgressRingGlow" },
-  "../components/ProgressTrack": { __esModule: true, default: "ProgressTrack" },
+  "./HomeMotion": { MotionView: "MotionView", MotionPressable: "MotionPressable" },
+  "../components/ProgressReview": { __esModule: true, default: "ProgressReview" },
+  "../components/ProgressWeekStrip": { __esModule: true, default: "ProgressWeekStrip" },
+  "../components/ProgressWorlds": { __esModule: true, default: "ProgressWorlds" },
+  "./ProgressMotion": { ProgressBarFill: "ProgressBarFill" },
+  "./ProgressTrack": { __esModule: true, default: "ProgressTrack" },
+  "./worldIcons/categoryIconMap": { getCategoryWorldIcon: id => id === "history" ? "HistoryArt" : undefined },
   "react-native-svg": { __esModule: true, default: "Svg", Circle: "Circle", Path: "Path" },
   "../components/SyncStatus": { __esModule: true, default: "SyncStatus" },
   "../components/LearningActivityPanel": { CategoryProgress: "Categories" },
-  "../hooks/useMistakesModel": { useMistakesModel: () => ({ model: knowledge, ready: true }) },
+  "../hooks/useMistakesModel": { useMistakesModel: () => ({ model: knowledge, ready: knowledgeReady }) },
+  "../hooks/useAthensDate": { useAthensDate: () => today },
+  "../state/LearningSession": { useLearningDataSnapshot: () => learning, useDailyDataSnapshot: () => daily },
+  "../utils/dailySyncDocument": { dailyHistory: () => dailyDates.map(dateKey => ({ dateKey })) },
 };
 const Progress = load("src/screens/ProgressScreen.tsx", common).default;
 const Insights = load("src/screens/LearningInsightsScreen.tsx", common).default;
-let profile = 0, review = 0, explore = 0, opened = [], insights = [], backs = 0;
+let review = 0, opened = [], insights = [], backs = 0, worlds = [];
 let props = {
   onOpenInsights: view => insights.push(view),
   onKnowledgeReview: () => review++,
-  onOpenProfile: () => profile++,
-  onHome: () => explore++,
-  onOpenLesson: id => opened.push(id),
+  onOpenWorld: id => worlds.push(id),
   completedLessons: lessons.slice(0, 7),
-  inProgressLesson: lessons[0],
-  inProgressAnsweredCount: 2,
-  inProgressQuestionCount: 4,
-  inProgressLessonCount: 2,
   totalLessonCount: lessons.length,
   lessonProgressLoaded: true,
 };
 const render = () => { cursor = 0; return Progress(props); };
 
+// Screen: three sections and one caption, no repeated totals.
 let tree = render();
-assert.equal(tree.type, "View", "Progress is a fixed View, not a scroll container");
+assert.equal(tree.type, "View", "Progress is a fixed page on ordinary phones");
 assert.ok(node(tree, "progress-fixed-dashboard"));
-assert.ok(node(tree, "progress-shell"));
-assert.ok(nodes(tree).some(n => n.type === "AppBackground"), "shared atlas backdrop is mounted behind the dashboard");
-assert.ok(!nodes(tree).some(n => n.type === "AtlasBackground"), "no map SVG background remains");
-assert.ok(!nodes(tree).some(n => n.type === "ScrollView"));
-assert.ok(nodes(node(tree, "progress-summary")).some(n => n.type === "Circle"), "overview retains the ring track");
-assert.ok(nodes(node(tree, "progress-summary")).some(n => n.type === "MotionXpCircle"),
-  "the completed arc animates as the percentage changes");
-assert.equal(nodes(tree).filter(n => typeof n.type === "function" && n.type.name === "OpenArrow").length, 3,
-  "Profile and detail links use reliable vector arrows instead of font glyphs");
-assert.doesNotMatch(fs.readFileSync(require("node:path").join(__dirname,
-  "../src/screens/ProgressScreen.tsx"), "utf8"), /↗/,
-  "Progress navigation must not regress to a missing diagonal-arrow glyph");
-const glow = nodes(node(tree, "progress-summary")).find(n => n.type === "ProgressRingGlow");
-assert.ok(glow, "completion ring gets a separate, soft interior halo");
-assert.equal(glow.props.ready, true);
-assert.equal(glow.props.progress, Math.round(7 / lessons.length * 100));
-assert.equal(nodes(tree).filter(n => n.type === "MotionCounter").length, 4,
-  "summary and destination numbers animate on real data changes");
-const learningCards = ["progress-knowledge-link", "progress-reading-link"];
-for (const key of learningCards) {
-  const element = node(tree, key);
-  const style = element.props.style;
-  assert.equal(element.type, "MotionPressable", "learning cards use native press motion");
-  assert.equal(style[0].height, 176, "learning cards have bounded height, not stretched flex height");
-  assert.ok(text(element).includes("Δες την ανάλυση"), "card signals navigation to detail");
-  assert.ok(nodes(element).some(n => n.type === "ProgressBarFill"), "card animates its progress bar");
-}
-assert.ok(node(tree, "progress-summary"), "progress totals are visible");
-assert.equal(node(tree, "progress-reading-link").props.style[1].backgroundColor, "#182631",
-  "Reading card has a distinctive, restrained teal treatment");
-assert.ok(nodes(node(tree, "progress-reading-link")).some(n =>
-  Array.isArray(n.props.style) && n.props.style.some(style => style?.backgroundColor === "#82C4C7")),
-  "Reading has an accent that doesn't add another card outline");
-assert.ok(text(node(tree, "progress-summary")).includes("7"), "completed count is retained");
-assert.ok(text(node(tree, "progress-summary")).includes(String(categories.length)), "world count is live");
-assert.ok(text(node(tree, "progress-summary")).includes("%"), "completion percent remains");
-assert.ok(text(node(tree, "progress-knowledge-link")).includes("4 / 12"));
-assert.ok(text(node(tree, "progress-reading-link")).includes("7 / " + lessons.length));
-assert.ok(!nodes(tree).some(n => n.type === "Mastery" || n.type === "Categories"),
-  "the Progress dashboard has no expandable knowledge or reading content");
-assert.ok(!nodes(tree).some(n => n.props.accessibilityRole === "tab"), "detail tabs moved off Progress");
-assert.ok(!text(tree).includes("ΣΥΝΟΛΙΚΟΙ ΠΟΝΤΟΙ"), "XP/statistics remain on their proper screens");
-node(tree, "progress-knowledge-link").props.onPress();
-node(tree, "progress-reading-link").props.onPress();
-assert.deepEqual(insights, ["knowledge", "reading"]);
-button(tree, "Προφίλ").props.onPress();
-assert.equal(profile, 1);
-const primary = nodes(tree).find(n => n.type === "ReviewActions");
-assert.equal(primary.props.inProgressLesson, props.inProgressLesson);
-assert.equal(primary.props.onResumeLesson, props.onOpenLesson);
-assert.equal(node(tree, "progress-heading").type, "MotionView", "heading gets a subtle entrance");
-assert.equal(node(tree, "progress-summary").type, "MotionView", "summary gets a staggered entrance");
-const progressMotionSource = fs.readFileSync(require("node:path").join(__dirname, "../src/components/ProgressMotion.tsx"), "utf8");
-assert.match(progressMotionSource, /useReducedMotion\(/, "indicator animations respect reduced-motion");
-assert.doesNotMatch(progressMotionSource, /withRepeat\(/, "no continuous progress animation");
-const backgroundSource = fs.readFileSync(require("node:path").join(__dirname, "../src/components/AppBackground.tsx"), "utf8");
-assert.match(backgroundSource, /<HomeAtlasBackground showAmbientMotion=\{false\} \/>/, "shared backdrop reuses Home artwork without ambient loops");
-assert.ok(!backgroundSource.includes("withRepeat"), "shared backdrop stays static");
+assert.ok(nodes(tree).some(n => n.type === "AppBackground"), "shared atlas backdrop stays mounted");
+assert.deepEqual(nodes(tree).filter(n => ["ProgressWeekStrip", "ProgressWorlds", "ProgressReview"].includes(n.type)).map(n => n.type),
+  ["ProgressWeekStrip", "ProgressWorlds", "ProgressReview"], "week, worlds, then review");
+assert.equal(text(node(tree, "progress-caption")), "Ολοκλήρωσες 7 από τα " + lessons.length + " μαθήματα.");
+assert.ok(!text(tree).includes("%"), "no percentage ring repeats the lesson count");
+assert.ok(!text(tree).includes("Προφίλ"), "the Profile tab is not repeated as a button");
+assert.ok(!/[✦◇↗]/.test(source("src/screens/ProgressScreen.tsx")), "no typed glyph icons");
+const worldsNode = nodes(tree).find(n => n.type === "ProgressWorlds");
+worldsNode.props.onOpenWorld("history");
+assert.deepEqual(worlds, ["history"], "a world row opens that world");
+const reviewNode = nodes(tree).find(n => n.type === "ProgressReview");
+reviewNode.props.onReview(); reviewNode.props.onOpenMistakes();
+assert.equal(review, 1); assert.deepEqual(insights, ["knowledge"], "all mistakes open the knowledge detail");
+const gaps = nodes(node(tree, "progress-fixed-dashboard")).filter(n => n.type === "View" && n.props.pointerEvents === "none" && style(n).flexGrow !== undefined);
+assert.equal(gaps.length, 3, "three spacers between four blocks");
+assert.ok(gaps.every(n => style(n).maxHeight <= 30), "spare height stays capped, never space-between");
+props = { ...props, lessonProgressLoaded: false }; tree = render();
+assert.equal(text(node(tree, "progress-caption")), "Φόρτωση προόδου…", "loading never shows a false zero");
+props = { ...props, lessonProgressLoaded: true, completedLessons: [] }; tree = render();
+assert.ok(!text(node(tree, "progress-caption")).includes("0"), "a new player sees no 0 από N");
 
-const reviewSource = fs.readFileSync(require("node:path").join(__dirname, "../src/components/ReviewActions.tsx"), "utf8");
-const buttonSource = fs.readFileSync(require("node:path").join(__dirname, "../src/components/ActionButton.tsx"), "utf8");
-assert.match(reviewSource, /decoration=\{<ProgressActionHighlight \/>\}/,
-  "the highlight is a child of the primary button, not a misplaced sibling");
-assert.match(reviewSource, /overflow: "hidden"/,
-  "the button clips its decorative layer to the existing rounded corners");
-assert.match(buttonSource, /\{decoration\}[\s\S]*?<Text style=/,
-  "the highlight is painted under the button label");
-assert.match(progressMotionSource, /\.\.\.StyleSheet\.absoluteFill/,
-  "the highlight covers the rounded button instead of drawing a stray stripe");
-assert.doesNotMatch(progressMotionSource, /height: 1\.4/,
-  "the old 1.4px horizontal line cannot regress");
-assert.match(progressMotionSource, /pointerEvents="none"/,
-  "the decorative overlay never intercepts the review button");
-
-primary.props.onReview(); primary.props.onExplore();
-assert.equal(review, 1); assert.equal(explore, 1);
-
-// On tall screens no leftover height is distributed between rows.
-node(tree, "progress-shell").props.onLayout({ nativeEvent: { layout: { height: 950 } } });
-tree = render();
-const tallLayout = node(tree, "progress-fixed-dashboard").props.style;
-assert.equal(tallLayout[0].justifyContent, "flex-start",
-  "tall screens keep dashboard rows together instead of using space-between");
-assert.equal(tallLayout[2].gap, 16,
-  "roomy screens increase normal spacing by only a small, bounded amount");
-assert.equal(node(tree, "progress-knowledge-link").props.style[0].height, 176,
-  "learning card height stays bounded on tall screens");
-
-node(tree, "progress-shell").props.onLayout({ nativeEvent: { layout: { height: 560 } } });
-tree = render();
-assert.equal(tree.type, "View", "typical smaller phones must not scroll");
-assert.equal(nodes(tree).find(n => n.type === "ReviewActions").props.dense, true);
-node(tree, "progress-shell").props.onLayout({ nativeEvent: { layout: { height: 540 } } });
-tree = render();
-assert.ok(node(tree, "progress-fixed-dashboard"), "a short phone still uses the fixed dashboard");
-assert.equal(node(tree, "progress-knowledge-link").props.style[2].height, 142,
-  "very short screens use compact learning cards");
+// Layout budget: dense below 700pt, scroll only when content cannot fit.
+const { progressLayout, progressNeededHeight } = load("src/utils/progressLayout.ts");
+assert.equal(progressLayout(790, 2).dense, false);
+assert.equal(progressLayout(560, 2).dense, true);
+assert.equal(progressLayout(560, 2).scroll, false, "a small phone fits two worlds");
+assert.ok(progressNeededHeight(2, false) + 30 <= 790 / 1.1, "393x852 keeps 30pt slack with 10% larger text");
+assert.equal(progressLayout(440, 2).scroll, true, "very short screens scroll instead of clipping");
+assert.equal(progressLayout(790, 2, 1.6).scroll, true, "large accessibility text scrolls");
 node(tree, "progress-shell").props.onLayout({ nativeEvent: { layout: { height: 440 } } });
 tree = render();
-assert.equal(tree.type, "View", "background shell remains mounted");
-assert.ok(nodes(tree).some(n => n.type === "ScrollView"), "exceptionally short viewport gets safe overflow");
-assert.ok(node(tree, "progress-accessibility-scroll"));
-fontScale = 1.5; tree = render();
-assert.ok(nodes(tree).some(n => n.type === "ScrollView"), "large accessibility font may scroll instead of clipping");
-slots = []; cursor = 0; fontScale = 1;
-props = { ...props, lessonProgressLoaded: false };
-tree = render();
-assert.ok(!text(node(tree, "progress-summary")).includes("0%"), "loading must not show false zero");
-assert.ok(text(node(tree, "progress-reading-link")).includes("—"));
-assert.equal(nodes(node(tree, "progress-summary")).find(n => n.type === "ProgressRingGlow").props.ready, false,
-  "the ring halo stays off until real progress is hydrated");
-props = { ...props, lessonProgressLoaded: true, completedLessons: [] };
-tree = render();
-assert.ok(text(node(tree, "progress-reading-link")).includes("0 / " + lessons.length));
-assert.equal(node(tree, "progress-summary").props.testID, "progress-summary");
-assert.ok(!nodes(node(tree, "progress-summary")).some(n => n.type === "MotionXpCircle"),
-  "an empty account must not render a rounded purple arc-cap dot");
+assert.ok(node(tree, "progress-scroll"), "short viewport renders the scroll container");
+slots = [];
+props = { ...props, completedLessons: lessons.slice(0, 7) };
+
+// Worlds: artwork rows; untouched worlds show their size, not 0 από N.
+const ProgressWorlds = load("src/components/ProgressWorlds.tsx", common).default;
+const first = categories[0], firstLessons = getReadingCategoryLessons(first.id);
+let worldTree = ProgressWorlds({ completedLessons: firstLessons.slice(0, 2), ready: true, onOpenWorld: id => worlds.push(id) });
+assert.equal(nodes(worldTree).filter(n => n.type === "MotionPressable").length, categories.length);
+assert.equal(text(node(worldTree, "progress-world-count-" + first.id)), "2 από " + firstLessons.length);
+const other = categories.find(c => c.id !== first.id);
+assert.equal(text(node(worldTree, "progress-world-count-" + other.id)), getReadingCategoryLessons(other.id).length + " μαθήματα");
+assert.equal(nodes(node(worldTree, "progress-world-" + other.id)).find(n => n.type === "ProgressBarFill").props.percent, 0);
+assert.match(node(worldTree, "progress-world-" + first.id).props.accessibilityLabel, /2 από \d+ μαθήματα ολοκληρωμένα/);
+node(worldTree, "progress-world-" + other.id).props.onPress();
+assert.equal(worlds.at(-1), other.id);
+worldTree = ProgressWorlds({ completedLessons: [...firstLessons], ready: true, onOpenWorld() {} });
+assert.equal(text(node(worldTree, "progress-world-count-" + first.id)), "Ολοκληρώθηκε");
+worldTree = ProgressWorlds({ completedLessons: [], ready: false, onOpenWorld() {} });
+assert.equal(text(node(worldTree, "progress-world-count-" + first.id)), "—");
+
+// Review: a card only when something waits; otherwise a quiet line.
+const ProgressReview = load("src/components/ProgressReview.tsx", common).default;
+let reviews = [], lists = [];
+const reviewProps = { onReview: () => reviews.push(1), onOpenMistakes: () => lists.push(1) };
+knowledge.pending = [{}, {}, {}]; knowledge.revised = 2; knowledge.total = 5;
+let reviewTree = ProgressReview(reviewProps);
+assert.ok(node(reviewTree, "progress-review-due"));
+assert.ok(text(reviewTree).includes("3 λάθη για επανάληψη"));
+assert.ok(text(reviewTree).includes("Έχεις διορθώσει 2 λάθη ως τώρα."));
+node(reviewTree, "progress-review-start").props.onPress(); node(reviewTree, "progress-review-all").props.onPress();
+assert.deepEqual([reviews.length, lists.length], [1, 1]);
+knowledge.pending = [{}]; knowledge.revised = 0;
+assert.ok(text(ProgressReview(reviewProps)).includes("1 λάθος για επανάληψη"));
+learning = { ...learning, mistakeSession: { quiz: { completed: false } } };
+assert.ok(text(ProgressReview(reviewProps)).includes("Συνέχισε την επανάληψη"), "a saved review session takes priority");
+learning = { ...learning, mistakeSession: null };
+knowledge.pending = []; knowledge.revised = 5; knowledge.total = 5;
+reviewTree = ProgressReview(reviewProps);
+assert.ok(!node(reviewTree, "progress-review-due"), "no card when nothing waits");
+assert.ok(text(reviewTree).includes("Κανένα λάθος σε αναμονή"));
+knowledge.revised = 0; knowledge.total = 0;
+assert.ok(node(ProgressReview(reviewProps), "progress-review-empty"));
+knowledgeReady = false;
+assert.ok(text(ProgressReview(reviewProps)).includes("Φόρτωση"));
+knowledgeReady = true; knowledge.pending = []; knowledge.revised = 4; knowledge.total = 12;
+
+// Week strip: Monday to Sunday, learning days lit, today marked, future never lit.
+const ProgressWeekStrip = load("src/components/ProgressWeekStrip.tsx", common).default;
+learning = { ...learning, activity: {
+  a: { lessonId: "x", at: Date.parse("2026-11-23T10:00:00Z") },
+  b: { lessonId: "y", at: Date.parse("2026-11-26T10:00:00Z") },
+} };
+dailyDates = ["2026-11-24", "2026-11-28"];
+let weekTree = ProgressWeekStrip({});
+assert.ok(node(weekTree, "progress-day-lit-2026-11-23"));
+assert.ok(node(weekTree, "progress-day-lit-2026-11-24"));
+assert.ok(!node(weekTree, "progress-day-lit-2026-11-25"));
+assert.ok(node(weekTree, "progress-day-lit-2026-11-26"));
+assert.ok(!node(weekTree, "progress-day-lit-2026-11-28"), "a future date is never lit");
+assert.equal(nodes(node(weekTree, "progress-week-days")).filter(n => /^progress-day-20/.test(n.props.testID ?? "")).length, 7);
+assert.equal(text(node(weekTree, "progress-week-count")), "3 ημέρες");
+assert.equal(node(weekTree, "progress-week-days").props.accessibilityLabel,
+  "Αυτή την εβδομάδα: 3 ημέρες μάθησης, Δευτέρα, Τρίτη και Πέμπτη");
+assert.equal(style(node(weekTree, "progress-day-2026-11-26")).borderWidth, 2, "today has its own ring");
+learning = { ...learning, activity: {} }; dailyDates = [];
+weekTree = ProgressWeekStrip({});
+assert.ok(!node(weekTree, "progress-week-count"), "an empty week shows no 0 count");
+
+// No endless motion on Progress.
+for (const file of ["src/components/ProgressWeekStrip.tsx", "src/components/ProgressWorlds.tsx", "src/components/ProgressReview.tsx", "src/components/ProgressMotion.tsx"])
+  assert.doesNotMatch(source(file), /withRepeat\(/, file + " has no looping animation");
+assert.match(source("src/components/AppBackground.tsx"), /<HomeAtlasBackground showAmbientMotion=\{false\} \/>/,
+  "shared backdrop reuses Home artwork without ambient loops");
+console.log("Progress dashboard passed: week strip, world rows, review states, layout budget and wiring.");
 
 const insightProps = {
   initialView: "knowledge", onViewChange: view => insights.push(view),
