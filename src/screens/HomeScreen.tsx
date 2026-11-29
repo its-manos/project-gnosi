@@ -362,9 +362,9 @@ const styles = StyleSheet.create({
   // between the sections rather than left as a gap above the tab bar or
   // turned into card padding. Real text overflow stays scrollable.
   content: { width: "100%", maxWidth: 620, alignSelf: "center", paddingHorizontal: 16,
-    paddingTop: 4, paddingBottom: 4, gap: 8, flexGrow: 1, justifyContent: "space-between" },
+    paddingTop: 4, paddingBottom: 18, gap: 8, flexGrow: 1, justifyContent: "space-between" },
   // Compact screens reduce spacing; tight screens also use smaller artwork.
-  tightContent: { gap: 5, paddingTop: 4, paddingBottom: 2 },
+  tightContent: { gap: 5, paddingTop: 4, paddingBottom: 10 },
   fittedHangman: { minHeight: 54, paddingVertical: 6 },
   compactHero: { padding: 14, gap: 8 },
   tightHero: { padding: 10, gap: 4 },
