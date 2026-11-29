@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PropsWithChildren, ComponentProps } from "react";
-import { Pressable, StyleSheet, View, type PressableProps, type TextProps, type ViewProps } from "react-native";
+import { Platform, Pressable, StyleSheet, View, type PressableProps, type TextProps, type ViewProps } from "react-native";
 import { Circle } from "react-native-svg";
 import Animated, {
   Easing, FadeInDown, FadeInUp, cancelAnimation, runOnJS,
@@ -22,9 +22,14 @@ function entrance(delay: number) {
     .withInitialValues({ opacity: 0, translateY: ENTRANCE_RISE });
 }
 
+// Reanimated's web layout animations leave entering views absolutely
+// positioned, which stacks Home's sections in the local web preview. The app
+// ships only to iOS and Android, so web simply skips the entrance.
+const layoutEntrances = Platform.OS !== "web";
+
 export function MotionView({ entranceDelay = 0, ...props }: ViewProps & { entranceDelay?: number }) {
   const reduced = useReducedMotion();
-  const entering = useMemo(() => reduced ? undefined : entrance(entranceDelay), [reduced, entranceDelay]);
+  const entering = useMemo(() => reduced || !layoutEntrances ? undefined : entrance(entranceDelay), [reduced, entranceDelay]);
   return <Animated.View {...props} entering={entering} />;
 }
 
@@ -146,7 +151,7 @@ export function MotionXpCircle({
 
 export function MotionCounter({ progressKey, ...props }: TextProps & { progressKey: string }) {
   const reduced = useReducedMotion();
-  const entering = useMemo(() => reduced ? undefined
+  const entering = useMemo(() => reduced || !layoutEntrances ? undefined
     : FadeInUp.duration(200).withInitialValues({ opacity: 0.2, translateY: 4 }),
   [reduced]);
   // Replace just the text when the real daily answer count changes.
