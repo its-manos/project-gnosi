@@ -28,7 +28,7 @@ export function relativeDay(dateKey: string, today: string) {
 export function recentLessons(events: CompletionEvents, lessons: Lesson[], limit = RECENT_LIMIT) {
   const byId = new Map(lessons.map(lesson => [lesson.id, lesson]));
   const seen = new Set<string>();
-  const rows: { lesson: Lesson; at: number }[] = [];
+  const rows: RecentLesson[] = [];
   for (const event of Object.values(events).sort((a, b) => b.at - a.at)) {
     const lesson = byId.get(event.lessonId);
     if (!lesson || seen.has(lesson.id)) continue;
@@ -39,8 +39,16 @@ export function recentLessons(events: CompletionEvents, lessons: Lesson[], limit
   return rows;
 }
 
+export type RecentLesson = { lesson: Lesson; at: number };
+
+/** The parent needs the rows too: it tightens the section gaps when they exist. */
+export function useRecentLessons(completedLessons: Lesson[]) {
+  const learning = useLearningDataSnapshot();
+  return useMemo(() => recentLessons(learning.activity, completedLessons), [learning.activity, completedLessons]);
+}
+
 type Props = {
-  completedLessons: Lesson[];
+  rows: RecentLesson[];
   onOpenLesson: (id: string) => void;
   /** Fixed page: show only the rows that fit the measured height. */
   fitToHeight: boolean;
@@ -50,11 +58,9 @@ type Props = {
  * Recently finished lessons, to reread. On a fixed page it takes the height
  * left below the other sections and shows as many rows as fit, two to three.
  */
-export default function ProgressRecent({ completedLessons, onOpenLesson, fitToHeight }: Props) {
+export default function ProgressRecent({ rows, onOpenLesson, fitToHeight }: Props) {
   const today = useAthensDate();
-  const learning = useLearningDataSnapshot();
   const [height, setHeight] = useState(0);
-  const rows = useMemo(() => recentLessons(learning.activity, completedLessons), [learning.activity, completedLessons]);
   const fit = fitToHeight ? Math.max(0, Math.min(RECENT_LIMIT, Math.floor((height - HEADING_HEIGHT) / ROW_HEIGHT))) : RECENT_LIMIT;
   // A lone row under its own heading looks like a leftover: two or none.
   const visible = fit >= 2 ? rows.slice(0, fit) : [];

@@ -34,7 +34,7 @@ const knowledge = { revised:4,total:12,pending:[], due: [], categories: [
 ] };
 let knowledgeReady = true;
 let learning = { ready: true, mistakeSession: null, activity: {}, weeklyReviews: {}, knowledgeReviews: {} };
-let daily = { doc: {} }, dailyDates = [], today = "2026-11-26";
+let daily = { doc: {} }, dailyDates = [], today = "2026-11-26", recentStub = [];
 const common = {
   react, "react/jsx-runtime": { jsx, jsxs: jsx },
   "../utils/screenLayout": { availableScreenHeight: (viewport, window) => viewport > 0 ? viewport : Math.max(0, window - 130), stableLayoutHeight: (old, next) => next > 0 && Math.abs(old - next) >= 1 ? next : old }, "react-native": native,
@@ -43,7 +43,7 @@ const common = {
   "../components/HomeMotion": { MotionView: "MotionView", MotionPressable: "MotionPressable", MotionXpCircle: "MotionXpCircle", MotionCounter: "MotionCounter" },
   "./HomeMotion": { MotionView: "MotionView", MotionPressable: "MotionPressable" },
   "../components/ProgressReview": { __esModule: true, default: "ProgressReview" },
-  "../components/ProgressRecent": { __esModule: true, default: "ProgressRecent" },
+  "../components/ProgressRecent": { __esModule: true, default: "ProgressRecent", useRecentLessons: () => recentStub },
   "../components/ProgressWeekStrip": { __esModule: true, default: "ProgressWeekStrip" },
   "../components/ProgressWorlds": { __esModule: true, default: "ProgressWorlds" },
   "./ProgressMotion": { ProgressBarFill: "ProgressBarFill" },
@@ -90,10 +90,20 @@ reviewNode.props.onReview(); reviewNode.props.onOpenMistakes();
 assert.equal(review, 1); assert.deepEqual(insights, ["knowledge"], "all mistakes open the knowledge detail");
 node(tree, "progress-lessons-link").props.onPress();
 assert.equal(insights.at(-1), "reading", "the lesson total opens the completed lessons list");
-const gaps = nodes(node(tree, "progress-fixed-dashboard")).filter(n => n.type === "View" && n.props.pointerEvents === "none" && style(n).flexGrow !== undefined);
-assert.equal(gaps.length, 4, "spacers between the five blocks");
+const spacers = t => nodes(node(t, "progress-fixed-dashboard")).filter(n => n.type === "View" && n.props.pointerEvents === "none" && style(n).flexGrow !== undefined);
+node(tree, "progress-shell").props.onLayout({ nativeEvent: { layout: { height: 790 } } });
+tree = render();
+let gaps = spacers(tree);
+assert.equal(gaps.length, 3, "spacers between four blocks; no recent section without recent lessons");
+assert.ok(!nodes(tree).some(n => n.type === "ProgressRecent"));
+assert.ok(gaps.every(n => style(n).maxHeight <= 30 && style(n).flexGrow === 1), "spare height stays capped, never space-between");
+recentStub = [{ lesson: lessons[0], at: 1 }, { lesson: lessons[1], at: 2 }];
+tree = render(); gaps = spacers(tree);
+assert.equal(gaps.length, 4);
+assert.ok(gaps.every(n => style(n).flexGrow === 0 && style(n).maxHeight === 18), "recent lessons take the spare height before the gaps");
 assert.equal(nodes(tree).find(n => n.type === "ProgressRecent").props.fitToHeight, true, "recent lessons fill only the room left");
-assert.ok(gaps.every(n => style(n).maxHeight <= 30), "spare height stays capped, never space-between");
+assert.equal(nodes(tree).find(n => n.type === "ProgressRecent").props.rows, recentStub);
+recentStub = [];
 props = { ...props, lessonProgressLoaded: false }; tree = render();
 assert.equal(text(node(tree, "progress-caption")), "Φόρτωση προόδου…", "loading never shows a false zero");
 props = { ...props, lessonProgressLoaded: true, completedLessons: [] }; tree = render();
@@ -196,7 +206,7 @@ assert.deepEqual(Array.from(recentLessons(events, lessons.slice(0, 3)), row => r
   "newest first, one row per lesson, unknown lessons skipped");
 learning = { ...learning, activity: events }; slots = []; cursor = 0;
 const ProgressRecent = recentModule.default;
-const recentProps = { completedLessons: lessons.slice(0, 3), onOpenLesson: id => opened.push(id), fitToHeight: true };
+const recentProps = { rows: recentLessons(events, lessons.slice(0, 3)), onOpenLesson: id => opened.push(id), fitToHeight: true };
 let recentTree = ProgressRecent(recentProps);
 assert.ok(!nodes(recentTree).some(n => /^progress-recent-[^a]/.test(n.props.testID ?? "")), "nothing before the height is measured");
 recentTree.props.onLayout({ nativeEvent: { layout: { height: 90 } } }); cursor = 0;

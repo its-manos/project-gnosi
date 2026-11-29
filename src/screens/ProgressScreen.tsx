@@ -6,7 +6,7 @@ import { readingCategoriesWithLessons } from "../data/readingCatalogue";
 import type { LearningInsightsView } from "./LearningInsightsScreen";
 import AppBackground from "../components/AppBackground";
 import { MotionView } from "../components/HomeMotion";
-import ProgressRecent from "../components/ProgressRecent";
+import ProgressRecent, { useRecentLessons } from "../components/ProgressRecent";
 import ProgressReview from "../components/ProgressReview";
 import ProgressWeekStrip from "../components/ProgressWeekStrip";
 import ProgressWorlds from "../components/ProgressWorlds";
@@ -47,8 +47,12 @@ export default function ProgressScreen({
     const next = event.nativeEvent.layout.height;
     if (next > 0) setViewportHeight(previous => stableLayoutHeight(previous, next));
   };
+  const recent = useRecentLessons(completedLessons);
+  const showRecent = lessonProgressLoaded && recent.length >= 2;
   // Spare height goes between sections, capped, never into card padding.
-  const gap = <View pointerEvents="none" style={[styles.gap, (dense || scroll) && styles.gapDense]} />;
+  // When there are recent lessons, they get it first and the gaps stay tight.
+  const gap = <View pointerEvents="none" style={[styles.gap,
+    showRecent && !scroll && styles.gapTight, (dense || scroll) && styles.gapDense]} />;
 
   const content = <>
     <SyncStatus quiet />
@@ -81,9 +85,10 @@ export default function ProgressScreen({
       <ProgressReview dense={dense} onReview={onKnowledgeReview}
         onOpenMistakes={() => onOpenInsights("knowledge")} />
     </MotionView>
-    {gap}
-    {lessonProgressLoaded ? <ProgressRecent completedLessons={completedLessons}
-      onOpenLesson={onOpenLesson} fitToHeight={!scroll} /> : null}
+    {showRecent ? <>
+      {gap}
+      <ProgressRecent rows={recent} onOpenLesson={onOpenLesson} fitToHeight={!scroll} />
+    </> : null}
   </>;
 
   return (
@@ -113,6 +118,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 18, paddingTop: 12, paddingBottom: 18 },
   contentDense: { paddingTop: 8, paddingBottom: 14 },
   gap: { flexGrow: 1, minHeight: 16, maxHeight: 30 },
+  gapTight: { flexGrow: 0, minHeight: 18, maxHeight: 18 },
   gapDense: { flexGrow: 0, minHeight: 14, maxHeight: 14 },
   heading: { gap: 2 },
   title: { color: colors.text, fontSize: 24, lineHeight: 30, fontWeight: "900" },
