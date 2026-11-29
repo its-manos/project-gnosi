@@ -26,8 +26,13 @@ try {
 }
 
 const toolInput = input.tool_input ?? {};
-const filePath = toolInput.file_path;
+let filePath = toolInput.file_path;
 if (!filePath) process.exit(0);
+// On Windows, accept Git Bash (MSYS) style paths such as /c/Projects/... as C:/Projects/...
+if (process.platform === 'win32') {
+  const msys = /^\/([a-zA-Z])\/(.*)$/.exec(filePath);
+  if (msys) filePath = `${msys[1]}:/${msys[2]}`;
+}
 
 const projectDir = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
 const absolute = path.resolve(projectDir, filePath);
