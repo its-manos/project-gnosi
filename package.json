@@ -33,6 +33,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
+    "atlas:export": "node scripts/export-atlas-webp.cjs",
     "atlas:world:svg": "node scripts/generate-category-world-svg.mjs",
     "atlas:world:svg:check": "node scripts/generate-category-world-svg.mjs --check",
     "atlas:world:export": "node scripts/export-category-world-webp.cjs",
