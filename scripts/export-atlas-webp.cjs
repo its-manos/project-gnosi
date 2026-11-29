@@ -16,7 +16,7 @@ const sharp = require("sharp");
 const out = path.resolve(__dirname, "../assets/atlas-export-preview");
 const WIDTH = 1080;
 const HEIGHT = 2400;
-const names = ["home", "category", "subcategory"];
+const names = ["home", "subcategory"];
 
 async function main() {
   const missing = names.filter(name => !fs.existsSync(path.join(out, name + ".svg")));

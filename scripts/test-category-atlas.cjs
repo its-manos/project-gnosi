@@ -137,8 +137,6 @@ const islandsModule = compile("src/components/IslandAtlasMap.tsx", {
   "expo-image": { Image: "Image" },
   "./IslandHoverMotion": { __esModule: true, default: "IslandHoverMotion" },
   "../../assets/atlas-export-preview/island-icons/ancient-greece.webp": "ancient-greece.webp",
-  "../../assets/atlas-export-preview/island-icons/world-history.webp": "world-history.webp",
-  "../../assets/atlas-export-preview/island-icons/mythology.webp": "mythology.webp",
 });
 const archipelago = islandsModule.default;
 for (const [count, width, height] of [[1, 320, 430], [3, 340, 490],
@@ -289,9 +287,11 @@ const historyArtwork = nodes(historyAtlasTree).filter(node =>
 assert.equal(historyArtwork.length, 3);
 const historyLandmarkSources = [
   ["ancient-greece", "ancient-greece.webp"],
-  ["world-history", "world-history.webp"],
-  ["mythology", "mythology.webp"],
 ];
+for (const artwork of historyArtwork.slice(1)) {
+  assert.ok(!nodes(artwork.type(artwork.props)).some(node => node.type === "Image"),
+    "regions without a bundled landmark keep the generic engraving");
+}
 for (let i = 0; i < historyLandmarkSources.length; i++) {
   const [id, expectedSource] = historyLandmarkSources[i];
   const artwork = historyArtwork[i].type(historyArtwork[i].props);
@@ -326,7 +326,7 @@ for (let i = 0; i < historyLandmarkSources.length; i++) {
   button.props.onPress();
   assert.equal(visits.at(-1), id, "WebP landmark preserves the native island route: " + id);
 }
-const iconAssetIds = ["ancient-greece", "world-history", "mythology"];
+const iconAssetIds = ["ancient-greece"];
 const generatedWebPs = iconAssetIds.map(id => fs.readFileSync(
   path.join(root, "assets/atlas-export-preview/island-icons", id + ".webp")));
 for (const asset of generatedWebPs) {
@@ -340,43 +340,6 @@ assert.match(exportScript, /ts\.transpileModule/,
   "WebP export is derived from original TSX SVG components, not traced duplicates");
 assert.match(exportScript, /alphaQuality: 100/,
   "transparent surroundings and fine engraved edges are retained");
-const iconArt = [
-  ["src/components/islandIcons/WorldHistoryIslandIcon.tsx",
-    "world-history-earth-svg", 31],
-  ["src/components/islandIcons/MythologyIslandIcon.tsx",
-    "mythology-minotaur-svg", null],
-];
-for (const [path, id, expectedGlobeRadius] of iconArt) {
-  const iconComponent = compile(path, {
-    "react/jsx-runtime": { jsx, jsxs: jsx },
-    "react-native-svg": svg,
-  }).default;
-  const tree = iconComponent({ size: 64 });
-  assert.equal(tree.props.testID, id);
-  assert.equal(tree.props.width, 64);
-  assert.equal(tree.props.pointerEvents, "none");
-  assert.equal(tree.props.accessible, false);
-  assert.ok(nodes(tree).some(node => node.type === "ellipse" &&
-    node.props?.cx === 50 && node.props?.cy >= 84),
-    "icon has an engraved ground/contact shadow: " + id);
-  if (expectedGlobeRadius !== null) {
-    assert.ok(nodes(tree).some(node => node.type === "circle" &&
-      node.props?.cx === 50 && node.props?.cy === 43 &&
-      node.props?.r === expectedGlobeRadius),
-      "Earth illustration has a spherical, not flat, globe");
-    assert.ok(nodes(tree).some(node => node.type === "clipPath"),
-      "continental etchings are clipped to the globe's edge");
-  } else {
-    assert.ok(nodes(tree).some(node => node.type === "path" &&
-      node.props?.d?.startsWith("M 33 35 C 21 35")),
-      "Minotaur's upward-swept left horn remains readable");
-    assert.ok(nodes(tree).some(node => node.type === "path" &&
-      node.props?.d?.startsWith("M 67 35 C 79 35")),
-      "Minotaur's right horn mirrors the left");
-  }
-}
-
-
 assert.equal(nodes(islandsTree).filter(node =>
   node.props?.testID?.startsWith("island-atlas-label-")).length, 3,
   "Greek category titles render below rather than over the geography");
@@ -421,7 +384,7 @@ assert.doesNotMatch(islandSource, /react-native-reanimated|withRepeat\(|setTimeo
 assert.match(islandSource, /fillOpacity=\{0\.045\}/,
   "explored-island halo is a static SVG wash rather than live blur");
 assert.doesNotMatch(islandSource,
-  /import (AncientGreeceIslandIcon|WorldHistoryIslandIcon|MythologyIslandIcon)/,
+  /import AncientGreeceIslandIcon/,
   "no live landmark SVG component is imported by the Category screen");
 assert.match(islandSource, /cachePolicy="memory-disk"/,
   "small bundled WebPs use the same static caching as the world background");

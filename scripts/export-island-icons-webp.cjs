@@ -22,8 +22,6 @@ const dest = path.join(root, "assets/atlas-export-preview/island-icons");
 const SIZE = 256; // 68pt icon remains crisp at >3x without large textures.
 const ICONS = [
   ["ancient-greece", "src/components/islandIcons/AncientGreeceIslandIcon.tsx"],
-  ["world-history", "src/components/islandIcons/WorldHistoryIslandIcon.tsx"],
-  ["mythology", "src/components/islandIcons/MythologyIslandIcon.tsx"],
 ];
 
 const tags = {

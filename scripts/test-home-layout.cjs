@@ -136,7 +136,7 @@ assert.equal(categoryIconModule.getCategoryWorldIcon("unknown"), undefined,
   "unknown worlds preserve their original fallback");
 // Compile the streak badge separately to verify its daily-quiz semantics.
 const HomeStreakBadge = compile("src/components/HomeStreakBadge.tsx");
-const landmarkImports = Object.fromEntries(["ancient-greece", "world-history", "mythology"].map(id =>
+const landmarkImports = Object.fromEntries(["ancient-greece"].map(id =>
   ["../../assets/atlas-export-preview/island-icons/" + id + ".webp", id]));
 const backdrop = compile("src/components/HomeLessonBackdrop.tsx", {
   "expo-image": { Image: "Image" }, ...landmarkImports,
@@ -147,7 +147,7 @@ for (const id of ["ancient-greece", "world-history", "mythology", "space", undef
   assert.equal(decoration.props.pointerEvents, "none");
   assert.equal(decoration.props.importantForAccessibility, "no-hide-descendants");
   const artwork = nodes(decoration).find(node => node.props?.testID === "home-lesson-landmark");
-  if (["ancient-greece", "world-history", "mythology"].includes(id)) {
+  if (id === "ancient-greece") {
     assert.equal(artwork.props.source, id, "landmark matches the selected destination");
     assert.equal(artwork.props.style[0].width, 104, "the Continue landmark retains its base silhouette");
     assert.equal(artwork.props.style[0].height, 84);

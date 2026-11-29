@@ -6,8 +6,6 @@ on:
       - feat/category-island-atlas-v2
     paths:
       - src/components/islandIcons/AncientGreeceIslandIcon.tsx
-      - src/components/islandIcons/WorldHistoryIslandIcon.tsx
-      - src/components/islandIcons/MythologyIslandIcon.tsx
       - scripts/export-island-icons-webp.cjs
       - .github/workflows/build-category-island-icons.yml
   workflow_dispatch:
