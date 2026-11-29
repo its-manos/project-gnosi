@@ -60,30 +60,16 @@ assert.match(profile, /AppBackground/);
 assert.doesNotMatch(profile, /XpRules|xpExpanded|Πώς κερδίζω XP/,
   "Profile no longer includes the XP-help control.");
 const activity = read("src/screens/PlayerStatsScreen.tsx");
-assert.ok(activity.includes('<LearningActivityPanel todayKey={todayKey}'),
-  "Player activity history must remain accessible.");
-assert.ok(activity.includes('calculateDailyChallengeProgress(history, todayKey)'),
-  "Daily quiz history and streaks must use the existing calculator.");
-assert.ok(activity.includes('progress-daily-details'),
-  "Keep expandable daily challenge history and accuracy.");
-assert.ok(activity.includes('<LearningActivityPanel todayKey={todayKey} dashboard />'),
-  "The chart and weekly activity should precede the quiz details in Statistics.");
+assert.ok(activity.includes("<ActivityRhythm todayKey={todayKey}"),
+  "The lesson rhythm chart stays on the Activity page.");
+assert.ok(activity.includes("<ActivityDailyQuiz history={history}"),
+  "Daily quiz results stay on the Activity page.");
+assert.ok(read("src/components/ActivityDailyQuiz.tsx").includes("calculateDailyChallengeProgress(history, todayKey)"),
+  "Daily quiz numbers use the existing calculator.");
 assert.equal((activity.match(/title="Δραστηριότητα"/g) || []).length, 1,
-  "Statistics should declare the activity title only once in its shared header.");
-assert.doesNotMatch(activity, /Η δραστηριότητά σου/,
-  "The redundant activity heading must not return.");
-assert.doesNotMatch(activity, /metricsGrid|oldMetricsGrid/,
-  "Old oversized quiz KPI grid should not return.");
-assert.match(activity, /<MetricCard variant="streak"/,
-  "Compact quiz streak values use the shared metric surface, not the legacy grid.");
-assert.ok(activity.includes('stats.currentStreak') && activity.includes('stats.longestStreak') &&
-  activity.includes('stats.totalCorrectAnswers') && activity.includes('history.slice(0, 10)'),
-  "Expanded quiz details retain streaks, accuracy and history.");
-const activityPanel = read("src/components/LearningActivityPanel.tsx");
-assert.ok(activityPanel.includes('testID="activity-dashboard-metrics"') &&
-  activityPanel.includes('testID="activity-chart"') &&
-  activityPanel.includes('testID="activity-accuracy"'),
-  "Compact weekly metrics, the chart, and lesson accuracy all remain present.");
+  "The Activity page declares its title once, in its header.");
+assert.doesNotMatch(activity + read("src/components/ActivityDailyQuiz.tsx"), /currentStreak/,
+  "Home's flame owns the current daily-quiz streak.");
 assert.doesNotMatch(activity, /lessonScores|mastery\.count|completedLessons|totalLessonCount/,
   "Mastery and lesson completion belong in Progress / Learning Insights.");
 assert.ok(routes.includes('<PlayerStatsScreen onBack={() => app.setScreen("profile")} />'),

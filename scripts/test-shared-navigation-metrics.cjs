@@ -1,4 +1,4 @@
-/* Shared navigation and metric primitives preserve existing touch, sizing and motion contracts. */
+/* Shared navigation primitives preserve existing touch, sizing and motion contracts. */
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const { load } = require("./helpers/load-typescript.cjs");
@@ -13,7 +13,6 @@ const shared = {
     surface: "#151928", border: "#2B3044" } },
 };
 const NavigationTile = load("src/components/NavigationTile.tsx", shared).default;
-const MetricCard = load("src/components/MetricCard.tsx", shared).default;
 const callbacks = [];
 const settings = NavigationTile({
   title: "Εμπειρία μάθησης", subtitle: "Ήχος και κίνηση", icon: jsx("SparkleIcon", {}),
@@ -33,32 +32,10 @@ assert.equal(iconShell.props.style[2].backgroundColor, "#82C4C716");
 settings.props.onPress();
 assert.deepEqual(callbacks, ["settings"]);
 
-for (const [variant, minHeight, color] of [
-  ["profile", 85, "#192A3B"], ["dashboard", 62, "#20243C"],
-  ["streak", 83, "#151928"], ["standard", undefined, "#151928"],
-]) {
-  const card = MetricCard({ variant, children: "metric" });
-  assert.equal(card.type, "View", variant + " stays static without an entry delay");
-  assert.equal(card.props.style[1].minHeight, minHeight);
-  assert.equal(card.props.style[1].backgroundColor, color);
-  assert.equal(card.props.children, "metric");
-}
-const animated = MetricCard({ variant: "dashboard", entranceDelay: 145,
-  style: { opacity: 1 }, children: "summary" });
-assert.equal(animated.type, "MotionView", "Dashboard metric retains native entrance");
-assert.equal(animated.props.entranceDelay, 145);
-assert.equal(animated.props.style[1].minWidth, 88);
-assert.equal(animated.props.style[2].opacity, 1);
-
 const profile = fs.readFileSync("src/screens/ProfileScreen.tsx", "utf8");
 const settingsScreen = fs.readFileSync("src/screens/AccountScreen.tsx", "utf8");
-const activity = fs.readFileSync("src/components/LearningActivityPanel.tsx", "utf8");
-const stats = fs.readFileSync("src/screens/PlayerStatsScreen.tsx", "utf8");
 assert.doesNotMatch(profile, /testID="profile-summary"|quizStats.currentStreak/);
 assert.match(profile, /<ProfileClassPath level=\{profile.level\}/, "Profile shows when the next class opens");
 assert.match(settingsScreen, /<NavigationTile key=\{id\} title=\{title\}/);
 assert.match(settingsScreen, /onPress=\{\(\) => openSection\(id\)\}/);
-assert.match(activity, /<MetricCard variant="dashboard" entranceDelay=\{80 \+ index \* 65\}/);
-assert.match(activity, /<MetricCard variant="standard"/);
-assert.equal((stats.match(/<MetricCard variant="streak"/g) || []).length, 2);
-console.log("Shared navigation and metric cards passed: touch targets, entry animations, visual variants and unchanged screen actions.");
+console.log("Shared navigation tiles passed: touch targets, entry animations and unchanged screen actions.");

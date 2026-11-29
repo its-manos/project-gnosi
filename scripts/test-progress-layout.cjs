@@ -53,7 +53,6 @@ const common = {
   "./worldIcons/categoryIconMap": { getCategoryWorldIcon: id => id === "history" ? "HistoryArt" : undefined },
   "react-native-svg": { __esModule: true, default: "Svg", Circle: "Circle", Path: "Path" },
   "../components/SyncStatus": { __esModule: true, default: "SyncStatus" },
-  "../components/LearningActivityPanel": { CategoryProgress: "Categories" },
   "../hooks/useMistakesModel": { useMistakesModel: () => ({ model: knowledge, ready: knowledgeReady }) },
   "../hooks/useAthensDate": { useAthensDate: () => today },
   "../state/LearningSession": { useLearningDataSnapshot: () => learning, useDailyDataSnapshot: () => daily },

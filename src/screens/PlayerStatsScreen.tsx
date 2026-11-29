@@ -1,188 +1,93 @@
-import { stableLayoutHeight } from "../utils/screenLayout";
-import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, AppState, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
-import { useDailySnapshot } from "../state/LearningSession";
+import { stableLayoutHeight, availableScreenHeight } from "../utils/screenLayout";
+import { useMemo, useState } from "react";
+import { ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import { useDailyDataSnapshot, useLearningDataSnapshot } from "../state/LearningSession";
+import { useAthensDate } from "../hooks/useAthensDate";
 import { dailyHistory } from "../utils/dailySyncDocument";
 import { getAthensDateKey } from "../utils/dailyChallenge";
-import { calculateDailyChallengeProgress } from "../utils/progressStats";
-import LearningActivityPanel from "../components/LearningActivityPanel";
-import MetricCard from "../components/MetricCard";
+import { activitySummary } from "../utils/learningActivity";
+import { activityLayout } from "../utils/profilePagesLayout";
 import AppBackground from "../components/AppBackground";
-import ProgressTrack from "../components/ProgressTrack";
-import ProfileSectionHeader, { profileSectionLayout } from "../components/ProfileSectionHeader";
-import { MotionPressable, MotionView } from "../components/HomeMotion";
-import { colors } from "../theme";
+import ActivityRhythm, { PageStats, type PageStat } from "../components/ActivityRhythm";
+import ActivityDailyQuiz from "../components/ActivityDailyQuiz";
+import ProfilePageHeader, { profilePageLayout } from "../components/ProfilePageHeader";
+import { MotionView } from "../components/HomeMotion";
 
-function formatDate(dateKey: string): string {
-  const date = new Date(dateKey + "T12:00:00Z");
-  return new Intl.DateTimeFormat("el-GR", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "Europe/Athens",
-  }).format(date);
+function lessonDaysCaption(ready: boolean, days: number) {
+  if (!ready) return "Φόρτωση δραστηριότητας…";
+  if (!days) return "Κάθε ημέρα που μαθαίνεις φαίνεται εδώ.";
+  return days === 1 ? "1 ημέρα μάθησης συνολικά" : days + " ημέρες μάθησης συνολικά";
 }
 
+/**
+ * How the learner has been learning: this week's lessons, the rhythm of the
+ * last days or weeks, and the daily quiz. Progress owns the week's ticks and
+ * the worlds; Home owns the daily-quiz streak.
+ */
 export default function PlayerStatsScreen({ onBack }: { onBack: () => void }) {
-  const daily = useDailySnapshot();
-  const [dailyExpanded, setDailyExpanded] = useState(false);
+  const learning = useLearningDataSnapshot();
+  const daily = useDailyDataSnapshot();
+  const todayKey = useAthensDate();
+  const { height: windowHeight, width, fontScale } = useWindowDimensions();
   const [viewportHeight, setViewportHeight] = useState(0);
-  const [contentHeight, setContentHeight] = useState(0);
-  const { width, fontScale } = useWindowDimensions();
-  // Align sections from the top. Only enable scrolling when content actually
-  // exceeds the safe-area viewport or accessibility sizing needs it.
-  const allowScroll = dailyExpanded || width < 350 || fontScale > 1.2 ||
-    (viewportHeight > 0 && contentHeight > viewportHeight + 1);
+  const { dense, scroll } = activityLayout(availableScreenHeight(viewportHeight, windowHeight), fontScale, width);
   const history = useMemo(() => dailyHistory(daily.doc), [daily.doc]);
-  const historyLoaded = daily.ready;
-  const [todayKey, setTodayKey] = useState(() => getAthensDateKey());
+  const summary = useMemo(() => activitySummary(learning.activity, learning.backup.completedIds,
+    history.map(row => row.dateKey), todayKey, [
+      ...Object.values(learning.weeklyReviews ?? {}).map(answer => getAthensDateKey(new Date(answer.at))),
+      ...Object.values(learning.knowledgeReviews ?? {}).flatMap(dates => Object.keys(dates)),
+    ]), [learning.activity, learning.backup.completedIds, learning.weeklyReviews, learning.knowledgeReviews, history, todayKey]);
+  const week: PageStat[] = [
+    { value: String(summary.firstThisWeek), label: "νέα μαθήματα", detail: "από τη Δευτέρα",
+      quiet: !summary.firstThisWeek, testID: "activity-new" },
+    { value: String(summary.replaysThisWeek), label: "επαναλήψεις", detail: "από τη Δευτέρα",
+      quiet: !summary.replaysThisWeek, testID: "activity-replays" },
+    { value: summary.accuracy === null ? "—" : summary.accuracy + "%", label: "ακρίβεια",
+      detail: summary.questions ? summary.correct + " από " + summary.questions + " σωστές" : "στα μαθήματα",
+      quiet: summary.accuracy === null, testID: "activity-accuracy" },
+  ];
+  // Spare height goes between sections, capped; the daily rows take the rest.
+  // With no daily results there are no rows to fill it, so the gaps grow instead.
+  const grow = daily.ready && !history.length && !scroll;
+  const gap = <View pointerEvents="none" style={[styles.gap, grow && styles.gapGrow, (dense || scroll) && styles.gapDense]} />;
 
-  useEffect(() => {
-    const refreshDate = () => setTodayKey(getAthensDateKey());
-    const subscription = AppState.addEventListener("change", (state) => {
-      if (state === "active") refreshDate();
-    });
-    const interval = setInterval(refreshDate, 60_000);
-    return () => {
-      subscription.remove();
-      clearInterval(interval);
-    };
-  }, []);
-
-  const stats = useMemo(
-    () => calculateDailyChallengeProgress(history, todayKey),
-    [history, todayKey],
-  );
-  const pageHeader = <ProfileSectionHeader title="Δραστηριότητα"
-    actionLabel="‹ Προφίλ" actionAccessibilityLabel="Πίσω στο προφίλ"
-    onAction={onBack} />;
+  const content = <>
+    <ProfilePageHeader title="Δραστηριότητα" caption={lessonDaysCaption(learning.ready, summary.activeDays)}
+      backAccessibilityLabel="Πίσω στο προφίλ" onBack={onBack} />
+    {gap}
+    <PageStats testID="activity-week" stats={week} delay={60} />
+    {gap}
+    <MotionView entranceDelay={100}>
+      <ActivityRhythm todayKey={todayKey} dense={dense} />
+    </MotionView>
+    {gap}
+    <ActivityDailyQuiz history={history} ready={daily.ready} todayKey={todayKey} fitToHeight={!scroll} />
+  </>;
 
   return (
-    <View style={styles.screen} testID="player-stats-screen" onLayout={event => { const next = event.nativeEvent.layout.height; if (next > 0) setViewportHeight(previous => stableLayoutHeight(previous, next)); }}>
+    <View style={styles.screen} testID="player-stats-screen" onLayout={event => {
+      const next = event.nativeEvent.layout.height;
+      if (next > 0) setViewportHeight(previous => stableLayoutHeight(previous, next));
+    }}>
       <AppBackground />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}
-        bounces={false} overScrollMode="never" scrollEnabled={allowScroll}
-        onContentSizeChange={(_, next) => setContentHeight(previous => stableLayoutHeight(previous, next))}
-        testID={allowScroll ? "stats-accessibility-scroll" : "stats-fixed-dashboard"}>
-        {pageHeader}
-
-        <MotionView entranceDelay={65} testID="activity-overview">
-          <LearningActivityPanel todayKey={todayKey} dashboard />
-        </MotionView>
-
-        <MotionView entranceDelay={115} testID="progress-daily">
-          <MotionPressable
-            style={styles.disclosure} pressScale={0.985}
-            accessibilityRole="button"
-            accessibilityState={{ expanded: dailyExpanded }}
-            onPress={() => setDailyExpanded(value => !value)}
-          >
-            <View style={styles.accountCopy}>
-              <Text style={styles.accountTitle}>Καθημερινά quiz</Text>
-              <Text style={styles.muted}>
-                {historyLoaded
-                  ? stats.completedChallenges + " ολοκληρωμένα · " + stats.totalPoints.toLocaleString("el-GR") + " πόντοι"
-                  : "Φόρτωση στατιστικών…"}
-              </Text>
-            </View>
-            <Text style={styles.chevron} accessible={false}>{dailyExpanded ? "−" : "+"}</Text>
-          </MotionPressable>
-          {dailyExpanded ? (
-            <View testID="progress-daily-details" style={styles.dailyDetails}>
-              {!historyLoaded ? (
-                <View style={styles.loadingCard}>
-                  <ActivityIndicator color={colors.accentLight} />
-                  <Text style={styles.muted}>Φόρτωση στατιστικών…</Text>
-                </View>
-              ) : (
-                <>
-                  <View style={styles.streakRow}>
-                    <MetricCard variant="streak">
-                      <Text style={styles.metricLabel}>ΤΡΕΧΟΝ ΣΕΡΙ QUIZ</Text>
-                      <Text style={styles.streakValue}>{stats.currentStreak}<Text style={styles.streakUnit}> ημέρες</Text></Text>
-                    </MetricCard>
-                    <MetricCard variant="streak">
-                      <Text style={styles.metricLabel}>ΜΕΓΑΛΥΤΕΡΟ ΣΕΡΙ</Text>
-                      <Text style={styles.streakValue}>{stats.longestStreak}<Text style={styles.streakUnit}> ημέρες</Text></Text>
-                    </MetricCard>
-                  </View>
-
-                  <View style={styles.accuracyCard}>
-                    <View style={styles.accuracyHeader}>
-                      <View style={styles.accuracyCopy}>
-                        <Text style={styles.metricLabel}>ΑΚΡΙΒΕΙΑ QUIZ</Text>
-                        <Text style={styles.accuracyValue}>{stats.totalAnswers ? stats.accuracyPercent + "%" : "—"}</Text>
-                      </View>
-                      <Text style={styles.accuracyCount}>{stats.totalCorrectAnswers} / {stats.totalAnswers} σωστές</Text>
-                    </View>
-                    <ProgressTrack variant="accuracy">
-                      <View style={[styles.trackFill, { width: stats.accuracyPercent + "%" }]} />
-                    </ProgressTrack>
-                  </View>
-
-                  <Text style={styles.sectionTitle}>Πρόσφατες προκλήσεις</Text>
-                  {history.length === 0 ? (
-                    <View style={styles.emptyCard}>
-                      <Text style={styles.emptyTitle}>Η πρώτη σου πρόκληση σε περιμένει</Text>
-                    </View>
-                  ) : (
-                    <View style={styles.historyList}>
-                      {history.slice(0, 10).map((entry) => (
-                        <View key={entry.dateKey} style={styles.historyRow}>
-                          <View style={styles.historyDateBlock}>
-                            <Text style={styles.historyDate}>{formatDate(entry.dateKey)}</Text>
-                            <Text style={styles.historySubtext}>{entry.correctCount} / 7 σωστές απαντήσεις</Text>
-                          </View>
-                          <View style={styles.historyScoreBlock}>
-                            <Text style={styles.historyScore}>{entry.score}</Text>
-                            <Text style={styles.historyScoreMeta}>πόντοι</Text>
-                          </View>
-                        </View>
-                      ))}
-                    </View>
-                  )}
-                </>
-              )}
-            </View>
-          ) : null}
-        </MotionView>
-      </ScrollView>
+      {scroll ? <ScrollView testID="stats-accessibility-scroll" style={styles.fill}
+        contentContainerStyle={[styles.content, dense && styles.contentDense]} showsVerticalScrollIndicator={false}>
+        {content}
+      </ScrollView> : <View testID="stats-fixed-dashboard" style={[styles.fill, styles.content, dense && styles.contentDense]}>
+        {content}
+      </View>}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, minHeight: 0, backgroundColor: "#101827" },
-  content: { width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: profileSectionLayout.horizontal, paddingTop: profileSectionLayout.top, paddingBottom: 18, gap: profileSectionLayout.below },
-  title: { color: colors.text, fontSize: 22, lineHeight: 29, fontWeight: "900" },
-  intro: { color: colors.textBody, fontSize: 12, lineHeight: 19 },
-  disclosure: { flexDirection: "row", alignItems: "center", minHeight: 55, paddingHorizontal: 13, paddingVertical: 7, backgroundColor: "#20243C", borderWidth: 1, borderColor: "#484360", borderRadius: 18 },
-
-  accountCopy: { flex: 1, gap: 4, paddingRight: 10 },
-  accountTitle: { color: colors.text, fontSize: 15, lineHeight: 21, fontWeight: "800" },
-  chevron: { color: colors.accentLight, fontSize: 25, fontWeight: "500", paddingHorizontal: 5 },
-  muted: { color: colors.textMuted, fontSize: 12, lineHeight: 19 },
-  dailyDetails: { paddingTop: 10, paddingBottom: 12 },
-  streakRow: { flexDirection: "row", gap: 9 },
-  metricLabel: { color: colors.textMuted, fontSize: 10, lineHeight: 15, fontWeight: "900", letterSpacing: 0.45 },
-  streakValue: { color: colors.accentLight, fontSize: 26, lineHeight: 34, fontWeight: "900", fontVariant: ["tabular-nums"] },
-  streakUnit: { color: colors.textMuted, fontSize: 11, fontWeight: "600" },
-  loadingCard: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 11, padding: 24, backgroundColor: colors.surface, borderRadius: 17 },
-  accuracyCard: { marginTop: 10, padding: 15, backgroundColor: colors.surfaceSoft, borderRadius: 16, borderWidth: 1, borderColor: colors.border },
-  accuracyHeader: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: 10 },
-  accuracyCopy: { flex: 1 },
-  accuracyValue: { color: colors.text, fontSize: 27, lineHeight: 34, fontWeight: "900", marginTop: 3 },
-  accuracyCount: { color: colors.textBody, fontSize: 11, textAlign: "right", marginBottom: 6, flexShrink: 1 },
-  trackFill: { height: "100%", backgroundColor: colors.accent, borderRadius: 20 },
-  sectionTitle: { color: colors.text, fontSize: 17, lineHeight: 24, fontWeight: "900", marginTop: 19, marginBottom: 10 },
-  emptyCard: { padding: 18, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 16 },
-  emptyTitle: { color: colors.text, fontSize: 15, fontWeight: "800" },
-  historyList: { borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, borderRadius: 16, overflow: "hidden" },
-  historyRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 15, paddingVertical: 12, borderBottomColor: colors.border, borderBottomWidth: 1 },
-  historyDateBlock: { flex: 1, paddingRight: 12 },
-  historyDate: { color: colors.text, fontSize: 13, fontWeight: "800", textTransform: "capitalize" },
-  historySubtext: { color: colors.textMuted, fontSize: 11, marginTop: 4 },
-  historyScoreBlock: { alignItems: "flex-end", minWidth: 54 },
-  historyScore: { color: colors.accentLight, fontSize: 20, fontWeight: "900" },
-  historyScoreMeta: { color: colors.textMuted, fontSize: 10 },
+  screen: { flex: 1, minHeight: 0, width: "100%", maxWidth: 720, alignSelf: "center",
+    backgroundColor: "#101827", overflow: "hidden" },
+  fill: { flex: 1, minHeight: 0 },
+  content: { paddingHorizontal: profilePageLayout.horizontal, paddingTop: profilePageLayout.top,
+    paddingBottom: profilePageLayout.bottom },
+  contentDense: { paddingTop: 8, paddingBottom: 14 },
+  gap: { flexGrow: 0, minHeight: 18, maxHeight: 18 },
+  gapGrow: { flexGrow: 1, maxHeight: 34 },
+  gapDense: { minHeight: 14, maxHeight: 14 },
 });
