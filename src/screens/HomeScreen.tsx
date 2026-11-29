@@ -8,6 +8,7 @@ import Svg, { Circle } from "react-native-svg";
 import type { Category, Lesson, Subcategory } from "../data/lessons";
 import { DAILY_CHALLENGE_SIZE } from "../data/questions";
 import { REWARD_RULES } from "../gamification/rules";
+import { QUICK_QUIZ_SIZE } from "../quiz/quickQuiz";
 import { useKnowledgeProfile } from "../hooks/useKnowledgeProfile";
 import { useAthensDate } from "../hooks/useAthensDate";
 import { useDailySnapshot, useLearningSession } from "../state/LearningSession";
@@ -20,6 +21,7 @@ import HomeAtlasBackground from "../components/HomeAtlasBackground";
 import HomeLessonBackdrop from "../components/HomeLessonBackdrop";
 import HomeStreakBadge from "../components/HomeStreakBadge";
 import MiniGameIcon from "../components/MiniGameIcons";
+import { DailyQuizMark, QuickQuizMark } from "../components/QuizCardIcons";
 import { HomeGreeting, NextDailyCountdown } from "../components/HomeClockText";
 
 type Props = {
@@ -38,6 +40,8 @@ type Props = {
   onOpenHangman: () => void;
   onOpenPvp: () => void;
   quickQuizInProgress?: boolean;
+  /** Answers given in the unfinished Quick Quiz round, if any. */
+  quickQuizAnswered?: number;
   onOpenProfile?: () => void;
   /** Titles of the topics the Quick Quiz draws from, in preference order. */
   quickQuizTopics?: readonly string[];
@@ -62,7 +66,7 @@ export default function HomeScreen({
   categories, subcategories, featuredLesson, progressLoaded,
   inProgressLesson, inProgressAnsweredCount, inProgressQuestionCount,
   onResumeLesson, onOpenCategory, onOpenLesson, onStartDailyChallenge,
-  onOpenQuickQuiz, onOpenHangman, onOpenPvp, quickQuizInProgress, onOpenProfile, worldProgress, quickQuizTopics,
+  onOpenQuickQuiz, onOpenHangman, onOpenPvp, quickQuizInProgress, onOpenProfile, worldProgress, quickQuizTopics, quickQuizAnswered = 0,
 }: Props) {
   const { profile, ready: profileReady } = useKnowledgeProfile();
   const daily = useDailySnapshot();
@@ -100,6 +104,7 @@ export default function HomeScreen({
     () => calculateDailyChallengeProgress(dailyHistory(daily.doc), today).currentStreak,
     [daily.doc, today],
   );
+  const quickAnswered = quickQuizInProgress ? Math.max(0, Math.min(QUICK_QUIZ_SIZE, quickQuizAnswered)) : 0;
   const todayRecord = daily.doc.days[today]?.record;
   const todayCompleted = todayRecord?.completed === true;
   // The daily quiz stores one answer per completed question, including wrong
@@ -238,9 +243,8 @@ export default function HomeScreen({
               + (todayCompleted ? "" : ". Έως " + DAILY_MAX_XP + " XP")
             : "Καθημερινό κουίζ, φόρτωση προόδου"}
           onPress={onStartDailyChallenge}>
-          <View pointerEvents="none" accessible={false} style={[styles.actionHalo, styles.quizHalo]} />
           <View style={styles.quizTop}>
-            <Text style={styles.actionIcon}>✦</Text>
+            <DailyQuizMark />
             {todayCompleted
               ? <Text testID="home-daily-done" accessible={false} style={styles.quizAnswered}>✓</Text>
               : <Text testID="home-daily-reward" accessible={false} style={styles.dailyReward}
@@ -262,19 +266,27 @@ export default function HomeScreen({
           </View>
         </MotionPressable>
         <MotionPressable testID="home-quick-quiz" style={({ pressed }) => [styles.actionCard, styles.quickQuizCard, compact && styles.compactActionCard, tight && styles.tightActionCard, pressed && styles.pressed]}
-          accessibilityRole="button" accessibilityLabel={quickQuizInProgress ? "Συνέχισε το γρήγορο κουίζ" : "Γρήγορο κουίζ, 5 ερωτήσεις"
+          accessibilityRole="button" accessibilityLabel={quickQuizInProgress
+            ? "Συνέχισε το γρήγορο κουίζ, " + quickAnswered + " από " + QUICK_QUIZ_SIZE + " ερωτήσεις"
+            : "Γρήγορο κουίζ, " + QUICK_QUIZ_SIZE + " ερωτήσεις"
             + (quickQuizTopics?.length ? ". Με έμφαση σε: " + quickQuizTopics.join(", ") : "")}
           onPress={onOpenQuickQuiz}>
-          <View pointerEvents="none" accessible={false} style={[styles.actionHalo, styles.quickQuizHalo]} />
           <View style={styles.quizTop}>
-            <Text style={[styles.actionIcon, styles.quickQuizIcon]}>ϟ</Text>
-            <Text accessible={false} style={styles.quickQuizCue} numberOfLines={1}>{quickQuizInProgress ? "σε εξέλιξη" : "5 ερωτήσεις"}</Text>
+            <QuickQuizMark />
+            <Text accessible={false} style={styles.quickQuizCue} numberOfLines={1}>
+              {quickQuizInProgress ? quickAnswered + "/" + QUICK_QUIZ_SIZE : QUICK_QUIZ_SIZE + " ερωτήσεις"}</Text>
           </View>
           <View style={[styles.actionLabels, tight && styles.tightActionLabels]}>
             <Text style={styles.actionTitle}>Γρήγορο Κουίζ</Text>
             <Text testID="home-quick-topics" style={styles.actionMeta} numberOfLines={1}>
               {quickQuizInProgress ? "Συνέχισε τον γύρο" : quickQuizTopics?.length ? topicSummary(quickQuizTopics) : "Από όλα τα θέματα"}
             </Text>
+          </View>
+          {/* Same segment bar as the daily card, so both cards share one rhythm. */}
+          <View style={styles.dailySegments} pointerEvents="none" accessible={false}>
+            {Array.from({ length: QUICK_QUIZ_SIZE }, (_, index) => <View key={index}
+              testID={index < quickAnswered ? "home-quick-segment-filled" : "home-quick-segment-empty"}
+              style={[styles.dailySegment, styles.quickSegment, index < quickAnswered && styles.quickSegmentFilled]} />)}
           </View>
         </MotionPressable>
       </MotionView>
@@ -391,7 +403,7 @@ const styles = StyleSheet.create({
   tightHeroTitle: { fontSize: 18, lineHeight: 23 },
   compactActionCard: { minHeight: 90, padding: 10, gap: 4 },
   tightActionCard: { minHeight: 80, padding: 8, gap: 2 },
-  tightSectionTitle: { fontSize: 16, lineHeight: 20 },
+  tightSectionTitle: { fontSize: 15, lineHeight: 20 },
   topBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 62 },
   brand: { flex: 1, minWidth: 0, gap: 1, paddingRight: 10 },
   logo: { color: colors.accentLight, fontSize: 19, lineHeight: 25, fontWeight: "900", letterSpacing: 2.4 },
@@ -432,27 +444,24 @@ const styles = StyleSheet.create({
   actionLabels: { gap: 4 },
   tightActionLabels: { gap: 2 },
   quizCard: { backgroundColor: "#201D30", borderColor: "#514463" },
-  actionHalo: { position: "absolute", width: 88, height: 88, borderRadius: 44, right: -37, top: -44 },
-  quizHalo: { backgroundColor: "rgba(177,165,255,0.07)" },
-  quickQuizHalo: { backgroundColor: "rgba(108,224,182,0.06)" },
   // Full-width segment bar under the caption: one segment per question.
   dailySegments: { flexDirection: "row", gap: 3 },
   dailySegment: { flex: 1, height: 4, borderRadius: 2, backgroundColor: "#4A405D" },
   dailySegmentFilled: { backgroundColor: colors.accentLight },
+  quickSegment: { backgroundColor: "#2F5249" },
+  quickSegmentFilled: { backgroundColor: "#6CE0B6" },
   quizTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   quizAnswered: { color: colors.accentLight, fontSize: 18, lineHeight: 26,
     fontWeight: "900", letterSpacing: -0.6, fontVariant: ["tabular-nums"] },
   quickQuizCard: { backgroundColor: "#192B2A", borderColor: "#395D54" },
-  actionIcon: { color: colors.accentLight, fontSize: 23, lineHeight: 26 },
   quickQuizCue: { flexShrink: 1, marginLeft: 8, color: "#6CE0B6", fontSize: 12, lineHeight: 26, fontWeight: "800" },
   dailyReward: { flexShrink: 1, color: colors.accentLight, fontSize: 12, lineHeight: 26, fontWeight: "800" },
-  quickQuizIcon: { color: "#6CE0B6" },
   actionTitle: { color: colors.text, fontSize: 14, lineHeight: 19, fontWeight: "800" },
   actionMeta: { color: colors.textMuted, fontSize: 11, lineHeight: 15 },
   worlds: { gap: 4, paddingTop: 0 },
   sectionRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   sectionRule: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: "rgba(177,165,255,0.32)" },
-  sectionTitle: { color: colors.text, fontSize: 18, lineHeight: 24, fontWeight: "800" },
+  sectionTitle: { color: colors.text, fontSize: 16, lineHeight: 22, fontWeight: "800" },
   categoryGrid: { flexDirection: "row", flexWrap: "wrap", rowGap: 8 },
   // No card chrome: each world is a ringed node sitting on the Atlas.
   category: { minHeight: 44, alignItems: "center", gap: 6, paddingHorizontal: 2 },

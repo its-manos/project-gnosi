@@ -178,6 +178,7 @@ const home = compile("src/screens/HomeScreen.tsx", {
   "../components/HomeStreakBadge": { __esModule: true, default: HomeStreakBadge },
   "../components/HomeClockText": { HomeGreeting: "HomeGreeting", NextDailyCountdown: "NextDailyCountdown" },
   "../components/MiniGameIcons": { __esModule: true, default: "MiniGameIcon" },
+  "../components/QuizCardIcons": { DailyQuizMark: "DailyQuizMark", QuickQuizMark: "QuickQuizMark" },
   "../components/HomeMotion": {
     MotionView: "View", MotionPressable: "Pressable", MotionIcon: "View",
     MotionCounter: "Text", MotionXpCircle: "circle", MotionShimmer: "Shimmer", MotionBarFill: "BarFill",
@@ -185,6 +186,7 @@ const home = compile("src/screens/HomeScreen.tsx", {
     MotionQuizGlyph: "QuizGlyph", MotionCtaArrow: "CtaArrow",
   },
   "../data/questions": { DAILY_CHALLENGE_SIZE: 7 },
+  "../quiz/quickQuiz": { QUICK_QUIZ_SIZE: 5 },
   "../gamification/rules": { REWARD_RULES: { lesson: 60, dailyCorrect: 5, daily: 20, perfectDaily: 10 } },
   "../hooks/usePlayerAvatar": { usePlayerAvatar: () => ({ ready: avatarReady, variant: avatarVariant }) },
   "../components/PlayerCharacter": { __esModule: true, default: "PlayerCharacter" },
@@ -473,6 +475,14 @@ assert.equal(textById("home-world-progress-nature", progressTree), undefined, "a
 assert.equal(textById("home-world-progress-history", home({ ...props, worldProgress, progressLoaded: false })), undefined,
   "no zero counts flash before progress loads");
 
+// Quick Quiz shares the daily card's segment bar and shows a round in progress.
+const quickIdle = home(props);
+assert.equal(nodes(quickIdle).filter(node => node.props?.testID === "home-quick-segment-empty").length, 5);
+const quickTree = home({ ...props, quickQuizInProgress: true, quickQuizAnswered: 2 });
+assert.equal(nodes(quickTree).filter(node => node.props?.testID === "home-quick-segment-filled").length, 2);
+assert.match(textById("home-quick-quiz", quickTree).props.accessibilityLabel, /2 από 5/);
+assert.equal(nodes(home({ ...props, quickQuizInProgress: false, quickQuizAnswered: 4 }))
+  .filter(node => node.props?.testID === "home-quick-segment-filled").length, 0, "a finished round shows no stale progress");
 // Mini games use faceted artwork, delivered like the world icons.
 for (const [tile, game] of [["home-hangman", "hangman"], ["home-pvp", "friends"]]) {
   assert.equal(nodes(textById(tile)).find(node => node.type === "MiniGameIcon").props.game, game, tile + " shows its artwork");

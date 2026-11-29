@@ -404,6 +404,8 @@ export default function AppNavigator() {
           onOpenQuickQuiz={() => app.setScreen("quick-quiz")}
           onOpenPvp={() => app.setScreen("pvp")}
           quickQuizInProgress={Boolean(quickQuiz.progress?.round && !quickQuiz.progress.round.completed)}
+          quickQuizAnswered={quickQuiz.progress?.round && !quickQuiz.progress.round.completed
+            ? Object.keys(quickQuiz.progress.round.answers).length : 0}
           onOpenProfile={() => openProfile("home")}
           categories={readingCategories}
           subcategories={readingSubcategories}
