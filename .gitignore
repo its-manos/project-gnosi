@@ -42,3 +42,10 @@ yarn-error.*
 
 # Local Supabase CLI state
 supabase/.temp/
+
+# Local AWS profile folder (never commit)
+.aws/
+
+# Claude Code: personal settings and hook state
+.claude/settings.local.json
+.claude/.state/

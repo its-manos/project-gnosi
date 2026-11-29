@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(npm run typecheck)",
+      "Bash(npm run --silent typecheck)",
+      "Bash(npm run validate:content)",
+      "Bash(npm run --silent validate:content)",
+      "Bash(npm run content:index*)",
+      "Bash(npm run --silent content:index*)",
+      "Bash(npm run beta:check:config)",
+      "Bash(npm run quiz:check)",
+      "Bash(npm run hangman:check)",
+      "Bash(npm run atlas:world:check)",
+      "Bash(npm run atlas:world:svg:check)",
+      "Bash(npm run atlas:islands:check)",
+      "Bash(npm run images:commons:status)",
+      "Bash(npm run images:commons:verify)",
+      "Bash(npm run test:*)",
+      "Bash(npm ci)",
+      "Bash(node scripts/test-*)",
+      "Bash(node scripts/validate-content.cjs*)",
+      "Bash(node scripts/reading-index.cjs*)",
+      "Bash(node scripts/render-lesson-review.cjs*)",
+      "Bash(npx tsc --noEmit*)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git show*)",
+      "Bash(git branch*)",
+      "mcp__supabase__list_tables",
+      "mcp__supabase__list_extensions",
+      "mcp__supabase__list_migrations",
+      "mcp__supabase__get_advisors",
+      "mcp__supabase__get_logs",
+      "mcp__supabase__search_docs",
+      "mcp__supabase__generate_typescript_types"
+    ],
+    "ask": [
+      "Bash(npx eas-cli*)",
+      "Bash(npx eas*)",
+      "Bash(eas *)",
+      "Bash(npm run beta:android*)",
+      "Bash(npm run beta:ios*)",
+      "Bash(npm run beta:update*)",
+      "Bash(npm run beta:updates:setup*)",
+      "Bash(npm run images:commons:bundle*)",
+      "Bash(npm install*)",
+      "Bash(npm i *)",
+      "Bash(npx expo install*)",
+      "Bash(git push*)",
+      "Bash(git reset --hard*)",
+      "Bash(git clean*)",
+      "mcp__supabase__execute_sql",
+      "mcp__supabase__apply_migration",
+      "mcp__supabase__deploy_edge_function",
+      "mcp__supabase__create_branch",
+      "mcp__supabase__merge_branch",
+      "mcp__supabase__reset_branch",
+      "mcp__supabase__rebase_branch",
+      "mcp__supabase__delete_branch"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./.aws/**)",
+      "Read(./**/*.jks)",
+      "Read(./**/*.p8)",
+      "Read(./**/*.p12)",
+      "Read(./**/*.key)",
+      "Read(./**/*.pem)",
+      "Edit(./.env)",
+      "Edit(./.env.*)",
+      "Edit(./.aws/**)",
+      "Bash(cat .env*)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push origin main*)",
+      "Bash(git push origin HEAD:main*)"
+    ]
+  },
+  "enabledMcpjsonServers": ["supabase"],
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|MultiEdit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-protected-files.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/typecheck-on-stop.mjs\"",
+            "timeout": 180
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -64,9 +64,11 @@ docs/                            Curriculum briefs and current project guides
 content/archive/                 Retired reading and historical editorial references
 ~~~
 
-## Local setup (Ubuntu / Linux)
+## Local setup (Linux or Windows)
 
 Install Git, npm and a Node.js 22 release compatible with Expo SDK 58 (Node 22.13 or newer is the baseline documented for this project). Use an Android phone with the compatible Expo Go app, or an Android SDK/emulator if testing on the computer. On Linux, test iOS through Expo Go on a physical iPhone; a local iOS simulator/native build requires macOS.
+
+On Windows, run the same commands in Git Bash (installed with Git for Windows). The regression loop under **Running checks** is a bash loop, so use Git Bash or WSL for it, not PowerShell.
 
 ~~~bash
 git clone https://github.com/its-manos/project-gnosi.git
@@ -172,3 +174,7 @@ For iOS distribution, **npm run beta:ios** and the EAS submit workflow require A
 5. Review **git diff --check**, confirm no secrets or generated outputs are staged, and open a PR. Merge only after review and release acceptance.
 
 Known release gates: real Android/iOS image loading and zoom, external-account signup emails, offline/reconnect transitions, cross-device identity isolation and EAS Update on an installed APK.
+
+## Working with Claude Code
+
+Project rules for Claude Code live in **CLAUDE.md**. Shared permissions, hooks and the read-only Supabase connection are in **.claude/settings.json** and **.mcp.json**; personal overrides go in the ignored **.claude/settings.local.json**. The hooks in **.claude/hooks/** are Node scripts, so they run the same on Windows, Linux and in cloud sessions. They block edits to applied migrations, fixtures, environment files and release-sensitive **app.json** fields, and run the TypeScript check when a turn changed **.ts**/**.tsx** files.
