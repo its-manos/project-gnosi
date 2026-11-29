@@ -3,7 +3,7 @@ name: Ancient Greece reader compatibility
 on:
   pull_request:
     branches:
-      - content/curriculum-v1
+      - main
   workflow_dispatch:
 
 jobs:
