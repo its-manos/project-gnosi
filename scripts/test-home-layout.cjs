@@ -348,7 +348,7 @@ for (const category of categories) {
   assert.equal(typeof Illustration, "function");
   const illustrationNode = nodes(card).find(node => node.type === Illustration);
   assert.ok(illustrationNode, "category card displays its artwork for " + category.id);
-  assert.equal(illustrationNode.props.size, dashboardLayout.homeDashboardLayout(610, 360).iconSize, "artwork follows the shared budget");
+  assert.equal(illustrationNode.props.size, Math.round(dashboardLayout.homeDashboardLayout(610, 360).iconSize * 0.8), "artwork follows the shared budget and sits inside its ring");
   assert.equal(illustrationNode.props.displayScale, 1.18);
 
   const wrapper = Illustration({ size: 32, displayScale: 1.18 });
@@ -474,7 +474,7 @@ assert.notEqual(mergedStyle(textById("home-pvp").props.style).borderColor,
   mergedStyle(textById("home-hangman").props.style).borderColor, "the friends tile has its own border colour");
 assert.ok(nodes(tree).some(node => node.props?.children === "Καθημερινό Κουίζ"), "Home uses Greek for the daily quiz");
 assert.equal(textById("home-quick-topics", home({ ...props, quickQuizTopics: ["Ιστορία", "Επιστήμη", "Φύση", "Τεχνολογία"] })).props.children,
-  "Ιστορία · Επιστήμη · +2", "Quick Quiz names its first two interests and counts the rest");
+  "Ιστορία · +3", "Quick Quiz names its first interest and counts the rest so the line never truncates");
 assert.equal(textById("home-quick-topics", home({ ...props, quickQuizTopics: ["Ιστορία"] })).props.children, "Ιστορία");
 assert.equal(textById("home-quick-topics").props.children, "Από όλα τα θέματα", "no interests yet means every topic");
 // The counter is the number of submitted answers, not the current index,
@@ -657,7 +657,7 @@ for (const height of [650, 705, 880]) {
   assert.equal(hero.props.style({ pressed: false }).filter(Boolean).reduce((style, part) => ({ ...style, ...part }), {}).minHeight, expected.heroHeight);
   assert.equal(hero.props.style({ pressed: false })[0].flexGrow, undefined,
     "Continue cannot absorb unused viewport height as empty padding");
-  assert.equal(nodes(fitted).find(node => node.type === worldArtwork.history).props.size, 46,
+  assert.equal(nodes(fitted).find(node => node.type === worldArtwork.history).props.size, Math.round(46 * 0.8),
     "normal and large phones keep full category artwork after compacting cards");
   const sections = [scrollNode().props.children].flat(Infinity).filter(Boolean);
   assert.equal(sections.length, 5);

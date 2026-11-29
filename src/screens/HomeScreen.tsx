@@ -46,10 +46,9 @@ type Props = {
 // Most XP a daily quiz can award: every answer correct, completion and perfect bonus.
 const DAILY_MAX_XP = DAILY_CHALLENGE_SIZE * REWARD_RULES.dailyCorrect + REWARD_RULES.daily + REWARD_RULES.perfectDaily;
 
-/** "Ιστορία · Επιστήμη · +3": the first two topics, then how many more. */
+/** "Πολιτισμός · +4": the first topic, then how many more (two names did not fit). */
 function topicSummary(topics: readonly string[]) {
-  const shown = topics.slice(0, 2).join(" · ");
-  return topics.length > 2 ? shown + " · +" + (topics.length - 2) : shown;
+  return topics.length > 1 ? topics[0] + " · +" + (topics.length - 1) : topics[0] ?? "";
 }
 
 function readingTimeLabel(minutes: number) {
@@ -86,6 +85,8 @@ export default function HomeScreen({
   // nodes, because worlds are independent and never unlock one another.
   // Four share one row; large text uses two columns.
   const worldRing = worldPlatformSize + 8;
+  // Artwork stays inside the ring's inner circle instead of spilling over it.
+  const worldArtSize = Math.round(worldIconSize * 0.8);
   const worldColumns = layout.naturalText ? 2 : 4;
   const fitDashboard = availableHeight >= 620 && !layout.naturalText;
   const canScroll = viewportHeight > 0 && contentHeight > viewportHeight + 1;
@@ -230,11 +231,6 @@ export default function HomeScreen({
           <View pointerEvents="none" accessible={false} style={[styles.actionHalo, styles.quizHalo]} />
           <View style={styles.quizTop}>
             <Text style={styles.actionIcon}>✦</Text>
-            <View style={styles.dailySegments} pointerEvents="none" accessible={false}>
-              {dailySegments.map((filled, index) => <View key={index}
-                testID={filled ? "home-daily-segment-filled" : "home-daily-segment-empty"}
-                style={[styles.dailySegment, filled && styles.dailySegmentFilled]} />)}
-            </View>
             {todayCompleted
               ? <Text testID="home-daily-done" accessible={false} style={styles.quizAnswered}>✓</Text>
               : <Text testID="home-daily-reward" accessible={false} style={styles.dailyReward}
@@ -245,6 +241,11 @@ export default function HomeScreen({
             <MotionCounter progressKey={today + "-" + dailyProgress} testID="home-daily-answered" style={styles.actionMeta}
               numberOfLines={1}>{!daily.ready ? "Φόρτωση…" : todayCompleted ? "Ολοκληρώθηκε · " + dailyProgress
                 : dailyAnsweredCount > 0 ? "Συνέχισε · " + dailyProgress : "Ξεκίνα σήμερα"}</MotionCounter>
+          </View>
+          <View style={styles.dailySegments} pointerEvents="none" accessible={false}>
+            {dailySegments.map((filled, index) => <View key={index}
+              testID={filled ? "home-daily-segment-filled" : "home-daily-segment-empty"}
+              style={[styles.dailySegment, filled && styles.dailySegmentFilled]} />)}
           </View>
         </MotionPressable>
         <MotionPressable testID="home-quick-quiz" style={({ pressed }) => [styles.actionCard, styles.quickQuizCard, compact && styles.compactActionCard, tight && styles.tightActionCard, pressed && styles.pressed]}
@@ -300,7 +301,7 @@ export default function HomeScreen({
                   </Svg>
                   <View style={[styles.categoryPlatform, { width: worldPlatformSize, height: worldPlatformSize }]}>
                     {WorldIllustration
-                      ? <WorldIllustration size={worldIconSize} displayScale={1.18} />
+                      ? <WorldIllustration size={worldArtSize} displayScale={1.18} />
                       : <Text style={styles.categoryEmoji}>{category.emoji}</Text>}
                   </View>
                   {showCount && worldCount ? <View style={styles.worldCountRow}>
@@ -357,10 +358,11 @@ const styles = StyleSheet.create({
   friendsCard: { borderColor: "#5A4F7A", backgroundColor: "#24223A" },
   screen: { flex: 1, overflow: "hidden", backgroundColor: "#101827" },
   viewport: { flex: 1 },
-  // Cards keep bounded natural minimums; spare screen height is never
-  // converted into empty card padding. Real text overflow stays scrollable.
+  // Cards keep bounded natural minimums; spare screen height is shared out
+  // between the sections rather than left as a gap above the tab bar or
+  // turned into card padding. Real text overflow stays scrollable.
   content: { width: "100%", maxWidth: 620, alignSelf: "center", paddingHorizontal: 16,
-    paddingTop: 4, paddingBottom: 4, gap: 8, flexGrow: 1, justifyContent: "flex-start" },
+    paddingTop: 4, paddingBottom: 4, gap: 8, flexGrow: 1, justifyContent: "space-between" },
   // Compact screens reduce spacing; tight screens also use smaller artwork.
   tightContent: { gap: 5, paddingTop: 4, paddingBottom: 2 },
   fittedHangman: { minHeight: 54, paddingVertical: 6 },
@@ -411,7 +413,8 @@ const styles = StyleSheet.create({
   actionHalo: { position: "absolute", width: 88, height: 88, borderRadius: 44, right: -37, top: -44 },
   quizHalo: { backgroundColor: "rgba(177,165,255,0.07)" },
   quickQuizHalo: { backgroundColor: "rgba(108,224,182,0.06)" },
-  dailySegments: { flex: 1, flexDirection: "row", gap: 2, marginHorizontal: 7, maxWidth: 58 },
+  // Full-width segment bar under the caption: one segment per question.
+  dailySegments: { flexDirection: "row", gap: 3 },
   dailySegment: { flex: 1, height: 4, borderRadius: 2, backgroundColor: "#4A405D" },
   dailySegmentFilled: { backgroundColor: colors.accentLight },
   quizTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
@@ -447,7 +450,7 @@ const styles = StyleSheet.create({
   categoryPlatform: { alignItems: "center", justifyContent: "center" },
   categoryEmoji: { fontSize: 23, lineHeight: 29 },
   categoryLabel: { color: colors.textBody, fontSize: 12, lineHeight: 15, fontWeight: "700", textAlign: "center",
-    marginTop: 2 },
+    marginTop: 4 },
   miniGames: { gap: 6 },
   compactMiniGames: { gap: 4 },
   tightMiniGames: { gap: 3 },
