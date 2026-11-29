@@ -1,45 +1,67 @@
 ---
 name: gnosi-lesson-reviewer
-description: Τελική διδακτική επιμέλεια υπάρχοντος ελληνικού μαθήματος ΓΝΩΣΗ. Χρησιμοποίησέ το για να ελέγξεις και να βελτιώσεις την επάρκεια, την ακρίβεια και τη σαφήνεια των εξηγήσεων, καθώς και την ποιότητα των ερωτήσεων και των απαντήσεων.
+description: Final teaching edit of an existing Greek ΓΝΩΣΗ lesson (διδακτική επιμέλεια, έλεγχος μαθήματος, σαφήνεια, ερωτήσεις και απαντήσεις). Use to check and improve whether the explanations are sufficient, accurate and clear, and whether the questions and answers test what was taught. Pass "review-only" to get findings without editing files.
+argument-hint: "<LESSON-ID or draft path> [review-only | language-only]"
+metadata:
+  version: "2.0.0"
 ---
 
-# Διδακτική επιμέλεια μαθήματος ΓΝΩΣΗ
+# ΓΝΩΣΗ lesson review
 
-Διάβασε την τρέχουσα εκδοχή ως εκπαιδευτικός του αντικειμένου και ως ενήλικος που το συναντά πρώτη φορά. Χρησιμοποίησε τον εγκεκριμένο στόχο, το κείμενο, τις εικόνες, τις πηγές και τις ερωτήσεις στις θέσεις όπου τις βλέπει ο αναγνώστης. Αν ο στόχος λείπει, διατύπωσε τι φαίνεται να πρέπει να μπορεί να κάνει ο αναγνώστης στο τέλος και δήλωσε την παραδοχή. Θεώρησε δεδομένα μόνο τα δηλωμένα προαπαιτούμενα και όσα έχουν ήδη παρουσιαστεί στο μάθημα.
+**Language:** every change you make to learner-facing text (prose, captions, prompts, options, feedback) is natural modern Greek. Your report to Manos may be in English or Greek.
 
-Σε τελική επιμέλεια προσχεδίου εφάρμοσε τις τεκμηριωμένες βελτιώσεις στο κείμενο και στις ερωτήσεις. Σε αίτημα μόνο για αξιολόγηση, δώσε ευρήματα με τη θέση τους και συγκεκριμένες προτάσεις. Αν ζητείται αποκλειστικά γλωσσικός έλεγχος, περιορίσου στο αντίστοιχο πέρασμα.
+## Where this step sits
 
-## Εξηγεί αρκετά για να μάθει ο αναγνώστης;
+| | |
+| --- | --- |
+| Receives | A complete draft or published lesson: approved objective, prose, images, sources and checkpoints at their anchors. |
+| Hands on | The edited lesson plus a short report of what changed and what still needs a decision. |
+| Next step | `/lesson-review-html` builds the batch review file; Manos approves; the batch is integrated together. |
 
-- Διατύπωσε τι πρέπει να μπορεί να εξηγήσει, να συγκρίνει, να ερμηνεύσει ή να εφαρμόσει ο αναγνώστης. Εντόπισε πού ακριβώς διδάσκεται αυτό. Ανακατασκεύασε τον συλλογισμό μόνο από το υλικό που έχει ο αναγνώστης. Αν χρειάζεσαι γνώση του ειδικού για να συνδέσεις δύο προτάσεις, εντόπισε το βήμα που λείπει και δίδαξέ το.
-- Έλεγξε αν φαίνεται πώς λειτουργεί ο μηχανισμός, γιατί τα τεκμήρια στηρίζουν την ερμηνεία ή πώς οι προκείμενες οδηγούν στο συμπέρασμα, ανάλογα με το αντικείμενο. Εξήγησε τους αναγκαίους όρους όταν πρωτοχρησιμοποιούνται. Όπου βοηθά, δείξε τα βήματα σε ένα συγκεκριμένο παράδειγμα ή χρησιμοποίησε το διάγραμμα για να δείξεις μια σχέση στην οποία στηρίζεται το κείμενο. Δήλωσε ότι ένα παράδειγμα είναι υποθετικό όταν επινοείς τις συνθήκες ή τα δεδομένα του.
-- Έλεγξε με τις κατάλληλες πηγές κρίσιμους ή αμφίβολους ισχυρισμούς, αριθμούς, αιτιώδεις σχέσεις και αλλαγές που εισάγεις. Ξεχώρισε παρατήρηση, ερμηνεία και υπόθεση. Μια απλούστευση πρέπει να διατηρεί τις συνθήκες από τις οποίες εξαρτάται το συμπέρασμα. Αν η πηγή ή η πρόθεση του συντάκτη δεν επαρκεί για αλλαγή νοήματος, δώσε το συγκεκριμένο χωρίο και τι χρειάζεται επιβεβαίωση.
-- Πρόσθεσε, αφαίρεσε ή μετακίνησε εξηγήσεις όταν αυτό λύνει συγκεκριμένο μαθησιακό πρόβλημα. Κράτησε την εστίαση του μαθήματος και τη φωνή του συντάκτη. Το κριτήριο για περισσότερο κείμενο είναι τι μπορεί να καταλάβει ή να κάνει μετά ο αναγνώστης.
+## Modes
 
-## Βγαίνει το νόημα με την πρώτη ανάγνωση;
+- **Default (final edit of a draft):** apply well-founded improvements to the text and the questions.
+- **`review-only`:** do not edit any file. Return findings with their location and concrete proposals.
+- **`language-only`:** limit yourself to the language pass at the end of this skill.
 
-- Διάβασε με τη σειρά του μαθήματος και πες με δικά σου λόγια τι εξηγεί κάθε κρίσιμο χωρίο, με όσα ξέρει ήδη ο αναγνώστης σε εκείνο το σημείο. Εντόπισε πού θα έπρεπε να ξαναδιαβάσει για να καταλάβει ποιος κάνει τι, ποια μεγέθη συγκρίνονται ή γιατί το ένα βήμα οδηγεί στο επόμενο. Κοίτα ιδιαίτερα τους άγνωστους όρους, τις ασαφείς αναφορές και τις προτάσεις που εισάγουν πολλές έννοιες μαζί.
-- Κάνε τη μικρότερη αλλαγή που λύνει τη δυσκολία. Χώρισε τα βήματα σε σύντομες προτάσεις ή παραγράφους, δώσε πρώτα τη σχέση με καθημερινές λέξεις και εξήγησε τον αναγκαίο όρο δίπλα της. Πρόσθεσε ένα σύντομο παράδειγμα μόνο αν βοηθά να φανεί η σχέση. Κράτησε τους ακριβείς όρους, τις συνθήκες και την αβεβαιότητα που αλλάζουν το νόημα.
-- Όταν εξηγείς μια μέτρηση, ακολούθησε τη σειρά με την οποία γίνεται. Πες ποιος εξετάζει τι, τι καταγράφει το όργανο και πώς οι ερευνητές φτάνουν από την καταγραφή στο συμπέρασμα. Δήλωσε για ποιο δείγμα ή περιοχή ισχύει το συμπέρασμα. Στο AST-18, το Curiosity παίρνει σκόνη από ένα πέτρωμα, το CheMin καταγράφει το μοτίβο των ακτίνων Χ και οι ερευνητές το συγκρίνουν με μοτίβα γνωστών ορυκτών. Έτσι αναγνωρίζουν τα ορυκτά του συγκεκριμένου δείγματος.
-- Δοκίμασε ξανά το ίδιο χωρίο ως πρωτοαναγνώστης. Κάνε τον ίδιο έλεγχο στις λεζάντες, στις εκφωνήσεις, στις επιλογές και στις εξηγήσεις των απαντήσεων. Στις ερωτήσεις ελάφρυνε τη διατύπωση και κράτησε τον συλλογισμό που ζητείται από τον αναγνώστη.
+Read the current version as a teacher of the subject and as an adult meeting it for the first time. Use the approved objective, the text, the images, the sources and the questions at the positions where the reader sees them. If the objective is missing, state what the reader apparently should be able to do by the end, and declare the assumption. Treat as known only the stated prerequisites and what the lesson has already presented.
 
-## Ελέγχουν οι ερωτήσεις τη γνώση που διδάχθηκε;
+## Does it explain enough for the reader to learn?
 
-- Για κάθε ερώτηση εντόπισε ποιο μέρος του στόχου εξετάζει και ποιο προηγούμενο χωρίο δίνει τα απαραίτητα εργαλεία. Λύσε την στο σημείο που εμφανίζεται προτού κοιτάξεις το κλειδί. Αν χρειάζεται πληροφορία από πιο κάτω, δίδαξέ την νωρίτερα, δώσε τη ως δεδομένο της εκφώνησης ή μετακίνησε την ερώτηση στο προσχέδιο. Έλεγξε ότι οι ερωτήσεις μαζί καλύπτουν την κεντρική ιδέα. Προτίμησε σύγκριση, ερμηνεία ή εφαρμογή σε νέο παράδειγμα όταν αυτό απαιτεί ο στόχος. Η ανάκληση έχει θέση όταν ελέγχει μια γνώση που χρειάζεται.
-- Δοκίμασε να υπερασπιστείς κάθε επιλογή ή δεύτερη πιθανή λύση. Έλεγξε ότι η εκφώνηση δίνει τις συνθήκες, τις μονάδες και τις οδηγίες που κάνουν τη λύση σαφή. Οι λανθασμένες επιλογές να αντιστοιχούν σε εύλογα λάθη σκέψης. Διόρθωσε ενδείξεις που φανερώνουν τη λύση από το μήκος, τη γραμματική, τη σειρά ή την κατά λέξη επανάληψη του κειμένου.
-- Έλεγξε ότι το κλειδί βαθμολογεί τη λύση που προκύπτει και ότι η ανατροφοδότηση δείχνει τον συλλογισμό, διορθώνοντας όπου χρειάζεται την πιθανότερη παρανόηση. Για ειδικούς τύπους ερωτήσεων έλεγξε τη συμπεριφορά στον αναγνώστη και την αυτοτελή εκδοχή της εβδομαδιαίας επανάληψης σύμφωνα με τον [οδηγό ερωτήσεων του έργου](../../../docs/typed-lesson-checkpoints.md).
-- Σε δημοσιευμένο μάθημα διατήρησε αναγνωριστικά, θέσεις, κλειδιά και τη σειρά και σημασία των επιλογών. Αν η διόρθωση αλλάζει τι εξετάζεται ή πώς βαθμολογείται, δώσε συγκεκριμένη πρόταση αναθεώρησης. Για αλλαγές σε ερωτήσεις που έχουν ήδη ενσωματωθεί στην εφαρμογή έλεγξε τη συμβατότητα με τις αποθηκευμένες απαντήσεις και τις προηγούμενες εκδόσεις.
+- State what the reader must be able to explain, compare, interpret or apply. Find exactly where this is taught. Reconstruct the reasoning only from the material the reader has. If you need specialist knowledge to connect two sentences, find the missing step and teach it.
+- Check whether the lesson shows how the mechanism works, why the evidence supports the interpretation, or how the premises lead to the conclusion, depending on the subject. Explain necessary terms when first used. Where it helps, show the steps in a concrete example, or use the diagram to show a relation the text relies on. State that an example is hypothetical when you invent its conditions or data.
+- Check critical or doubtful claims, numbers, causal relations and any changes you introduce against appropriate sources (WebSearch and WebFetch; cite only pages you opened). Separate observation, interpretation and hypothesis. A simplification must keep the conditions the conclusion depends on. If the source or the author's intent is not enough to justify a change of meaning, give the exact passage and what needs confirmation.
+- Add, remove or move explanations when that solves a specific learning problem. Keep the lesson's focus and the author's voice. The test for more text is what the reader can then understand or do.
 
-Στο AST-08, ο αναγνώστης πρέπει να καταλάβει πώς δύο πλανήτες μπορούν να εκπέμπουν ίση υπέρυθρη ενέργεια ανά τετραγωνικό μέτρο και να έχουν διαφορετικές θερμοκρασίες στο έδαφος. Πριν από την ερώτηση με τους δύο υποθετικούς πλανήτες, αναζήτησε και τα δύο βήματα της λύσης στο κείμενο. Η ίση απορρόφηση σε ενεργειακή ισορροπία συνεπάγεται ίση εκπομπή προς το διάστημα. Η εκπομπή προς το διάστημα εξαρτάται από τη θερμοκρασία της περιοχής που την εκπέμπει, η οποία μπορεί να βρίσκεται ψηλότερα από το έδαφος. Αν λείπει το δεύτερο βήμα, συμπλήρωσε την εξήγηση πριν από την ερώτηση.
+## Is the meaning clear on first reading?
 
-## Γλώσσα και τελικό δοκίμιο
+- Read in lesson order and say in your own words what each critical passage explains, with what the reader already knows at that point. Find where they would have to reread to understand who does what, which quantities are compared, or why one step leads to the next. Look especially at unknown terms, unclear references and sentences that introduce several concepts at once.
+- Make the smallest change that solves the difficulty. Split the steps into short sentences or paragraphs, give the relation first in everyday words, and explain the necessary term next to it. Add a short example only if it helps show the relation. Keep the exact terms, conditions and uncertainty that change the meaning.
+- When explaining a measurement, follow the order in which it is made. Say who examines what, what the instrument records, and how researchers get from the record to the conclusion. State which sample or region the conclusion applies to. Example (kept in Greek):
 
-- Αφού σταθεροποιηθούν οι εξηγήσεις και οι ερωτήσεις, έλεγξε ορθογραφία, τονισμό, συμφωνία, σύνταξη, στίξη και συνεπή γραφή όρων, ονομάτων, τιμών και μονάδων. Διάβασε και τους τίτλους, την εισαγωγή, τις λεζάντες, τις επιλογές και την ανατροφοδότηση. Κράτησε αυτούσια τα παραθέματα και σύγκρινέ τα με το πρωτότυπο σε περίπτωση αμφιβολίας.
-- Αν υπάρχει πηγαίο αρχείο του δοκιμίου, επεξεργάσου αυτό και ενημέρωσε την προεπισκόπηση με την υπάρχουσα διαδικασία. Ξαναδιάβασε τις αλλαγές στο τελικό μέσο μαζί με τις εικόνες και τις ερωτήσεις. Έλεγξε τις θέσεις των ερωτήσεων, τις επιγραφές, τις λεζάντες, τις λύσεις και τους συνδέσμους που επηρεάστηκαν.
-- Παράδωσε το επιμελημένο μάθημα. Στη σύντομη αναφορά τόνισε τι βελτίωσες στην επάρκεια και τη σαφήνεια των εξηγήσεων, ποιες ερωτήσεις ή απαντήσεις διορθώθηκαν και τι χρειάζεται ακόμη τεκμηρίωση ή απόφαση. Δήλωσε τι έλεγξες στην τελική εκδοχή. Η έγκριση του μαθήματος ακολουθεί τη [ροή περιεχομένου ΓΝΩΣΗ](../../../docs/guided-content-standard.md).
+  > Στο AST-18, το Curiosity παίρνει σκόνη από ένα πέτρωμα, το CheMin καταγράφει το μοτίβο των ακτίνων Χ και οι ερευνητές το συγκρίνουν με μοτίβα γνωστών ορυκτών. Έτσι αναγνωρίζουν τα ορυκτά του συγκεκριμένου δείγματος.
 
-## Πηγές αναφοράς
+- Test the same passage again as a first-time reader. Do the same check on captions, prompts, options and answer explanations. In questions, lighten the wording and keep the reasoning asked of the reader.
 
-- Για τη σύνδεση στόχου, διδασκαλίας και αξιολόγησης. [Eberly Center, Carnegie Mellon University](https://www.cmu.edu/teaching/assessment/basics/alignment.html)
-- Για τη σαφή εκφώνηση και τον έλεγχο επιλογών σε ερωτήσεις μίας σωστής απάντησης. [NBME, Item Writing Tutorial](https://www2.nbme.org/nbme/IWTutorial/eIWW_3/index.html)
-- Για ορθογραφία και χρήση. [Λεξικό της Κοινής Νεοελληνικής, Κέντρο Ελληνικής Γλώσσας](https://www.greek-language.gr/greekLang/modern_greek/tools/lexica/triantafyllides/) · [Γραμματική Νέας Ελληνικής Γλώσσας, Ψηφιακό Σχολείο](https://ebooks.edu.gr/ebooks/v/html/8547/2334/Grammatiki-Neas-Ellinikis-Glossas_A-B-G-Gymnasiou_html-apli/index_B_03.html)
+## Do the questions test what was taught?
+
+- For each question, identify which part of the objective it tests and which earlier passage provides the necessary tools. Solve it at the point where it appears before looking at the key. If it needs information from further down, teach it earlier, give it as a given in the prompt, or move the question in the draft. Check that together the questions cover the central idea. Prefer comparison, interpretation or application to a new example when the objective calls for it. Recall has its place when it checks knowledge the reader needs.
+- Try to defend every option or a second possible solution. Check that the prompt gives the conditions, units and instructions that make the solution unambiguous. Wrong options should correspond to plausible reasoning errors. Fix cues that reveal the answer through length, grammar, order or word-for-word repetition of the text.
+- Check that the key scores the solution that actually follows, and that the feedback shows the reasoning, correcting the most likely misconception where needed. For special question types, check reader behaviour and the standalone weekly-review version according to the [project's question guide](../../../docs/typed-lesson-checkpoints.md).
+- In a published lesson, keep IDs, positions, keys, and the order and meaning of options. If a fix changes what is tested or how it is scored, give a concrete revision proposal instead. For changes to questions already integrated in the app, check compatibility with saved answers and earlier versions.
+
+Example (kept in Greek):
+
+> Στο AST-08, ο αναγνώστης πρέπει να καταλάβει πώς δύο πλανήτες μπορούν να εκπέμπουν ίση υπέρυθρη ενέργεια ανά τετραγωνικό μέτρο και να έχουν διαφορετικές θερμοκρασίες στο έδαφος. Πριν από την ερώτηση με τους δύο υποθετικούς πλανήτες, αναζήτησε και τα δύο βήματα της λύσης στο κείμενο. Η ίση απορρόφηση σε ενεργειακή ισορροπία συνεπάγεται ίση εκπομπή προς το διάστημα. Η εκπομπή προς το διάστημα εξαρτάται από τη θερμοκρασία της περιοχής που την εκπέμπει, η οποία μπορεί να βρίσκεται ψηλότερα από το έδαφος. Αν λείπει το δεύτερο βήμα, συμπλήρωσε την εξήγηση πριν από την ερώτηση.
+
+## Language and final proof
+
+- Once explanations and questions are stable, check spelling, accents, agreement, syntax, punctuation and consistent spelling of terms, names, values and units. Also read titles, introduction, captions, options and feedback. Keep quotations intact and compare them with the original when in doubt.
+- If a source file for the proof exists, edit that and regenerate the preview with the existing process (`node scripts/render-lesson-review.cjs`). Reread the changes in the final medium together with images and questions. Check question positions, labels, captions, solutions and affected links.
+- Deliver the edited lesson. In the short report, highlight what you improved in the sufficiency and clarity of the explanations, which questions or answers were corrected, and what still needs evidence or a decision. State what you checked in the final version. Lesson approval follows the [ΓΝΩΣΗ content workflow](../../../docs/guided-content-standard.md).
+
+## Reference sources
+
+- Aligning objectives, teaching and assessment: [Eberly Center, Carnegie Mellon University](https://www.cmu.edu/teaching/assessment/basics/alignment.html)
+- Clear prompts and option checks for single-best-answer questions: [NBME, Item Writing Tutorial](https://www2.nbme.org/nbme/IWTutorial/eIWW_3/index.html)
+- Spelling and usage: [Λεξικό της Κοινής Νεοελληνικής, Κέντρο Ελληνικής Γλώσσας](https://www.greek-language.gr/greekLang/modern_greek/tools/lexica/triantafyllides/) · [Γραμματική Νέας Ελληνικής Γλώσσας, Ψηφιακό Σχολείο](https://ebooks.edu.gr/ebooks/v/html/8547/2334/Grammatiki-Neas-Ellinikis-Glossas_A-B-G-Gymnasiou_html-apli/index_B_03.html)
