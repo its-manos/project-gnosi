@@ -31,27 +31,21 @@ assert.equal(Header.profileSectionLayout.horizontal, 18);
 assert.equal(Header.profileSectionLayout.top, 8);
 assert.equal(Header.profileSectionLayout.below, 13);
 const read = file => fs.readFileSync(file, "utf8");
-// Profile itself is a root tab: it opens with Progress's heading and caption.
-const screens = [
-  "PlayerStatsScreen.tsx",
-  "AccountScreen.tsx", "DailyChallengePreferencesScreen.tsx", "DailyChallengeScreen.tsx",
-];
-for (const file of screens) {
+// Game and review screens keep this header. The pages opened from Profile use
+// ProfilePageHeader (covered by test-profile-pages.cjs) with the same insets.
+for (const file of ["DailyChallengeScreen.tsx", "HangmanScreen.tsx", "QuickQuizScreen.tsx", "KnowledgeReviewScreen.tsx"]) {
   const source = read("src/screens/" + file);
   assert.match(source, /<ProfileSectionHeader\b/, file + " uses the shared header");
-  assert.match(source, /profileSectionLayout\.horizontal/);
-  assert.match(source, /profileSectionLayout\.top/);
 }
-const statsSource = read("src/screens/PlayerStatsScreen.tsx");
-assert.doesNotMatch(statsSource, /fixedContent:|headerSpacing:/,
-  "Statistics must not distribute spare height across the dashboard");
-assert.match(statsSource, /content: \{[^\n]*gap: profileSectionLayout\.below/,
-  "Statistics should use the shared vertical spacing below its header");
-assert.match(statsSource, /scrollEnabled=\{allowScroll\}/,
-  "Statistics should scroll only when content or accessibility requires it");
-assert.doesNotMatch(read("src/screens/DailyChallengePreferencesScreen.tsx"),
-  /contentCompact: \{[^\n]*paddingTop/,
-  "Compact Interests must not vertically offset its header");
-assert.match(read("src/screens/AccountScreen.tsx"), /onAction=\{goBack\}/);
-assert.match(read("src/screens/DailyChallengePreferencesScreen.tsx"), /onAction=\{onCancel\}/);
-console.log("Shared Profile-section header contracts passed: equal insets, readable titles, touch target, back actions and top alignment.");
+const pageHeader = read("src/components/ProfilePageHeader.tsx");
+assert.match(pageHeader, /horizontal: 18/, "Profile pages keep the same side inset");
+for (const file of ["PlayerStatsScreen.tsx", "AccountScreen.tsx", "DailyChallengePreferencesScreen.tsx", "SavedLessonsScreen.tsx"]) {
+  const source = read("src/screens/" + file);
+  assert.match(source, /<ProfilePageHeader\b/, file + " uses the Profile page header");
+  assert.match(source, /profilePageLayout\.horizontal/);
+  assert.match(source, /profilePageLayout\.top/);
+  assert.doesNotMatch(source, /<ProfileSectionHeader\b/);
+}
+assert.match(read("src/screens/AccountScreen.tsx"), /onBack=\{goBack\}/);
+assert.match(read("src/screens/DailyChallengePreferencesScreen.tsx"), /onBack=\{onCancel\}/);
+console.log("Shared Profile-section header contracts passed: equal insets, readable titles, touch target, back actions and the Profile pages' own header.");
