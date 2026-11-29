@@ -23,7 +23,7 @@ import {
 import { useLearningApp, type AppScreen } from "../hooks/useLearningApp";
 import { useSavedLessons } from "../hooks/useSavedLessons";
 import { useDailyChallengePreferences } from "../hooks/useDailyChallengePreferences";
-import type { DailyChallengePreferences } from "../data/dailyChallengeTopics";
+import { DAILY_CHALLENGE_TOPICS, type DailyChallengePreferences } from "../data/dailyChallengeTopics";
 import BottomNavigation from "../components/BottomNavigation";
 import WelcomeScreen from "../screens/WelcomeScreen";
 import { useWelcome } from "../hooks/useWelcome";
@@ -173,6 +173,15 @@ export default function AppNavigator() {
     () => readingLessons.filter(lesson => completedIds.has(lesson.id)),
     [completedIds],
   );
+  const quickQuizTopics = useMemo(() => dailyPreferences.preferences.topicIds
+    .map(id => DAILY_CHALLENGE_TOPICS.find(topic => topic.id === id)?.title)
+    .filter((title): title is string => Boolean(title)), [dailyPreferences.preferences.topicIds]);
+  // Home world tiles: completed and total reading lessons for each world.
+  const worldProgress = useMemo(() => Object.fromEntries(readingCategories.map(category => {
+    const worldLessons = getReadingCategoryLessons(category.id);
+    const completed = worldLessons.reduce((count, lesson) => count + Number(completedIds.has(lesson.id)), 0);
+    return [category.id, { completed, total: worldLessons.length }];
+  })), [completedIds]);
   const inProgressLessons = useMemo(() => {
     const inProgressIds = new Set(app.inProgressLessonIds);
     return readingLessons.filter(lesson => inProgressIds.has(lesson.id));
@@ -395,12 +404,13 @@ export default function AppNavigator() {
           onOpenQuickQuiz={() => app.setScreen("quick-quiz")}
           onOpenPvp={() => app.setScreen("pvp")}
           quickQuizInProgress={Boolean(quickQuiz.progress?.round && !quickQuiz.progress.round.completed)}
+          quickQuizAnswered={quickQuiz.progress?.round && !quickQuiz.progress.round.completed
+            ? Object.keys(quickQuiz.progress.round.answers).length : 0}
           onOpenProfile={() => openProfile("home")}
           categories={readingCategories}
           subcategories={readingSubcategories}
           featuredLesson={featuredLesson}
           progressLoaded={app.progressLoaded}
-          completedCount={completedLessons.length}
           inProgressLesson={!homePathLesson || homePathLesson.id === inProgressLesson?.id ? inProgressLesson : null}
           inProgressAnsweredCount={app.inProgressAnsweredCount}
           inProgressQuestionCount={app.inProgressQuestionCount}
@@ -408,6 +418,8 @@ export default function AppNavigator() {
           onOpenCategory={openWorld}
           onOpenLesson={previewLesson}
           onStartDailyChallenge={() => setIsDailyChallengeOpen(true)}
+          worldProgress={worldProgress}
+          quickQuizTopics={dailyPreferences.isLoading ? undefined : quickQuizTopics}
         />
       );
       break;

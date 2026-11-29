@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PropsWithChildren, ComponentProps } from "react";
-import { Pressable, StyleSheet, View, type PressableProps, type TextProps, type ViewProps } from "react-native";
+import { Platform, Pressable, StyleSheet, View, type PressableProps, type TextProps, type ViewProps } from "react-native";
 import { Circle } from "react-native-svg";
 import Animated, {
   Easing, FadeInDown, FadeInUp, cancelAnimation, runOnJS,
@@ -22,9 +22,14 @@ function entrance(delay: number) {
     .withInitialValues({ opacity: 0, translateY: ENTRANCE_RISE });
 }
 
+// Reanimated's web layout animations leave entering views absolutely
+// positioned, which stacks Home's sections in the local web preview. The app
+// ships only to iOS and Android, so web simply skips the entrance.
+const layoutEntrances = Platform.OS !== "web";
+
 export function MotionView({ entranceDelay = 0, ...props }: ViewProps & { entranceDelay?: number }) {
   const reduced = useReducedMotion();
-  const entering = useMemo(() => reduced ? undefined : entrance(entranceDelay), [reduced, entranceDelay]);
+  const entering = useMemo(() => reduced || !layoutEntrances ? undefined : entrance(entranceDelay), [reduced, entranceDelay]);
   return <Animated.View {...props} entering={entering} />;
 }
 
@@ -146,76 +151,64 @@ export function MotionXpCircle({
 
 export function MotionCounter({ progressKey, ...props }: TextProps & { progressKey: string }) {
   const reduced = useReducedMotion();
-  const entering = useMemo(() => reduced ? undefined
+  const entering = useMemo(() => reduced || !layoutEntrances ? undefined
     : FadeInUp.duration(200).withInitialValues({ opacity: 0.2, translateY: 4 }),
   [reduced]);
   // Replace just the text when the real daily answer count changes.
   return <Animated.Text key={progressKey} {...props} entering={entering} />;
 }
 
-/** Small, staggered edge glints. Opacity only, no layout/SVG changes or touch interception. */
-export function MotionCardGlint({ tone, delayMs = 0 }: { tone: "lesson" | "daily" | "quick"; delayMs?: number }) {
+/**
+ * A progress fill that grows from the left to its value once, when Home
+ * opens or the value changes. Transform only: the track's layout never moves.
+ */
+export function MotionBarFill({ progress, style, children, ...props }: ViewProps & { progress: number }) {
   const reduced = useReducedMotion();
-  const glow = useSharedValue(0.20);
-  const animatedStyle = useAnimatedStyle(() => ({ opacity: glow.value }));
+  const value = useSharedValue(reduced ? progress : 0);
   useEffect(() => {
-    cancelAnimation(glow);
-    if (reduced) {
-      glow.value = 0.20;
-      return;
-    }
-    glow.value = withDelay(delayMs + 900, withRepeat(withSequence(
-      withTiming(0.62, { duration: 950, easing: Easing.inOut(Easing.sin) }),
-      withTiming(0.20, { duration: 1500, easing: Easing.inOut(Easing.sin) }),
-      withDelay(8500, withTiming(0.20, { duration: 1 })),
-    ), -1, false));
-    return () => cancelAnimation(glow);
-  }, [delayMs, reduced, glow]);
-  return <Animated.View testID={`home-${tone}-glint`} pointerEvents="none"
-    accessible={false} style={[styles.cardGlint, styles[`glint_${tone}`], animatedStyle]} />;
+    value.value = reduced ? progress : withDelay(250, withTiming(progress, { duration: 700, easing: ease }));
+    return () => cancelAnimation(value);
+  }, [progress, reduced, value]);
+  const animatedStyle = useAnimatedStyle(() => ({
+    transformOrigin: "0% 50%",
+    transform: [{ scaleX: Math.max(0, Math.min(1, value.value)) }],
+  }));
+  return <Animated.View {...props} style={[style, { width: "100%" }, animatedStyle]}>{children}</Animated.View>;
 }
 
-/** A tiny idle lift inside quiz cards, with no touch or Yoga movement. */
-export function MotionQuizGlyph({ children, delayMs = 0 }: PropsWithChildren<{ delayMs?: number }>) {
+/**
+ * A lit streak flame flickers from its base: a small stretch and sway, then
+ * a rest. Fifteen 4-second cycles (about a minute), like Home's other loops.
+ */
+export function MotionFlame({ lit, children }: PropsWithChildren<{ lit: boolean }>) {
   const reduced = useReducedMotion();
-  const y = useSharedValue(0);
-  const animatedStyle = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
+  const flicker = useSharedValue(0);
+  const animatedStyle = useAnimatedStyle(() => ({
+    transformOrigin: "50% 100%",
+    transform: [
+      { scaleY: 1 + flicker.value * 0.09 },
+      { scaleX: 1 - flicker.value * 0.04 },
+      { rotate: (flicker.value * 3) + "deg" },
+    ],
+  }));
   useEffect(() => {
-    cancelAnimation(y);
-    if (reduced) {
-      y.value = 0;
-      return;
-    }
-    y.value = withDelay(delayMs + 1400, withRepeat(withSequence(
-      withTiming(-2, { duration: 1100, easing: Easing.inOut(Easing.sin) }),
-      withTiming(0, { duration: 1350, easing: Easing.inOut(Easing.sin) }),
-      withDelay(7800, withTiming(0, { duration: 1 })),
-    ), -1, false));
-    return () => cancelAnimation(y);
-  }, [delayMs, reduced, y]);
-  return <Animated.View style={animatedStyle}>{children}</Animated.View>;
+    cancelAnimation(flicker);
+    flicker.value = 0;
+    if (reduced || !lit) return;
+    flicker.value = withDelay(900, withRepeat(withSequence(
+      withTiming(1, { duration: 260, easing: Easing.inOut(Easing.sin) }),
+      withTiming(-0.5, { duration: 320, easing: Easing.inOut(Easing.sin) }),
+      withTiming(0.6, { duration: 280, easing: Easing.inOut(Easing.sin) }),
+      withTiming(0, { duration: 340, easing: Easing.inOut(Easing.sin) }),
+      withDelay(2800, withTiming(0, { duration: 1 })),
+    ), 15, false));
+    return () => cancelAnimation(flicker);
+  }, [lit, reduced, flicker]);
+  return <Animated.View testID="home-streak-flame" pointerEvents="none" style={animatedStyle}>{children}</Animated.View>;
 }
 
-/** Occasionally nudge the Continue arrow, not the tap target or label. */
-export function MotionCtaArrow({ children }: PropsWithChildren) {
-  const reduced = useReducedMotion();
-  const x = useSharedValue(0);
-  const animatedStyle = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
-  useEffect(() => {
-    cancelAnimation(x);
-    if (reduced) {
-      x.value = 0;
-      return;
-    }
-    x.value = withDelay(1800, withRepeat(withSequence(
-      withTiming(3, { duration: 300, easing: Easing.out(Easing.quad) }),
-      withTiming(0, { duration: 480, easing: Easing.inOut(Easing.quad) }),
-      withDelay(8700, withTiming(0, { duration: 1 })),
-    ), -1, false));
-    return () => cancelAnimation(x);
-  }, [reduced, x]);
-  return <Animated.View style={animatedStyle}>{children}</Animated.View>;
-}
+/** Ambient loops on Home stop after about a minute (5 x ~11.3 s) to let the UI thread idle. */
+const SHIMMER_PASSES = 5;
 
 /** Narrow highlight over the Continue CTA; runs rarely and never blocks touch. */
 export function MotionShimmer() {
@@ -229,7 +222,7 @@ export function MotionShimmer() {
       withTiming(width + 42, { duration: 800, easing: Easing.inOut(Easing.quad) }),
       withTiming(-42, { duration: 1 }),
       withDelay(10500, withTiming(-42, { duration: 1 })),
-    ), -1, false));
+    ), SHIMMER_PASSES, false));
     return () => cancelAnimation(x);
   }, [width, reduced, x]);
   if (reduced) return null;
@@ -242,41 +235,8 @@ export function MotionShimmer() {
   </View>;
 }
 
-/**
- * A single quiet glint on the Continue card rim as Home settles.
- * Unlike the ambient stars, it never repeats or touches SVG geometry.
- */
-export function MotionHeroAccent() {
-  const reduced = useReducedMotion();
-  const glow = useSharedValue(0.16);
-  const animatedStyle = useAnimatedStyle(() => ({ opacity: glow.value }));
-  useEffect(() => {
-    cancelAnimation(glow);
-    glow.value = 0.16;
-    if (reduced) return;
-    glow.value = withDelay(410, withSequence(
-      withTiming(0.42, { duration: 380, easing: ease }),
-      withTiming(0.16, { duration: 900, easing: ease }),
-    ));
-    return () => cancelAnimation(glow);
-  }, [reduced, glow]);
-  return <Animated.View testID="home-hero-rim" pointerEvents="none"
-    accessible={false} style={[styles.heroRim, animatedStyle]}>
-    <View pointerEvents="none" style={styles.heroRimTop} />
-  </Animated.View>;
-}
-
 const styles = StyleSheet.create({
   iconBox: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
-  cardGlint: { position: "absolute", top: -1, left: 18, width: 68, height: 2,
-    borderRadius: 2, backgroundColor: "#B1A5FF" },
-  glint_lesson: { width: 102, backgroundColor: "#C6BAFF" },
-  glint_daily: { backgroundColor: "#B1A5FF" },
-  glint_quick: { backgroundColor: "#7DDCB8" },
   shimmer: { position: "absolute", top: -8, bottom: -8, left: 0,
     width: 35, backgroundColor: "#FFFFFF", opacity: 0.12, transform: [{ skewX: "-16deg" }] },
-  heroRim: { ...StyleSheet.absoluteFill, borderRadius: 18,
-    borderWidth: 1, borderColor: "#CBBDEA" },
-  heroRimTop: { position: "absolute", top: 0, left: 17, right: 17,
-    height: 1, backgroundColor: "#F1E8FF", opacity: 0.44 },
 });

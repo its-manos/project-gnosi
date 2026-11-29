@@ -3,10 +3,10 @@ import { lessons, subcategories, type Category, type Lesson } from "./lessons";
 
 // Keep the existing IDs for progress and artwork. These titles belong to the reading catalogue.
 export const readingCategories: Category[] = [
-  { id: "history", title: "Ιστορία και πολιτισμοί", emoji: "🏛️", description: "Πώς έζησαν και οργανώθηκαν οι κοινωνίες του παρελθόντος." },
-  { id: "science", title: "Γη και διάστημα", emoji: "🪐", description: "Ο ουρανός, η Σελήνη και τα φαινόμενα που παρατηρούμε από τη Γη." },
-  { id: "nature", title: "Φύση και ανθρώπινο σώμα", emoji: "🌿", description: "Το ανθρώπινο σώμα, οι προσαρμογές των ζώων και οι σχέσεις μέσα στα οικοσυστήματα." },
-  { id: "technology", title: "Τεχνολογία στην καθημερινότητα", emoji: "⚡", description: "Πώς λειτουργούν οι συσκευές, οι κατασκευές και τα δίκτυα που χρησιμοποιούμε καθημερινά." },
+  { id: "history", title: "Ιστορία και πολιτισμοί", shortTitle: "Ιστορία", emoji: "🏛️", description: "Πώς έζησαν και οργανώθηκαν οι κοινωνίες του παρελθόντος." },
+  { id: "science", title: "Γη και διάστημα", shortTitle: "Γη και διάστημα", emoji: "🪐", description: "Ο ουρανός, η Σελήνη και τα φαινόμενα που παρατηρούμε από τη Γη." },
+  { id: "nature", title: "Φύση και ανθρώπινο σώμα", shortTitle: "Φύση και σώμα", emoji: "🌿", description: "Το ανθρώπινο σώμα, οι προσαρμογές των ζώων και οι σχέσεις μέσα στα οικοσυστήματα." },
+  { id: "technology", title: "Τεχνολογία στην καθημερινότητα", shortTitle: "Τεχνολογία", emoji: "⚡", description: "Πώς λειτουργούν οι συσκευές, οι κατασκευές και τα δίκτυα που χρησιμοποιούμε καθημερινά." },
 ];
 
 export const readingLessons = lessons;

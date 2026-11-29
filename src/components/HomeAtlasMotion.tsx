@@ -2,8 +2,9 @@
  * Low-cost Home Atlas ambient motion.
  *
  * Keep the main cartographic SVG completely static: never animate its path
- * or gradient props. The only looping work is opacity on a small, separate
- * view and four tiny star views, all on the UI thread.
+ * or gradient props. The glow is a static, separately composited view; the
+ * only looping work is opacity on four tiny star views, on the UI thread,
+ * and they stop after roughly a minute so Home can idle.
  */
 import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
@@ -19,31 +20,17 @@ const highlights = [
   { x: 403, y: 0.416 }, { x: 387, y: 0.75 },
 ] as const;
 
+const TWINKLE_CYCLES = 4;
+
 export function HomeAtlasAmbientGlow({ width, height }: { width: number; height: number }) {
-  const reduced = useReducedMotion();
-  const opacity = useSharedValue(0.065);
-  const animatedStyle = useAnimatedStyle(() => ({ opacity: opacity.value }));
-
-  useEffect(() => {
-    cancelAnimation(opacity);
-    opacity.value = 0.065;
-    if (reduced) return;
-    opacity.value = withDelay(1300, withRepeat(withSequence(
-      withTiming(0.13, { duration: 9000, easing: ease }),
-      withTiming(0.065, { duration: 9000, easing: ease }),
-      withDelay(2200, withTiming(0.065, { duration: 1 })),
-    ), -1, false));
-    return () => cancelAnimation(opacity);
-  }, [reduced, opacity]);
-
-  // The tiny SVG is rendered just once; only its parent view's opacity changes.
-  // It does not occupy or redraw the full Home screen.
+  // Static: the former 20-second breathing loop was barely visible and kept
+  // the UI thread busy for as long as Home stayed open.
   const haloWidth = width * 0.72;
   const haloHeight = height * 0.36;
-  return <Animated.View testID="home-atlas-motion-glow" pointerEvents="none"
+  return <View testID="home-atlas-motion-glow" pointerEvents="none"
     accessible={false} style={[styles.glow,
       { width: haloWidth, height: haloHeight, left: -width * 0.12, top: height * 0.17 },
-      animatedStyle]}>
+      styles.glowOpacity]}>
     <Svg width={haloWidth} height={haloHeight} viewBox="0 0 220 260"
       pointerEvents="none">
       <Defs>
@@ -55,7 +42,7 @@ export function HomeAtlasAmbientGlow({ width, height }: { width: number; height:
       </Defs>
       <Ellipse cx={110} cy={130} rx={110} ry={130} fill="url(#home-ambient-view-glow)" />
     </Svg>
-  </Animated.View>;
+  </View>;
 }
 
 function TwinkleDot({ width, height, x, y, index }: {
@@ -73,7 +60,7 @@ function TwinkleDot({ width, height, x, y, index }: {
       withTiming(0.58, { duration: 1800, easing: ease }),
       withTiming(0.17, { duration: 2200, easing: ease }),
       withDelay(10200, withTiming(0.17, { duration: 1 })),
-    ), -1, false));
+    ), TWINKLE_CYCLES, false));
     return () => cancelAnimation(opacity);
   }, [index, reduced, opacity]);
 
@@ -95,6 +82,7 @@ export function HomeAtlasTwinkles({ width, height }: { width: number; height: nu
 
 const styles = StyleSheet.create({
   glow: { position: "absolute" },
+  glowOpacity: { opacity: 0.065 },
   star: { position: "absolute", width: 3, height: 3, borderRadius: 1.5,
     backgroundColor: "#E8D5B4" },
 });

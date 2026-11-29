@@ -19,7 +19,7 @@ type Tab = {
 
 const tabs: Tab[] = [
   { key: "home", label: "Αρχική", accessibilityLabel: "Επιστροφή στην αρχική" },
-  { key: "progress", label: "Πρόοδος", accessibilityLabel: "Πρόοδος μαθημάτων και καθημερινών quiz" },
+  { key: "progress", label: "Πρόοδος", accessibilityLabel: "Πρόοδος μαθημάτων και καθημερινών κουίζ" },
   { key: "profile", label: "Προφίλ", accessibilityLabel: "Το προφίλ μου" },
 ];
 
