@@ -328,7 +328,7 @@ assert.equal(filledSegments(), 7, "completed daily quiz fills every segment");
 assert.equal(emptySegments(), 0);
 assert.equal(textById("home-daily-answered").props.children, "7/7",
   "completed daily quiz shows seven answered questions");
-assert.equal(textById("home-daily-answered").props.style[1].fontSize, 18,
+assert.equal([textById("home-daily-answered").props.style].flat().reduce((style, part) => ({ ...style, ...part }), {}).fontSize, 18,
   "daily answer count leaves room for progress segments");
 assert.equal(textById("home-daily-quiz").props.accessibilityLabel.includes("7 από 7"), true);
 assert.equal(textById("home-daily-quiz").props.style({ pressed: false })[0].minHeight, 96,
@@ -606,7 +606,7 @@ for (const height of [650, 705, 880]) {
   const fitted = renderMeasuredHome();
   const hero = nodes(fitted).find(node => node.props?.testID === "home-primary-action");
   const expected = dashboardLayout.homeDashboardLayout(height, 360);
-  assert.equal(hero.props.style({ pressed: false })[4].minHeight, expected.heroHeight);
+  assert.equal(hero.props.style({ pressed: false }).filter(Boolean).reduce((style, part) => ({ ...style, ...part }), {}).minHeight, expected.heroHeight);
   assert.equal(hero.props.style({ pressed: false })[0].flexGrow, undefined,
     "Continue cannot absorb unused viewport height as empty padding");
   assert.equal(nodes(fitted).find(node => node.type === worldArtwork.history).props.size, 46,

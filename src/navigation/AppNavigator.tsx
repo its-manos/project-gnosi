@@ -400,7 +400,6 @@ export default function AppNavigator() {
           subcategories={readingSubcategories}
           featuredLesson={featuredLesson}
           progressLoaded={app.progressLoaded}
-          completedCount={completedLessons.length}
           inProgressLesson={!homePathLesson || homePathLesson.id === inProgressLesson?.id ? inProgressLesson : null}
           inProgressAnsweredCount={app.inProgressAnsweredCount}
           inProgressQuestionCount={app.inProgressQuestionCount}

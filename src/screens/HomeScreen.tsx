@@ -24,7 +24,6 @@ type Props = {
   subcategories: Subcategory[];
   featuredLesson: Lesson | null;
   progressLoaded: boolean;
-  completedCount: number;
   inProgressLesson: Lesson | null;
   inProgressAnsweredCount: number;
   inProgressQuestionCount: number;
@@ -38,8 +37,6 @@ type Props = {
   quickQuizInProgress?: boolean;
   onOpenProfile?: () => void;
 };
-
-const scaled = (value: number, scale: number) => Math.round(value * scale * 10) / 10;
 
 export default function HomeScreen({
   categories, subcategories, featuredLesson, progressLoaded,
@@ -67,9 +64,6 @@ export default function HomeScreen({
   const worldIconSize = layout.iconSize;
   const worldPlatformSize = layout.platformSize;
   const fitDashboard = availableHeight >= 620 && !layout.naturalText;
-  // Content no longer stretches the cards or changes their scale after layout.
-  const heroScale = 1;
-  const quizScale = 1;
   const canScroll = viewportHeight > 0 && contentHeight > viewportHeight + 1;
   const today = useAthensDate();
   // This existing metric counts completed daily quizzes, not app logins.
@@ -112,7 +106,7 @@ export default function HomeScreen({
       {atlasDebugMode === "off" ? null
         : <HomeAtlasBackground showAmbientMotion={atlasDebugMode !== "static"} />}
       <ScrollView testID="home-game-dashboard" style={styles.viewport}
-      contentContainerStyle={[styles.content, compact && styles.compactContent, tight && styles.tightContent]}
+      contentContainerStyle={[styles.content, tight && styles.tightContent]}
       scrollEnabled={canScroll} bounces={false} alwaysBounceVertical={false}
       overScrollMode="never" showsVerticalScrollIndicator={false}
       onLayout={event => {
@@ -154,7 +148,7 @@ export default function HomeScreen({
         </View>
       </MotionView>
 
-      <MotionPressable entranceDelay={60} testID="home-primary-action" style={({ pressed }) => [styles.hero, compact && styles.compactHero, tight && styles.tightHero, { gap: scaled(tight ? 4 : compact ? 8 : 10, heroScale) }, { minHeight: layout.heroHeight }, pressed && styles.pressed]}
+      <MotionPressable entranceDelay={60} testID="home-primary-action" style={({ pressed }) => [styles.hero, compact && styles.compactHero, tight && styles.tightHero, { minHeight: layout.heroHeight }, pressed && styles.pressed]}
         onPress={startHero} disabled={!progressLoaded}
         accessibilityRole="button"
         accessibilityState={{ disabled: !progressLoaded }}
@@ -164,48 +158,45 @@ export default function HomeScreen({
             + (heroIsResume && inProgressQuestionCount > 0
               ? ". " + inProgressAnsweredCount + " από " + inProgressQuestionCount + " ερωτήσεις" : "")
           : "Εξερεύνησε τους κόσμους γνώσης"}>
-        <HomeLessonBackdrop subcategoryId={heroSubcategory?.id} categoryId={hero?.categoryId} scale={fitDashboard && compact ? 0.8 : heroScale} />
+        <HomeLessonBackdrop subcategoryId={heroSubcategory?.id} categoryId={hero?.categoryId} scale={fitDashboard && compact ? 0.8 : 1} />
         <MotionCardGlint tone="lesson" delayMs={0} />
-        <View style={[styles.heroCopy, compact && styles.compactHeroGroup, tight && styles.tightHeroGroup,
-          { gap: scaled(tight ? 4 : compact ? 8 : 12, heroScale) }]}>
-          <View style={[styles.heroIntro, { paddingRight: scaled(fitDashboard ? 88 : 112, heroScale) }]}>
+        <View style={[styles.heroCopy, compact && styles.compactHeroGroup, tight && styles.tightHeroGroup]}>
+          <View style={[styles.heroIntro, { paddingRight: fitDashboard ? 88 : 112 }]}>
             <View style={styles.heroStatus}>
-              <Text style={[styles.eyebrow, { fontSize: scaled(11, heroScale), lineHeight: scaled(15, heroScale) }]}>{heroIsResume ? "ΣΥΝΕΧΙΣΕ" : "ΕΠΟΜΕΝΟ ΜΑΘΗΜΑ"}</Text>
+              <Text style={styles.eyebrow}>{heroIsResume ? "ΣΥΝΕΧΙΣΕ" : "ΕΠΟΜΕΝΟ ΜΑΘΗΜΑ"}</Text>
               {heroIsResume && inProgressQuestionCount > 0 ? <Text testID="home-lesson-progress"
                 style={styles.heroCount}>
                 {inProgressAnsweredCount + "/" + inProgressQuestionCount + " ερωτήσεις"}
               </Text> : null}
             </View>
-            {heroLocation ? <Text testID="home-hero-location" numberOfLines={fitDashboard ? 1 : undefined} style={[styles.heroLocation, { fontSize: scaled(12, heroScale), lineHeight: scaled(17, heroScale) }]}>
+            {heroLocation ? <Text testID="home-hero-location" numberOfLines={fitDashboard ? 1 : undefined} style={styles.heroLocation}>
               {heroLocation}</Text> : null}
           </View>
           <Text numberOfLines={fitDashboard ? 2 : undefined} adjustsFontSizeToFit={fitDashboard} minimumFontScale={0.85}
-            style={[styles.heroTitle, tight && styles.tightHeroTitle,
-            { fontSize: scaled(tight ? 18 : 21, heroScale), lineHeight: scaled(tight ? 23 : 28, heroScale) }]}>
+            style={[styles.heroTitle, tight && styles.tightHeroTitle]}>
             {hero?.title ?? "Ανακάλυψε έναν νέο κόσμο"}
           </Text>
         </View>
-        <View style={[styles.heroFooter, compact && styles.compactHeroGroup, tight && styles.tightHeroGroup,
-          { gap: scaled(tight ? 4 : compact ? 8 : 12, heroScale) }]}>
+        <View style={[styles.heroFooter, compact && styles.compactHeroGroup, tight && styles.tightHeroGroup]}>
           {heroIsResume && inProgressQuestionCount > 0 ?
-            <View style={[styles.track, { height: scaled(5, heroScale) }]}>
+            <View style={styles.track}>
               <View style={[styles.trackFill, { width: String(progress) + "%" }]}>
                 <View pointerEvents="none" style={styles.trackSheen} />
               </View>
             </View>
             : null}
-          <View style={[styles.heroButton, { minHeight: scaled(44, heroScale) }]}>
+          <View style={styles.heroButton}>
             <MotionShimmer />
-            <Text style={[styles.heroButtonLabel, { fontSize: scaled(14, heroScale) }]}>{heroIsResume ? "Συνέχισε το μάθημα" : hero ? "Ξεκίνα το μάθημα" : "Εξερεύνησε"}</Text>
+            <Text style={styles.heroButtonLabel}>{heroIsResume ? "Συνέχισε το μάθημα" : hero ? "Ξεκίνα το μάθημα" : "Εξερεύνησε"}</Text>
             <MotionCtaArrow>
-              <Text style={[styles.heroButtonLabel, { fontSize: scaled(14, heroScale) }]}>→</Text>
+              <Text style={styles.heroButtonLabel}>→</Text>
             </MotionCtaArrow>
           </View>
         </View>
       </MotionPressable>
 
       <MotionView entranceDelay={130} style={{ ...styles.actions, minHeight: layout.quizHeight }}>
-        <MotionPressable testID="home-daily-quiz" style={({ pressed }) => [styles.actionCard, styles.quizCard, compact && styles.compactActionCard, tight && styles.tightActionCard, { gap: scaled(tight ? 2 : compact ? 4 : 10, quizScale) }, pressed && styles.pressed]}
+        <MotionPressable testID="home-daily-quiz" style={({ pressed }) => [styles.actionCard, styles.quizCard, compact && styles.compactActionCard, tight && styles.tightActionCard, pressed && styles.pressed]}
           accessibilityRole="button"
           accessibilityLabel={daily.ready
             ? "Καθημερινό quiz, " + dailyAnsweredCount + " από " + DAILY_CHALLENGE_SIZE + " απαντημένες ερωτήσεις"
@@ -215,7 +206,7 @@ export default function HomeScreen({
           <MotionCardGlint tone="daily" delayMs={2300} />
           <View style={styles.quizTop}>
             <MotionQuizGlyph delayMs={0}>
-              <Text style={[styles.actionIcon, { fontSize: scaled(23, quizScale), lineHeight: scaled(26, quizScale) }]}>✦</Text>
+              <Text style={styles.actionIcon}>✦</Text>
             </MotionQuizGlyph>
             <View style={styles.dailySegments} pointerEvents="none" accessible={false}>
               {dailySegments.map((filled, index) => <View key={index}
@@ -223,28 +214,28 @@ export default function HomeScreen({
                 style={[styles.dailySegment, filled && styles.dailySegmentFilled]} />)}
             </View>
             <MotionCounter progressKey={today + "-" + dailyProgress} testID="home-daily-answered"
-              style={[styles.quizAnswered, { fontSize: scaled(18, quizScale), lineHeight: scaled(26, quizScale) }]}
+              style={styles.quizAnswered}
               accessible={false} numberOfLines={1} adjustsFontSizeToFit>{dailyProgress}</MotionCounter>
           </View>
           <View style={[styles.actionLabels, tight && styles.tightActionLabels]}>
-            <Text style={[styles.actionTitle, { fontSize: scaled(14, quizScale), lineHeight: scaled(19, quizScale) }]}>Καθημερινό Quiz</Text>
-            <Text style={[styles.actionMeta, { fontSize: scaled(11, quizScale), lineHeight: scaled(15, quizScale) }]}>{todayCompleted ? "Ολοκληρώθηκε ✓" : dailyAnsweredCount > 0 ? "Συνέχισε σήμερα" : "Ξεκίνα σήμερα"}</Text>
+            <Text style={styles.actionTitle}>Καθημερινό Quiz</Text>
+            <Text style={styles.actionMeta}>{todayCompleted ? "Ολοκληρώθηκε ✓" : dailyAnsweredCount > 0 ? "Συνέχισε σήμερα" : "Ξεκίνα σήμερα"}</Text>
           </View>
         </MotionPressable>
-        <MotionPressable testID="home-quick-quiz" style={({ pressed }) => [styles.actionCard, styles.quickQuizCard, compact && styles.compactActionCard, tight && styles.tightActionCard, { gap: scaled(tight ? 2 : compact ? 4 : 10, quizScale) }, pressed && styles.pressed]}
+        <MotionPressable testID="home-quick-quiz" style={({ pressed }) => [styles.actionCard, styles.quickQuizCard, compact && styles.compactActionCard, tight && styles.tightActionCard, pressed && styles.pressed]}
           accessibilityRole="button" accessibilityLabel={quickQuizInProgress ? "Συνέχισε το γρήγορο κουίζ" : "Γρήγορο κουίζ, 5 ερωτήσεις"}
           onPress={onOpenQuickQuiz}>
           <View pointerEvents="none" accessible={false} style={[styles.actionHalo, styles.quickQuizHalo]} />
           <MotionCardGlint tone="quick" delayMs={5700} />
           <View style={styles.quizTop}>
             <MotionQuizGlyph delayMs={2500}>
-              <Text style={[styles.actionIcon, styles.quickQuizIcon, { fontSize: scaled(23, quizScale), lineHeight: scaled(26, quizScale) }]}>ϟ</Text>
+              <Text style={[styles.actionIcon, styles.quickQuizIcon]}>ϟ</Text>
             </MotionQuizGlyph>
-            <Text accessible={false} style={[styles.quickQuizCue, { fontSize: scaled(19, quizScale), lineHeight: scaled(26, quizScale) }]}>{quickQuizInProgress ? "→" : "▸"}</Text>
+            <Text accessible={false} style={styles.quickQuizCue}>{quickQuizInProgress ? "→" : "▸"}</Text>
           </View>
           <View style={[styles.actionLabels, tight && styles.tightActionLabels]}>
-            <Text style={[styles.actionTitle, { fontSize: scaled(14, quizScale), lineHeight: scaled(19, quizScale) }]}>Γρήγορο Κουίζ</Text>
-            <Text style={[styles.actionMeta, { fontSize: scaled(11, quizScale), lineHeight: scaled(15, quizScale) }]}>{quickQuizInProgress ? "Συνέχισε τον γύρο" : "5 ερωτήσεις"}</Text>
+            <Text style={styles.actionTitle}>Γρήγορο Κουίζ</Text>
+            <Text style={styles.actionMeta}>{quickQuizInProgress ? "Συνέχισε τον γύρο" : "5 ερωτήσεις"}</Text>
           </View>
         </MotionPressable>
       </MotionView>
@@ -317,20 +308,17 @@ const styles = StyleSheet.create({
   content: { width: "100%", maxWidth: 620, alignSelf: "center", paddingHorizontal: 16,
     paddingTop: 4, paddingBottom: 4, gap: 8, flexGrow: 1, justifyContent: "flex-start" },
   // Compact screens reduce spacing; tight screens also use smaller artwork.
-  compactContent: { gap: 8, paddingTop: 4, paddingBottom: 4 },
   tightContent: { gap: 5, paddingTop: 4, paddingBottom: 2 },
   fittedHangman: { minHeight: 54, paddingVertical: 6 },
   compactHero: { padding: 14, gap: 8 },
   tightHero: { padding: 10, gap: 4 },
-  heroCopy: { gap: 10 },
-  heroFooter: { gap: 10 },
+  heroCopy: { gap: 12 },
+  heroFooter: { gap: 12 },
   compactHeroGroup: { gap: 8 },
   tightHeroGroup: { gap: 4 },
   tightHeroTitle: { fontSize: 18, lineHeight: 23 },
-  compactActionCard: { minHeight: 90, padding: 10 },
+  compactActionCard: { minHeight: 90, padding: 10, gap: 4 },
   tightActionCard: { minHeight: 80, padding: 8, gap: 2 },
-  // A 62pt icon plus its label already exceeds minHeight: 70. Trim the
-  // surrounding padding/gap so both icon rows fit without losing artwork.
   tightSectionTitle: { fontSize: 16, lineHeight: 20 },
   topBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 52 },
   brand: { flex: 1, minWidth: 0, gap: 1, paddingRight: 10 },
@@ -346,7 +334,7 @@ const styles = StyleSheet.create({
   hero: { padding: 18, borderRadius: 20, borderWidth: 1, borderColor: "#595375",
     overflow: "hidden", backgroundColor: "#1B2434", gap: 10,
     justifyContent: "center" },
-  heroIntro: { paddingRight: 112, gap: 3 },
+  heroIntro: { gap: 3 },
   heroStatus: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 8, rowGap: 2 },
   eyebrow: { color: colors.accentLight, fontSize: 11, lineHeight: 15, fontWeight: "900", letterSpacing: 0.7 },
   heroCount: { color: colors.textMuted, fontSize: 11, lineHeight: 16, flexShrink: 1 },
@@ -362,7 +350,7 @@ const styles = StyleSheet.create({
   heroButtonLabel: { color: "#111421", fontSize: 14, fontWeight: "900" },
   actions: { flexDirection: "row", gap: 10 },
   actionCard: { flex: 1, borderRadius: 16, borderWidth: 1, minHeight: 96,
-    padding: 12, justifyContent: "center", gap: 4, overflow: "hidden" },
+    padding: 12, justifyContent: "center", gap: 10, overflow: "hidden" },
   actionLabels: { gap: 4 },
   tightActionLabels: { gap: 2 },
   quizCard: { backgroundColor: "#201D30", borderColor: "#514463" },
@@ -410,6 +398,5 @@ const styles = StyleSheet.create({
   hangmanCopy: { flex: 1, minWidth: 0, gap: 2 },
   hangmanTitle: { color: colors.text, fontSize: 15, lineHeight: 21, fontWeight: "800" },
   hangmanMeta: { color: colors.textMuted, fontSize: 11, lineHeight: 16 },
-  hangmanArrow: { color: "#E1BF88", fontSize: 23 },
   pressed: { opacity: 0.76 },
 });
