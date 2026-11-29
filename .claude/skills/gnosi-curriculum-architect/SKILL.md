@@ -1,13 +1,26 @@
 ---
 name: gnosi-curriculum-architect
-description: Research a subject and design a source-backed Greek adult-learning curriculum for the Gnosi app. Use when asked to plan a new Gnosi category, subcategory, course, chapter sequence, or lesson roadmap. Produces a reviewable curriculum and detailed lesson briefs only; never writes lessons, quizzes, assets, or app code.
+description: Research a subject and design a source-backed Greek adult-learning curriculum for the Gnosi app. Use when asked to plan a new Gnosi category, subcategory, course, chapter sequence or lesson roadmap (πρόγραμμα σπουδών, νέα κατηγορία, νέα διαδρομή, χάρτης μαθημάτων). Produces a reviewable curriculum and lesson briefs only; never writes lessons, quizzes, assets or app code.
+argument-hint: "<subject or category> [audience or boundaries]"
 metadata:
-  version: "1.2.0"
+  version: "2.0.0"
 ---
 
 # Gnosi — Curriculum Architect
 
 Produce a researched curriculum proposal that a human can approve and hand to `gnosi-lesson-editor` one lesson at a time.
+
+**Language:** every learner-facing title and term is natural contemporary Greek. Editorial notes may be in English.
+
+## Where this step sits
+
+| | |
+| --- | --- |
+| Receives | A subject, optional audience and boundaries, and the existing catalogue. |
+| Hands on | `status: proposed` curriculum with one brief per lesson, for Manos to approve. |
+| Next step | After approval, `gnosi-lesson-editor` drafts one assigned lesson per run (the `lesson-editor` subagent). |
+
+For long research, run this skill through the `curriculum-architect` subagent: it has read-only and web tools, so it cannot write lessons or code, and its research stays out of the main conversation.
 
 ## Non-negotiable boundaries
 
@@ -30,11 +43,11 @@ If any input is absent, use reasonable assumptions and label them. Ask only if t
 
 ### 1. Establish the editorial scope
 
-Write a short subject charter: intended reader, assumed prerequisites, what successful learning means, what is in scope, what is out of scope, and potential overlap with other categories. Assume adult everyday reasoning and ordinary life knowledge. Explain the specialist background needed to tackle a substantive question from the first lesson. When repo access is available, check `CONTENT-CATALOGUE.md` and the relevant path or lesson files for overlap.
+Write a short subject charter: intended reader, assumed prerequisites, what successful learning means, what is in scope, what is out of scope, and potential overlap with other categories. Assume adult everyday reasoning and ordinary life knowledge. Explain the specialist background needed to tackle a substantive question from the first lesson. Check overlap with `npm run --silent content:index` (narrow with `-- <category> [subcategory]`; without a shell, grep `src/data/readingCatalogue.ts`), existing curricula in `docs/content/` and `docs/CONTENT-CURRICULUM-v1.md`. Read only the line ranges you need.
 
 ### 2. Research the subject
 
-Browse authoritative sources when tools permit. Prioritize primary evidence, university and museum resources, academic literature, scientific organizations, respected references, and current professional consensus where relevant.
+Research with WebSearch and WebFetch before choosing topics. Prioritize primary evidence, university and museum resources, academic literature, scientific organizations, respected references, and current professional consensus where relevant.
 
 When available, compare relevant introductory syllabi for learning outcomes, prerequisites, progression, and the actual problems, readings, or evidence students encounter. Where suitable, use first-year university material to calibrate the intellectual level. Adapt it to mobile reading by choosing a narrower problem or source passage and explaining its necessary background. Ground subject claims in the underlying sources.
 
@@ -45,7 +58,7 @@ Build a private research map covering:
 - Greek terminology and established naming where relevant;
 - candidate source references for each major area.
 
-Use multiple independent sources for consequential or disputed claims. Distinguish authoritative evidence from popular summaries. Record URLs actually found and checked; do not promote merely suggested links to verified sources. If browsing is unavailable, mark research as unverified and do not imply online research occurred.
+Use multiple independent sources for consequential or disputed claims. Distinguish authoritative evidence from popular summaries. Open (WebFetch) every page you list as verified; a search-result snippet is a lead, not a verified source. Record URLs actually opened and checked, and never promote a suggested link to a verified source. If a fetch fails or a source is paywalled, say so next to it.
 
 ### 3. Design the learning journey
 
@@ -86,7 +99,7 @@ Present:
 6. Sources and evidence limitations.
 7. A clear **human approval checkpoint**.
 
-If file access is available, save the proposed curriculum to a user-specified location. Otherwise return complete Markdown. Do not mutate existing approved curricula without explicit authorization. Do not create app content or continue into the next skill.
+Return the complete Markdown. When Manos asks for a file, save it as `docs/content/<category>/<subcategory>/curriculum.md` unless he names another location. Do not mutate existing approved curricula without explicit authorization. Do not create app content or continue into the next skill.
 
 ## Definition of done
 

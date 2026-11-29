@@ -1,13 +1,26 @@
 ---
 name: gnosi-lesson-editor
-description: Research, write, fact-check, polish, and prepare exactly ONE Greek-language Gnosi lesson from an explicitly approved curriculum and assigned lesson ID. Use when drafting or revising a specific Gnosi lesson; deliver polished prose, source notes, and visual notes when warranted. Checkpoint questions are authored later with gnosi-question-editor.
+description: Research, write, fact-check and polish exactly ONE Greek-language Gnosi lesson from an approved curriculum and assigned lesson ID (γράψε μάθημα, νέο μάθημα, αναθεώρηση κειμένου μαθήματος). Use when drafting or revising the prose of a specific lesson; delivers Greek prose, source notes and visual notes. Checkpoint questions come later with gnosi-question-editor.
+argument-hint: "<LESSON-ID> [path to approved curriculum]"
 metadata:
-  version: "1.2.0"
+  version: "2.0.0"
 ---
 
 # Gnosi — Single-Lesson Researcher & Editor
 
 Deliver one source-backed Greek lesson for human editorial review.
+
+**Language:** the lesson, captions and titles are written directly in natural modern Greek. Source notes and editorial notes may be in English.
+
+## Where this step sits
+
+| | |
+| --- | --- |
+| Receives | An approved curriculum, one assigned lesson ID and its brief. |
+| Hands on | Polished Greek prose, a source ledger and visual notes, marked AWAITING HUMAN REVIEW. No questions. |
+| Next step | After prose approval, `gnosi-question-editor` writes checkpoints; then `gnosi-lesson-reviewer` does the final pass. |
+
+To draft a new lesson, run this skill through the `lesson-editor` subagent so each lesson starts from a clean context holding only its brief. Several approved lessons can be drafted at once with one subagent per lesson, but only when Manos assigns them together. Revisions after feedback can continue in the main conversation.
 
 ## Hard boundaries
 
@@ -35,9 +48,9 @@ Extract the assigned central idea, learning outcome, must-cover details, explici
 
 ### Gate 2 — Source-based research
 
-Research the **specific lesson** independently; source leads from the architect are starting points, not verified facts. Prefer primary and authoritative sources, including academic publications, museums, scientific organizations, universities, and established reference works. Cross-check consequential, disputed, numerical or time-sensitive claims.
+Research the **specific lesson** independently with WebSearch and WebFetch; source leads from the architect are starting points, not verified facts. Prefer primary and authoritative sources, including academic publications, museums, scientific organizations, universities, and established reference works. Cross-check consequential, disputed, numerical or time-sensitive claims.
 
-Create a private claim-to-source ledger: `claim -> source URL/title -> evidence -> confidence/uncertainty`. Identify what makes the topic genuinely interesting: specific artifacts, experiments, people, mechanisms, observations, events, and consequences. Preserve nuance. If browsing is unavailable, disclose that and avoid pretending facts were newly checked.
+Create a private claim-to-source ledger: `claim -> source URL/title -> evidence -> confidence/uncertainty`. Identify what makes the topic genuinely interesting: specific artifacts, experiments, people, mechanisms, observations, events, and consequences. Preserve nuance. Cite only pages you actually opened; a search snippet is not evidence. If a page cannot be fetched, mark the claim as unverified rather than pretending it was checked.
 
 **Stop and escalate** if the central learning outcome cannot be responsibly substantiated; do not compensate with longer prose.
 
@@ -57,7 +70,7 @@ Evaluate whether a sourced image, map, diagram, or artifact helps explain the le
 
 ### Gate 6 — Editorial and factual review
 
-Do not deliver the first draft. Reread as an exacting native Greek nonfiction editor. Check:
+Do not deliver the first draft. Reread as an exacting native Greek nonfiction editor. This gate owns facts, substance and prose; the teaching and question pass belongs to `gnosi-lesson-reviewer` later. Check:
 
 - **Accuracy:** every material claim supported; dates/names/causality/uncertainty correct.
 - **Substance:** the draft develops the brief’s intended insight through a specific case, passage, mechanism, or body of evidence. The central explanation gives the reader enough to see why the conclusion follows, how the mechanism works, or where an interpretation faces a serious objection or limitation.
@@ -72,7 +85,7 @@ Make targeted corrections; if the draft is shallow, return to research rather th
 
 Produce **only the assigned lesson** in a reviewable format using [the lesson-review template](references/lesson-review-template.md): polished learner-facing Greek text, source notes, useful visual notes, and issues needing human judgment. Keep the lesson ID and learning outcome with the draft so the question editor can use just the approved lesson and its objective.
 
-If the user requested implementation, work only within authorized files/branch, run appropriate tests, and report results; leave changes unmerged and unapproved. Save a draft at the requested editorial location when authorized. Keep it outside the live catalogue.
+If the user requested implementation, work only within authorized files/branch, run appropriate tests, and report results; leave changes unmerged and unapproved. Save a draft at the requested editorial location when authorized, by default `docs/content/<category>/<subcategory>/<lesson-id>.md`. Never edit `src/data/` from this skill; integration happens after the whole batch is approved.
 
 Explicitly state **awaiting human review**. On feedback, revise this same lesson and preserve approved text. On approval, record the approved version where authorized and **stop**; do not advance to another lesson without a new assignment.
 

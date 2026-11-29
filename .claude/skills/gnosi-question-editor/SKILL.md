@@ -1,9 +1,20 @@
 ---
 name: gnosi-question-editor
-description: Write or revise Greek Gnosi reader checkpoints using all six supported formats as candidates. Use for a lesson draft, an approved lesson, or a requested batch of question revisions.
+description: Write or revise Greek Gnosi reader checkpoints using all six supported formats as candidates (ερωτήσεις, checkpoints, κουίζ μαθήματος, διόρθωση ερωτήσεων). Use for a lesson draft, an approved lesson, or a requested batch of question revisions.
+argument-hint: "<LESSON-ID or draft path> [batch]"
 ---
 
 # Gnosi Lesson Question Editor
+
+**Language:** prompts, options, tiles and feedback are short, natural modern Greek.
+
+## Where this step sits
+
+| | |
+| --- | --- |
+| Receives | Approved Greek prose (exact text), its lesson ID, revision and objective. |
+| Hands on | Checkpoints with type, anchor, solution and feedback, or a reasoned case for zero. Prose unchanged. |
+| Next step | `gnosi-lesson-reviewer` checks teaching and questions together, then `/lesson-review-html` builds the batch review file. |
 
 Use the exact lesson draft or approved text, its stable ID or unambiguous title, and its learning objective. Read the relevant source notes and existing questions. Use the approved brief if needed to recover the objective. For requested batch work, make the editorial decisions lesson by lesson and inspect the resulting mix across the batch.
 
@@ -40,4 +51,4 @@ Current lesson review flows use the authored format. For multiple select, put ev
 
 In the Greek review, keep each checkpoint at the paragraph or section that teaches what it assesses. Show the prompt, choices or tiles, solution and feedback. For a text-only proposal, give the lesson ID and revision, objective and anchor. Flag anything the prose still needs to teach.
 
-Keep approved prose intact. If explicitly assigned integration, use the existing reader checkpoints and shared quiz model. Follow authored anchors and display rules, preserve published identities, order and anchors unless an intentional compatibility revision requires a change, and follow the repository's quiz fingerprint and version rules. Check the [content validator](../../../scripts/validate-content.cjs) and reader completion behavior. The validator requires at least one question for integrated lessons. If zero is the editorial recommendation, surface that as a product decision. Return the proposal for human review before publication.
+Keep approved prose intact. If explicitly assigned integration, use the existing reader checkpoints and shared quiz model. Follow authored anchors and display rules, preserve published identities, order and anchors unless an intentional compatibility revision requires a change, and follow the repository's quiz fingerprint and version rules. When the lesson exists as a draft JSON, render it before handing over with `node scripts/render-lesson-review.cjs <out.html> <draft.json>` to confirm the questions appear at their anchors, and, for integrated lessons, run `npm run validate:content` and the relevant `scripts/test-*` checks. Check the [content validator](../../../scripts/validate-content.cjs) and reader completion behavior. The validator requires at least one question for integrated lessons. If zero is the editorial recommendation, surface that as a product decision. Return the proposal for human review before publication.
