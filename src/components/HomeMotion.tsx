@@ -153,6 +153,37 @@ export function MotionCounter({ progressKey, ...props }: TextProps & { progressK
   return <Animated.Text key={progressKey} {...props} entering={entering} />;
 }
 
+/**
+ * A lit streak flame flickers from its base: a small stretch and sway, then
+ * a rest. Fifteen 4-second cycles (about a minute), like Home's other loops.
+ */
+export function MotionFlame({ lit, children }: PropsWithChildren<{ lit: boolean }>) {
+  const reduced = useReducedMotion();
+  const flicker = useSharedValue(0);
+  const animatedStyle = useAnimatedStyle(() => ({
+    transformOrigin: "50% 100%",
+    transform: [
+      { scaleY: 1 + flicker.value * 0.09 },
+      { scaleX: 1 - flicker.value * 0.04 },
+      { rotate: (flicker.value * 3) + "deg" },
+    ],
+  }));
+  useEffect(() => {
+    cancelAnimation(flicker);
+    flicker.value = 0;
+    if (reduced || !lit) return;
+    flicker.value = withDelay(900, withRepeat(withSequence(
+      withTiming(1, { duration: 260, easing: Easing.inOut(Easing.sin) }),
+      withTiming(-0.5, { duration: 320, easing: Easing.inOut(Easing.sin) }),
+      withTiming(0.6, { duration: 280, easing: Easing.inOut(Easing.sin) }),
+      withTiming(0, { duration: 340, easing: Easing.inOut(Easing.sin) }),
+      withDelay(2800, withTiming(0, { duration: 1 })),
+    ), 15, false));
+    return () => cancelAnimation(flicker);
+  }, [lit, reduced, flicker]);
+  return <Animated.View testID="home-streak-flame" pointerEvents="none" style={animatedStyle}>{children}</Animated.View>;
+}
+
 /** Ambient loops on Home stop after about a minute (5 x ~11.3 s) to let the UI thread idle. */
 const SHIMMER_PASSES = 5;
 

@@ -135,7 +135,7 @@ for (const [id, Component] of Object.entries(worldArtwork)) {
 assert.equal(categoryIconModule.getCategoryWorldIcon("unknown"), undefined,
   "unknown worlds preserve their original fallback");
 // Compile the streak badge separately to verify its daily-quiz semantics.
-const HomeStreakBadge = compile("src/components/HomeStreakBadge.tsx");
+const HomeStreakBadge = compile("src/components/HomeStreakBadge.tsx", { "./HomeMotion": { MotionFlame: "MotionFlame" } });
 const landmarkImports = Object.fromEntries(["ancient-greece"].map(id =>
   ["../../assets/atlas-export-preview/island-icons/" + id + ".webp", id]));
 const backdrop = compile("src/components/HomeLessonBackdrop.tsx", {
@@ -176,6 +176,7 @@ const home = compile("src/screens/HomeScreen.tsx", {
   "../components/HomeAtlasBackground": { __esModule: true, default: "HomeAtlasBackground" },
   "../components/HomeLessonBackdrop": { __esModule: true, default: "HomeLessonBackdrop" },
   "../components/HomeStreakBadge": { __esModule: true, default: HomeStreakBadge },
+  "../components/HomeClockText": { HomeGreeting: "HomeGreeting", NextDailyCountdown: "NextDailyCountdown" },
   "../components/HomeMotion": {
     MotionView: "View", MotionPressable: "Pressable", MotionIcon: "View",
     MotionCounter: "Text", MotionXpCircle: "circle", MotionShimmer: "Shimmer",
@@ -183,7 +184,7 @@ const home = compile("src/screens/HomeScreen.tsx", {
     MotionQuizGlyph: "QuizGlyph", MotionCtaArrow: "CtaArrow",
   },
   "../data/questions": { DAILY_CHALLENGE_SIZE: 7 },
-  "../gamification/rules": { REWARD_RULES: { dailyCorrect: 5, daily: 20, perfectDaily: 10 } },
+  "../gamification/rules": { REWARD_RULES: { lesson: 60, dailyCorrect: 5, daily: 20, perfectDaily: 10 } },
   "../hooks/usePlayerAvatar": { usePlayerAvatar: () => ({ ready: avatarReady, variant: avatarVariant }) },
   "../components/PlayerCharacter": { __esModule: true, default: "PlayerCharacter" },
   "../hooks/useKnowledgeProfile": { useKnowledgeProfile: () => profile },
@@ -327,8 +328,8 @@ const filledSegments = () => nodes(tree).filter(node => node.props?.testID === "
 const emptySegments = () => nodes(tree).filter(node => node.props?.testID === "home-daily-segment-empty").length;
 assert.equal(filledSegments(), 7, "completed daily quiz fills every segment");
 assert.equal(emptySegments(), 0);
-assert.equal(textById("home-daily-answered").props.children, "Ολοκληρώθηκε · 7/7",
-  "completed daily quiz shows seven answered questions");
+assert.ok(textById("home-daily-next"), "a finished daily quiz counts down to the next one");
+assert.equal(textById("home-daily-answered"), undefined, "the finished quiz shows its countdown instead of a count");
 assert.ok(textById("home-daily-done"), "a finished daily quiz shows a check in the corner");
 assert.equal(textById("home-daily-reward"), undefined, "no reward is advertised once the quiz is done");
 assert.equal(textById("home-daily-quiz").props.accessibilityLabel.includes("7 από 7"), true);
@@ -431,8 +432,13 @@ assert.equal(nodes(renderedStreak).filter(node => node.type === "circle").length
   "a daily streak does not imply a percentage of completion");
 assert.equal(nodes(renderedStreak).filter(node => node.type === "path").length, 2,
   "the compact streak has flame artwork");
-assert.equal(renderedStreak.props.children[0].type, "svg",
+assert.equal(renderedStreak.props.children[0].type, "MotionFlame",
   "the flame appears first in the compact horizontal streak badge");
+assert.equal(renderedStreak.props.children[0].props.lit, true, "a live streak flickers");
+assert.equal(renderedStreak.props.children[0].props.children.type, "svg");
+assert.equal(HomeStreakBadge({ streak: 0 }).props.children[0].props.lit, false, "no streak, no flicker");
+assert.equal(nodes(HomeStreakBadge({ streak: 0 })).filter(node => node.props?.testID === "home-streak-count").length, 0,
+  "a zero streak shows the dimmed flame without a bare 0");
 assert.equal(renderedStreak.props.children[1].props.testID, "home-streak-count",
   "the streak number is directly beside the flame");
 for (const streak of [1, 2, null]) {
@@ -494,9 +500,8 @@ daily = { ready: true, doc: { days: { "2026-11-02": {
 } } } };
 tree = home(props);
 assert.equal(filledSegments(), 0, "yesterday’s progress does not fill today’s segments");
-assert.equal(textById("home-daily-answered").props.children, "Ξεκίνα σήμερα",
-  "yesterday's completed quiz does not count towards today's progress");
-assert.ok(nodes(tree).some(node => node.props?.children === "Ξεκίνα σήμερα"));
+assert.equal(textById("home-daily-answered").props.children, "Κράτα το σερί σου",
+  "yesterday's completed quiz does not count towards today's progress; a live streak is nudged to continue");
 daily = { ready: false, doc: { days: {} } };
 tree = home(props);
 assert.equal(filledSegments(), 0, "loading state must not claim completed segments");
@@ -1311,4 +1316,28 @@ assert.match(adventureMotionSource, /testID="adventure-continue-chevron"/,
 assert.match(adventureMotionSource, /if \(reduced\) return/,
   "reduced-motion users skip the Continue arrow's movement");
 assert.match(adventureMotionSource, /withTiming\(target/, "progress bar animates to its value");
+// Time-aware Home copy (Europe/Athens).
+const greeting = compile("src/utils/homeGreeting.ts", {}, true);
+assert.equal(greeting.homeGreeting(9, 5), "Καλημέρα, Εξερευνητή");
+assert.equal(greeting.homeGreeting(19, 1), "Καλησπέρα, Αρχάριε");
+assert.equal(greeting.homeGreeting(2, 15), "Καλησπέρα, Σοφέ", "late night still greets with Καλησπέρα");
+assert.equal(greeting.homeGreeting(11, null), "Καλημέρα", "no title before the profile loads");
+assert.equal(greeting.nextDailyLabel(19, 0), "Νέο κουίζ σε 5 ώρες");
+assert.equal(greeting.nextDailyLabel(23, 0), "Νέο κουίζ σε 1 ώρα");
+assert.equal(greeting.nextDailyLabel(23, 35), "Νέο κουίζ σε 25 λεπτά");
+assert.equal(greeting.nextDailyLabel(23, 59), "Νέο κουίζ σε 1 λεπτό");
+const athens = greeting.athensTime(new Date("2026-07-01T09:30:00Z"));
+assert.equal(athens.hour + ":" + athens.minute, "12:30", "summer time in Athens is UTC+3");
+profile = { ready: true, profile: { level: 3, earned: 150, required: 600 } };
+const aliveTree = home(props);
+assert.equal(textById("home-greeting", aliveTree).props.level, 3, "the greeting uses the player's level title");
+assert.equal(textById("home-lesson-xp", aliveTree).props.children.props.children, "+60 XP", "the lesson button shows its XP");
+assert.ok(textById("home-xp-bar", aliveTree), "the header shows progress to the next level as a bar");
+const glowTree = home({ ...props, categories: readingCategories });
+assert.ok(textById("home-world-glow-history", glowTree), "the world being resumed glows");
+assert.equal(textById("home-world-glow-science", glowTree), undefined);
+assert.equal(textById("home-category-history", glowTree).props.pressScale, 0.9, "worlds pop on press");
+const flameSource = homeMotionSource.slice(homeMotionSource.indexOf("export function MotionFlame"));
+assert.match(flameSource, /useReducedMotion/, "the flame respects reduced motion");
+assert.match(flameSource, /\), 15, false\)\);/, "the flame stops after about a minute");
 console.log("Game Home + Adventure Path headless contracts passed. Native layout and touch QA still required.");

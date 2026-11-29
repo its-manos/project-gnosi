@@ -10,7 +10,8 @@ export function homeDashboardLayout(height: number, width: number, fontScale = 1
   // heading. Worlds sit in one row (two with large text): a ring 8pt wider
   // than the artwork, the count pill's 7pt overhang, label gap and two label
   // lines, plus the 8pt row gap.
-  const fixed = 52 + 96 + 32 + 22 + 28;
+  // The header holds the logo, greeting and XP bar (62pt).
+  const fixed = 62 + 96 + 32 + 22 + 28;
   const worldRows = (icon: number) => (naturalText ? 2 : 1) * (Math.ceil(icon * 1.18) + 8 + 7 + 8 + 30 + 8);
   const minimumCards = 162 + 82;
   // Cards stay close to their natural content height; spare room is left

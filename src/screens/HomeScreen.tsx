@@ -19,6 +19,7 @@ import { MotionCounter, MotionPressable, MotionShimmer, MotionView, MotionXpCirc
 import HomeAtlasBackground from "../components/HomeAtlasBackground";
 import HomeLessonBackdrop from "../components/HomeLessonBackdrop";
 import HomeStreakBadge from "../components/HomeStreakBadge";
+import { HomeGreeting, NextDailyCountdown } from "../components/HomeClockText";
 
 type Props = {
   categories: Category[];
@@ -146,9 +147,16 @@ export default function HomeScreen({
       <MotionView entranceDelay={0} style={styles.topBar}>
         <View style={styles.brand}>
           <Text style={styles.logo}>ΓΝΩΣΗ</Text>
-          <Text testID="home-next-level" style={styles.nextLevel}>
-            {nextLevelXP === null ? "Φόρτωση προόδου…" : nextLevelXP + " XP ως το επίπεδο " + (profile.level + 1)}
-          </Text>
+          <HomeGreeting testID="home-greeting" level={profileReady ? profile.level : null}
+            style={styles.greeting} numberOfLines={1} />
+          <View style={styles.xpRow}>
+            <View testID="home-xp-bar" style={styles.xpTrack} accessible={false} pointerEvents="none">
+              <View style={[styles.xpFill, { width: (fraction * 100) + "%" }]} />
+            </View>
+            <Text testID="home-next-level" style={styles.nextLevel} numberOfLines={1}>
+              {nextLevelXP === null ? "Φόρτωση προόδου…" : nextLevelXP + " XP ως το επίπεδο " + (profile.level + 1)}
+            </Text>
+          </View>
         </View>
         <View style={styles.headerStats}>
           <HomeStreakBadge streak={daily.ready ? quizStreak : null} />
@@ -183,6 +191,7 @@ export default function HomeScreen({
             + (heroIsResume && inProgressQuestionCount > 0
               ? ". " + inProgressAnsweredCount + " από " + inProgressQuestionCount + " ερωτήσεις" : "")
             + (!heroIsResume && hero.readingMinutes > 0 ? ". " + readingTimeLabel(hero.readingMinutes) : "")
+            + ". " + REWARD_RULES.lesson + " XP με την ολοκλήρωση"
           : "Εξερεύνησε τους κόσμους γνώσης"}>
         <HomeLessonBackdrop subcategoryId={heroSubcategory?.id} categoryId={hero?.categoryId} scale={fitDashboard && compact ? 0.8 : 1} />
         <View style={[styles.heroCopy, compact && styles.compactHeroGroup, tight && styles.tightHeroGroup]}>
@@ -216,6 +225,9 @@ export default function HomeScreen({
             <MotionShimmer />
             <Text style={styles.heroButtonLabel}>{heroIsResume ? "Συνέχισε το μάθημα" : hero ? "Ξεκίνα το μάθημα" : "Εξερεύνησε"}</Text>
             <Text style={styles.heroButtonLabel}>→</Text>
+            {hero ? <View testID="home-lesson-xp" style={styles.lessonXp} accessible={false}>
+              <Text style={styles.lessonXpLabel}>{"+" + REWARD_RULES.lesson + " XP"}</Text>
+            </View> : null}
           </View>
         </View>
       </MotionPressable>
@@ -238,9 +250,12 @@ export default function HomeScreen({
           </View>
           <View style={[styles.actionLabels, tight && styles.tightActionLabels]}>
             <Text style={styles.actionTitle}>Καθημερινό Κουίζ</Text>
-            <MotionCounter progressKey={today + "-" + dailyProgress} testID="home-daily-answered" style={styles.actionMeta}
-              numberOfLines={1}>{!daily.ready ? "Φόρτωση…" : todayCompleted ? "Ολοκληρώθηκε · " + dailyProgress
-                : dailyAnsweredCount > 0 ? "Συνέχισε · " + dailyProgress : "Ξεκίνα σήμερα"}</MotionCounter>
+            {daily.ready && todayCompleted
+              ? <NextDailyCountdown testID="home-daily-next" style={styles.actionMeta} numberOfLines={1} />
+              : <MotionCounter progressKey={today + "-" + dailyProgress} testID="home-daily-answered" style={styles.actionMeta}
+                numberOfLines={1}>{!daily.ready ? "Φόρτωση…"
+                  : dailyAnsweredCount > 0 ? "Συνέχισε · " + dailyProgress
+                  : quizStreak > 0 ? "Κράτα το σερί σου" : "Ξεκίνα σερί σήμερα"}</MotionCounter>}
           </View>
           <View style={styles.dailySegments} pointerEvents="none" accessible={false}>
             {dailySegments.map((filled, index) => <View key={index}
@@ -286,9 +301,11 @@ export default function HomeScreen({
                 accessibilityRole="button" accessibilityLabel={"Άνοιξε τη θεματική " + category.title
                   + (showCount && worldCount ? ". " + worldCount.completed + " από " + worldCount.total + " μαθήματα ολοκληρωμένα" : "")}
                 accessibilityHint={isCurrentWorld ? "Εδώ βρίσκεται το μάθημα που συνεχίζεις" : undefined}
-                onPress={() => onOpenCategory(category.id)}
+                onPress={() => onOpenCategory(category.id)} pressScale={0.9}
                 style={({ pressed }) => [styles.category, { width: (100 / worldColumns) + "%" }, pressed && styles.pressed]}>
                 <View style={[styles.worldNode, { width: worldRing, height: worldRing }]} accessible={false} pointerEvents="none">
+                  {isCurrentWorld ? <View testID={"home-world-glow-" + category.id} style={[styles.worldGlow,
+                    { width: worldRing + 14, height: worldRing + 14, borderRadius: (worldRing + 14) / 2 }]} /> : null}
                   <View style={[styles.worldDisc, isCurrentWorld && styles.currentWorldDisc,
                     { width: worldRing, height: worldRing, borderRadius: worldRing / 2 }]} />
                   <Svg width={worldRing} height={worldRing} style={styles.worldRing} accessible={false} pointerEvents="none">
@@ -376,10 +393,17 @@ const styles = StyleSheet.create({
   compactActionCard: { minHeight: 90, padding: 10, gap: 4 },
   tightActionCard: { minHeight: 80, padding: 8, gap: 2 },
   tightSectionTitle: { fontSize: 16, lineHeight: 20 },
-  topBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 52 },
+  topBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 62 },
   brand: { flex: 1, minWidth: 0, gap: 1, paddingRight: 10 },
   logo: { color: colors.accentLight, fontSize: 19, lineHeight: 25, fontWeight: "900", letterSpacing: 2.4 },
-  nextLevel: { color: colors.textMuted, fontSize: 11, lineHeight: 16 },
+  nextLevel: { flexShrink: 1, color: colors.textMuted, fontSize: 11, lineHeight: 15 },
+  greeting: { color: colors.textBody, fontSize: 13, lineHeight: 17, fontWeight: "700" },
+  xpRow: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 2 },
+  xpTrack: { width: 64, height: 5, borderRadius: 3, backgroundColor: colors.border, overflow: "hidden" },
+  xpFill: { height: "100%", borderRadius: 3, backgroundColor: colors.accentLight },
+  lessonXp: { position: "absolute", right: 8, paddingHorizontal: 7, height: 22, borderRadius: 11,
+    justifyContent: "center", backgroundColor: "rgba(17,20,33,0.16)" },
+  lessonXpLabel: { color: "#111421", fontSize: 11, fontWeight: "900", fontVariant: ["tabular-nums"] },
   headerStats: { flexDirection: "row", alignItems: "center", gap: 8 },
   levelBadge: { width: 50, height: 50 },
   levelRing: { position: "absolute", top: 0, left: 0 },
@@ -436,6 +460,7 @@ const styles = StyleSheet.create({
   category: { minHeight: 44, alignItems: "center", gap: 6, paddingHorizontal: 2 },
   worldNode: { alignItems: "center", justifyContent: "center" },
   // A soft disc behind the artwork gives each world its own ground on the Atlas.
+  worldGlow: { position: "absolute", backgroundColor: "rgba(177,165,255,0.16)" },
   worldDisc: { position: "absolute", top: 0, left: 0, backgroundColor: "#151C2E" },
   currentWorldDisc: { backgroundColor: "#282641" },
   worldRing: { position: "absolute", top: 0, left: 0 },
