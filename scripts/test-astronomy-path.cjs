@@ -121,7 +121,7 @@ const stores = [];
   assert.ok(snap.ready);
   assert.ok(snap.backup.completedIds.includes(moon.id), 'retired completion is preserved');
   assert.ok(!activeLessons.some(lesson => lesson.id === moon.id || lesson.id === mars.id));
-  assert.equal(getResumeParagraphNumber(mars, snap.backup.attempts[mars.id].checkpointAnswers), 3);
+  assert.deepEqual({ ...snap.backup.attempts[mars.id].checkpointAnswers }, { 0: mars.questions[0].correctIndex }, 'retired in-progress answers are preserved');
   assert.equal(getResumeParagraphNumber(introduction, snap.backup.attempts[introduction.id].checkpointAnswers), 3);
   assert.deepEqual(lessonReview(moon, snap.activity).indices, [3]);
   assert.equal(lessonScores(moon, snap.activity, {}).best, 3);

@@ -1,5 +1,7 @@
 # Supplementary lesson image attribution
 
+> **Note (2026-11-29).** Image files used only by retired lessons were removed from the repository and remain in git history. Their entries stay here as the rights record for the builds that shipped them. Active lessons load third-party images remotely; see `src/data/` for the live mappings.
+
 27 sourced images and 13 original educational diagrams added on 2026-10-31. Each appears after the paragraph pair that introduces its subject, with Greek caption and credit. All use contain sizing and the existing accessible zoom viewer. No article text, quiz, answer order, lesson ID or progress rule changes.
 
 Source imagery is public domain/CC0 or CC BY/CC BY-SA. Each derivative retains the source image licence, creator attribution and a link to the original file page; modifications are limited to resizing and JPEG encoding. The original file-page metadata and exact licence links are retained in `scripts/fixtures/supplementary-image-rights.json`. Share-alike terms apply to the image derivatives, not a claim that unrelated app code is relicensed. Attribution to institutions is not endorsement.

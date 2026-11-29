@@ -1,5 +1,7 @@
 # Architecture path image attribution
 
+> **Retired from the repository on 2026-11-29.** The image files listed here belonged to lessons that were withdrawn from the app and were removed from the repository; they remain in git history. This record is kept for the builds that shipped them.
+
 Images are resized and JPEG-reencoded for offline use. No crop was applied to the stored files; the app may crop cover views. Each derivative retains its source image licence.
 
 ## architecture-introduction-cover.jpg

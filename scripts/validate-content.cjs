@@ -27,7 +27,12 @@ const root = path.resolve(__dirname, '..');
 const data = require(path.join(root, 'src/data/lessons.ts'));
 const mediaData = require(path.join(root, 'src/data/articleMedia.ts'));
 const { categories, subcategories, lessons } = data;
-const { archivedLessons } = require(path.join(root, 'content/archive/reading/archivedCatalogue.ts'));
+const { retiredLessonQuizzes } = require(path.join(root, 'src/data/retiredLessonQuizzes.ts'));
+// Retired lessons survive only as these frozen quiz records. They keep old
+// attempts, rewards and reviews valid, so the file must never change.
+const RETIRED_QUIZZES_SHA256 = 'ded83d02545a64e9f5f75be73f94c256e809e7047732c81721c3e080f7bb1c09';
+const retiredQuizzesHash = require('node:crypto').createHash('sha256')
+  .update(require('node:fs').readFileSync(path.join(root, 'src/data/retiredLessonQuizzes.ts'))).digest('hex');
 const { readingCategories, readingSubcategories } = require(path.join(root, 'src/data/readingCatalogue.ts'));
 const { adaptInteractiveLessonQuestion, projectInteractiveLessonAnswer } =
   require(path.join(root, 'src/quiz/adapters.ts'));
@@ -88,7 +93,10 @@ for (const lesson of lessons) {
     fail(`Active lesson "${lesson.id}" has no reading category or subcategory`);
   }
 }
-uniqueIds([...lessons, ...archivedLessons], 'Active and archived lessons');
+if (retiredQuizzesHash !== RETIRED_QUIZZES_SHA256) {
+  fail('src/data/retiredLessonQuizzes.ts changed. Retired quiz records are frozen for saved progress compatibility.');
+}
+uniqueIds([...lessons, ...retiredLessonQuizzes], 'Active and retired lessons');
 
 for (const lesson of lessons) {
   if (!categoryIds.has(lesson.categoryId)) {
