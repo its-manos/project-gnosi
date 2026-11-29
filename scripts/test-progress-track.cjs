@@ -38,15 +38,13 @@ const custom = { opacity: 1 };
 assert.equal(render({ variant: "accuracy", style: custom }).props.style[2], custom);
 const source = path => fs.readFileSync(path, "utf8");
 const progress = source("src/screens/ProgressScreen.tsx");
-const subjects = source("src/components/SubjectProgressTile.tsx");
 const stats = source("src/screens/PlayerStatsScreen.tsx");
 const worlds = source("src/components/ProgressWorlds.tsx");
 assert.equal((worlds.match(/<ProgressTrack variant="destination"/g) || []).length, 1,
   "every Progress world row shares one track surface");
-assert.match(subjects, /<ProgressTrack variant="subject" tone=\{tone\}/);
+assert.match(source("src/screens/ResultsScreen.tsx"), /<ProgressTrack variant="subject" tone="reading"/);
 assert.match(stats, /<ProgressTrack variant="accuracy">/);
 assert.match(worlds, /<ProgressBarFill tone="knowledge"/);
 assert.match(progress, /<ProgressWorlds /);
-assert.match(subjects, /<ProgressBarFill tone=\{tone\}/);
 assert.match(stats, /width: stats\.accuracyPercent \+ "%"/);
 console.log("Shared progress tracks passed: identical 5/7pt surfaces, teal/violet variants, native fill ownership, accuracy and screen wiring.");

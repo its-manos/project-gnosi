@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import Svg, { Path } from "react-native-svg";
 import type { Lesson } from "../data/lessons";
 import { readingCategoriesWithLessons } from "../data/readingCatalogue";
 import type { LearningInsightsView } from "./LearningInsightsScreen";
@@ -51,9 +52,20 @@ export default function ProgressScreen({
     <SyncStatus quiet />
     <MotionView entranceDelay={0} testID="progress-heading" style={styles.heading}>
       <Text accessibilityRole="header" style={[styles.title, dense && styles.titleDense]}>Η πρόοδός σου</Text>
-      <Text testID="progress-caption" style={styles.caption}>
+      {lessonProgressLoaded && completedLessons.length ? <Pressable testID="progress-lessons-link"
+        accessibilityRole="button" accessibilityHint="Δες τα μαθήματα που ολοκλήρωσες"
+        onPress={() => onOpenInsights("reading")} hitSlop={{ top: 8, bottom: 8 }}
+        style={({ pressed }) => [styles.captionLink, pressed && styles.captionPressed]}>
+        <Text testID="progress-caption" style={styles.caption}>
+          {progressCaption(true, completedLessons.length, totalLessonCount)}
+        </Text>
+        <Svg width={13} height={13} viewBox="0 0 16 16" accessible={false} pointerEvents="none">
+          <Path d="M6 3.5 10.5 8 6 12.5" stroke={colors.accentLight} strokeWidth={1.8}
+            strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        </Svg>
+      </Pressable> : <Text testID="progress-caption" style={styles.caption}>
         {progressCaption(lessonProgressLoaded, completedLessons.length, totalLessonCount)}
-      </Text>
+      </Text>}
     </MotionView>
     {gap}
     <MotionView entranceDelay={60}>
@@ -101,4 +113,6 @@ const styles = StyleSheet.create({
   title: { color: colors.text, fontSize: 24, lineHeight: 30, fontWeight: "900" },
   titleDense: { fontSize: 22, lineHeight: 28 },
   caption: { color: colors.textMuted, fontSize: 13, lineHeight: 19 },
+  captionLink: { flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start", minHeight: 30 },
+  captionPressed: { opacity: 0.7 },
 });

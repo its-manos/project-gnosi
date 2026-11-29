@@ -486,9 +486,7 @@ export default function AppNavigator() {
           onBack={() => app.setScreen("progress")}
           onKnowledgeReview={() => openKnowledgeReview("progress")}
           completedLessons={completedLessons}
-          completedReadingLessonCount={completedLessons.length}
           inProgressLessons={inProgressLessons}
-          totalLessonCount={readingLessons.length}
           lessonProgressLoaded={app.progressLoaded}
           onOpenLesson={previewLesson}
         />

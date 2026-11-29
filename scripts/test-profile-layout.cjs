@@ -194,73 +194,20 @@ console.log("Profile/Statistics fourth-tab tests passed: player identity, XP, ac
 let model={pending:[],subjects:[],rows:[],total:0,revised:0,unavailable:0},ready=true;
 const modelHook={'../hooks/useMistakesModel':{useMistakesModel:()=>({model,today:'2026-10-30',ready})}};
 // Mistake detail reports real correction counts and exposes saved wrong choices.
-const detailSections=load('src/components/LearningDetailSections.tsx', {...common});
-detailSectionComponents=Object.values(detailSections).filter(value=>typeof value==='function');
-subjectTileComponent=load('src/components/SubjectProgressTile.tsx',{
- ...common,'./HomeMotion':{MotionPressable:'MotionPressable'},'./ProgressMotion':{ProgressBarFill:'ProgressBarFill'},'./ProgressTrack':{__esModule:true,default:'ProgressTrack'},
-}).default;
 const Map=load('src/components/KnowledgeMastery.tsx',{...common,...modelHook,'./ActionButton':{__esModule:true,default:'Action'}}).default;
 slots=[];cursor=0;
-tree=Map({onOpen(){},detail:true});assert.ok(text(tree).includes('0 συνολικά λάθη'));
-assert.ok(!text(tree).includes('τρεις σωστές'));
-model={...model,pending:[],total:4,revised:4,subjects:[{id:'history',title:'Ιστορία',emoji:'',total:4,revised:4}]};
-cursor=0;tree=Map({onOpen(){},detail:true});assert.ok(text(tree).includes('4 / 4 διορθωμένα'));
-assert.ok(nodes(tree).some(n=>n.props.accessibilityRole==='progressbar'));
+tree=Map({onOpen(){}});assert.ok(text(tree).includes('Δεν έχεις λάθη ακόμη'),'no mistakes: an invitation, not zeros');
+assert.ok(!/0/.test(text(tree)));
+const row=(id,revised)=>({questionId:id,version:'1',revised,available:true,wrong:{value:null},item:{title:'Μάθημα '+id,question:{prompt:'Ερώτηση '+id}}});
+model={...model,pending:[],total:4,revised:4,rows:[1,2,3,4].map(i=>row('r'+i,true))};
+cursor=0;tree=Map({onOpen(){}});assert.ok(text(tree).includes('4 διορθωμένα λάθη'),'only corrected: one heading, no 0 tab');
+assert.ok(!nodes(tree).some(n=>n.props.accessibilityRole==='tab'));assert.ok(text(tree).includes('Ερώτηση r1'),'the list is open by default');
+let reviewsOpened=0;model={...model,pending:[row('p1',false)],total:5,rows:[...model.rows,row('p1',false)]};
+cursor=0;tree=Map({onOpen:()=>reviewsOpened++});assert.equal(nodes(tree).filter(n=>n.props.accessibilityRole==='tab').length,2);
+assert.ok(text(tree).includes('Ερώτηση p1'));assert.ok(!text(tree).includes('Ερώτηση r1'),'pending first');
+nodes(tree).find(n=>n.type==='Action').props.onPress();assert.equal(reviewsOpened,1);
+nodes(tree).find(n=>n.props.testID==='mistakes-revised').props.onPress();cursor=0;tree=Map({onOpen(){}});assert.ok(text(tree).includes('Ερώτηση r1'));
+model={pending:[],subjects:[],rows:[],total:0,revised:0,unavailable:0};
 
-// Reading tiles reuse the same native press feedback, but report actual
-// completed lessons rather than the knowledge success-stage percentage.
-let readingSnapshot={backup:{completedIds:[lessons[0].id]}};
-const Reading=load('src/components/LearningActivityPanel.tsx',{
-  ...common,
-  '../state/LearningSession':{
-    useLearningSnapshot:()=>readingSnapshot,
-    useLearningDataSnapshot:()=>readingSnapshot,
-    useDailySnapshot:()=>daily,
-    useDailyDataSnapshot:()=>daily,
-  },
-  '../utils/dailySyncDocument':{dailyHistory:()=>[]},
-  '../utils/learningActivity':{activityBuckets:()=>[],activitySummary:()=>({})},
-  '../utils/dailyChallenge':{getAthensDateKey:()=> '2026-10-30'},
-  './HomeMotion':{MotionPressable:'MotionPressable'},
-  './MetricCard':{__esModule:true,default:'MetricCard'},
-  './SubjectProgressTile':{__esModule:true,default:subjectTileComponent},
-  './LearningDetailSections':detailSections,
-  './ProgressMotion':{ProgressBarFill:'ProgressBarFill'},
-}).CategoryProgress;
-slots=[];cursor=0;
-const renderReadingTiles=()=>{cursor=0;return Reading({detail:true});};
-tree=renderReadingTiles();
-let readingTiles=nodes(tree).filter(n=>n.type==='MotionPressable');
-assert.equal(readingTiles.length,readingCategoriesWithLessons.length,'reading detail shows the categories with lessons');
-assert.ok(readingTiles.every(n=>n.props.accessibilityRole==='button'),
-  'reading tiles are accessible buttons');
-const readingFirst=readingTiles.find(n=>n.props.testID==='reading-subject-'+lessons[0].categoryId);
-assert.ok(readingFirst,'completed lesson category is in the prioritized overview');
-readingFirst.props.onPress();tree=renderReadingTiles();
-assert.ok(nodes(tree).some(n=>n.props.testID==='reading-selected-subject'));
-assert.ok(text(nodes(tree).find(n=>n.props.testID==='reading-selected-subject')).includes('Απομένουν'),
-  'selected reading category shows its real remaining lesson count');
-assert.equal(nodes(tree).find(n=>n.props.testID==='reading-subject-'+lessons[0].categoryId).props.accessibilityState.selected,true);
-nodes(tree).find(n=>n.props.testID==='reading-subject-'+lessons[0].categoryId).props.onPress();
-tree=renderReadingTiles();
-assert.ok(!nodes(tree).some(n=>n.props.testID==='reading-selected-subject'),
-  'selected reading tile can collapse');
-const categoryLessons=readingLessons.filter(l=>l.categoryId===lessons[0].categoryId);
-readingSnapshot={backup:{completedIds:categoryLessons.map(l=>l.id)}};
-tree=renderReadingTiles();
-const completeReadingTile=nodes(tree).find(n=>n.props.testID==='reading-subject-'+lessons[0].categoryId);
-assert.ok(text(completeReadingTile).includes('✓'),
-  'a completely read category gets a quiet checkmark');
-assert.ok(nodes(completeReadingTile).some(n=>n.type==='ProgressBarFill'&&n.props.percent===100));
-completeReadingTile.props.onPress();tree=renderReadingTiles();
-assert.ok(text(nodes(tree).find(n=>n.props.testID==='reading-selected-subject')).includes('Ολοκλήρωσες όλα'),
-  'reading milestone is grounded in the live completed lesson count');
-assert.ok(!nodes(tree).some(n=>n.props.testID==='reading-all-subjects'), 'the current categories fit without disclosure');
-assert.deepEqual(
-  nodes(tree).filter(n=>n.props?.testID?.startsWith('reading-subject-')).map(n=>n.props.testID).sort(),
-  Array.from(readingCategoriesWithLessons, category => 'reading-subject-' + category.id).sort(),
-  'reading detail contains the worlds with measurable lesson progress',
-);
-
-console.log('Learning detail tests passed: mistake counts and reading tiles.');
+console.log('Mistakes detail tests passed: empty invitation, single heading, filters and the review action.');
 

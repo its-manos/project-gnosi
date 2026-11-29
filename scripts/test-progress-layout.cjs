@@ -86,6 +86,8 @@ assert.deepEqual(worlds, ["history"], "a world row opens that world");
 const reviewNode = nodes(tree).find(n => n.type === "ProgressReview");
 reviewNode.props.onReview(); reviewNode.props.onOpenMistakes();
 assert.equal(review, 1); assert.deepEqual(insights, ["knowledge"], "all mistakes open the knowledge detail");
+node(tree, "progress-lessons-link").props.onPress();
+assert.equal(insights.at(-1), "reading", "the lesson total opens the completed lessons list");
 const gaps = nodes(node(tree, "progress-fixed-dashboard")).filter(n => n.type === "View" && n.props.pointerEvents === "none" && style(n).flexGrow !== undefined);
 assert.equal(gaps.length, 3, "three spacers between four blocks");
 assert.ok(gaps.every(n => style(n).maxHeight <= 30), "spare height stays capped, never space-between");
@@ -93,6 +95,7 @@ props = { ...props, lessonProgressLoaded: false }; tree = render();
 assert.equal(text(node(tree, "progress-caption")), "Φόρτωση προόδου…", "loading never shows a false zero");
 props = { ...props, lessonProgressLoaded: true, completedLessons: [] }; tree = render();
 assert.ok(!text(node(tree, "progress-caption")).includes("0"), "a new player sees no 0 από N");
+assert.ok(!node(tree, "progress-lessons-link"), "no link to an empty list");
 
 // Layout budget: dense below 700pt, scroll only when content cannot fit.
 const { progressLayout, progressNeededHeight } = load("src/utils/progressLayout.ts");
@@ -180,160 +183,62 @@ assert.match(source("src/components/AppBackground.tsx"), /<HomeAtlasBackground s
   "shared backdrop reuses Home artwork without ambient loops");
 console.log("Progress dashboard passed: week strip, world rows, review states, layout budget and wiring.");
 
+// Learning Insights: the lists behind Progress, with no repeated totals.
 const insightProps = {
   initialView: "knowledge", onViewChange: view => insights.push(view),
   onBack: () => backs++, onKnowledgeReview: () => review++,
   completedLessons: lessons.slice(0, 7),
-  completedReadingLessonCount: 7,
   inProgressLessons: [],
-  totalLessonCount: lessons.length,
   lessonProgressLoaded: true,
   onOpenLesson: id => opened.push(id),
 };
 slots = []; cursor = 0;
 const renderInsights = () => { cursor = 0; return Insights(insightProps); };
 tree = renderInsights();
-assert.equal(tree.type, "View", "the detail page owns its own scrollable content");
 assert.ok(node(tree, "learning-insights-screen"));
-assert.ok(nodes(tree).some(n => n.type === "AppBackground"),
-  "learning details reuse the same static Midnight Atlas artwork");
-assert.ok(node(tree, "insights-overview"), "detail page leads with a compact mastery overview");
-const overviewShell = node(tree, "insights-overview").props.style[0];
-assert.equal(overviewShell.minHeight, 112, "both overview cards have matching compact height");
-assert.equal(overviewShell.justifyContent, "center", "both progress summaries stay vertically balanced");
-assert.equal(nodes(node(tree, "insights-overview")).filter(n => n.type === "Text").length, 4,
-  "overview card has only its label, actual/total values and ring percent");
-assert.equal(node(tree, "insights-review-action"), undefined,
-  "the overview is strictly informational, with no action button");
-assert.ok(text(node(tree, "insights-overview")).includes("4 / 12"),
-  "overview uses actual mastered concepts, not read lesson count");
-assert.ok(nodes(node(tree, "insights-ring")).some(n => n.type === "MotionXpCircle"
-  && n.props.progress === 0.33), "mastery is visualized as a compact animated ring");
-assert.ok(node(tree, "learning-insights-knowledge"), "knowledge details are identifiable");
-assert.ok(nodes(tree).some(n => n.type === "Mastery"), "knowledge detail is available");
-assert.ok(nodes(tree).some(n => n.type === "ScrollView"));
-assert.equal(nodes(tree).find(n => n.type === "Mastery").props.mapOnly, true);
-assert.equal(nodes(tree).find(n => n.type === "Mastery").props.detail, true,
-  "dedicated knowledge page reveals all category rows without a secondary disclosure");
-assert.equal(nodes(tree).find(n => n.type === "Mastery").props.singleColumn, false,
-  "normal-width phones use the two-column subject tile design");
-assert.ok(!text(node(tree, "insights-overview")).includes("Η ανάγνωση είναι η αρχή."),
-  "normal mastery state has no repetitive explanatory paragraph");
-assert.ok(!nodes(tree).some(n => n.type === "Categories"));
-button(tree, "Ανάγνωση").props.onPress();
+assert.ok(nodes(tree).some(n => n.type === "AppBackground"), "detail page keeps the shared backdrop");
+assert.ok(nodes(tree).some(n => n.type === "ScrollView"), "the detail page scrolls its own lists");
+assert.ok(node(tree, "learning-insights-knowledge"));
+assert.equal(nodes(tree).find(n => n.type === "Mastery").props.onOpen, insightProps.onKnowledgeReview,
+  "the mistakes list keeps its review action");
+assert.ok(!node(tree, "insights-overview") && !node(tree, "insights-ring"), "no overview ring repeats Progress");
+assert.ok(!nodes(tree).some(n => n.type === "Categories"), "world progress lives on Progress only");
+assert.deepEqual(nodes(tree).filter(n => n.props.accessibilityRole === "tab").map(text), ["Λάθη", "Μαθήματα"]);
+assert.ok(!/[✦◇✓⌃⌄‹›]/.test(source("src/screens/LearningInsightsScreen.tsx")), "no typed glyph icons");
+assert.ok(!/[✦◇✓↓↑→]/.test(source("src/components/KnowledgeMastery.tsx")), "no typed arrows in the mistakes list");
+
+node(tree, "insights-tab-reading").props.onPress();
 tree = renderInsights();
 assert.ok(node(tree, "learning-insights-reading"));
-assert.ok(text(node(tree, "insights-overview")).includes("7 / " + lessons.length),
-  "reading overview retains real completed lesson count");
-assert.equal(node(tree, "insights-overview").props.style[0], overviewShell,
-  "reading and knowledge use the exact same dimensions and layout");
-assert.equal(node(tree, "insights-overview").props.style[1].backgroundColor, "#192A35",
-  "reading retains its original teal-themed surface");
-assert.equal(nodes(node(tree, "insights-overview")).filter(n => n.type === "Text").length, 4,
-  "reading overview also shows no explanatory subtitle or button");
-assert.ok(nodes(node(tree, "insights-ring")).some(n => n.type === "MotionXpCircle"
-  && n.props.stroke === "#8BCACB"), "reading uses a distinct teal progress ring");
-assert.ok(nodes(tree).some(n => n.type === "Categories"), "reading detail is available");
-assert.equal(nodes(tree).find(n => n.type === "Categories").props.detail, true,
-  "reading categories use the detail-specific card layout");
-assert.equal(nodes(tree).find(n => n.type === "Categories").props.singleColumn, false,
-  "normal-width phones use matching teal tiles");
-const readingTileSource = fs.readFileSync(require("node:path").join(__dirname, "../src/components/LearningActivityPanel.tsx"), "utf8");
-assert.match(readingTileSource, /reading-all-subjects/);
-assert.match(readingTileSource, /detail \? 4 : 3/,
-  "reading details default to four focused subjects before expansion");
-assert.ok(!text(node(tree, "insights-overview")).includes("Κάθε ολοκληρωμένο"),
-  "non-empty reading state remains visually driven");
 assert.ok(!nodes(tree).some(n => n.type === "Mastery"));
-assert.ok(!text(tree).includes(lessons[6].title), "completed list starts collapsed");
-assert.equal(node(tree, "insights-completed-toggle").props.accessibilityState.expanded, false,
-  "completed list begins closed with an explicit accessibility state");
-button(tree, "Ολοκληρωμένα μαθήματα").props.onPress();
-tree = renderInsights();
-assert.equal(node(tree, "insights-completed-toggle").props.accessibilityState.expanded, true,
-  "the completed list announces its open state");
-button(tree, lessons[6].title).props.onPress();
-assert.equal(opened.at(-1), lessons[6].id, "all completed lessons remain reachable");
-insightProps.inProgressLessons = lessons.slice(7, 9);
+assert.equal(nodes(node(tree, "insights-completed")).filter(n => n.type === "Pressable").length, 7,
+  "completed lessons are listed open, not behind a disclosure");
+nodes(node(tree, "insights-completed")).filter(n => n.type === "Pressable")[6].props.onPress();
+assert.equal(opened.at(-1), lessons[6].id, "every completed lesson can be reread");
+assert.ok(!node(tree, "insights-in-progress"), "no empty in-progress group");
+insightProps.inProgressLessons = [lessons[8], lessons[9]];
 tree = renderInsights();
 const unfinished = node(tree, "insights-in-progress");
-assert.equal(nodes(unfinished).filter(item => item.type === "Pressable").length, 2);
-button(unfinished, lessons[8].title).props.onPress();
-assert.equal(opened.at(-1), lessons[8].id, "the reading history can resume any unfinished lesson");
-button(tree, "Γνώσεις").props.onPress();
+assert.equal(nodes(unfinished).filter(n => n.type === "Pressable").length, 2);
+nodes(unfinished).filter(n => n.type === "Pressable")[0].props.onPress();
+assert.equal(opened.at(-1), lessons[8].id, "an unfinished lesson can be resumed");
+node(tree, "insights-tab-knowledge").props.onPress();
 tree = renderInsights();
-assert.ok(nodes(tree).some(n => n.type === "Mastery"), "switching back restores knowledge detail");
-button(tree, "ΠΡΟΟΔΟΣ").props.onPress();
+assert.ok(nodes(tree).some(n => n.type === "Mastery"), "switching back restores the mistakes list");
+assert.deepEqual(insights.slice(-2), ["reading", "knowledge"], "view changes persist in the navigator");
+nodes(tree).find(n => n.props.accessibilityLabel === "Πίσω στην πρόοδο").props.onPress();
 assert.equal(backs, 1);
-assert.deepEqual(insights.slice(-2), ["reading", "knowledge"], "detail view changes persist in navigator");
 
 slots = []; cursor = 0;
-insightProps.initialView = "reading";
-insightProps.lessonProgressLoaded = false;
+Object.assign(insightProps, { initialView: "reading", lessonProgressLoaded: false, completedLessons: [], inProgressLessons: [] });
 tree = renderInsights();
-assert.ok(!nodes(tree).some(n => n.type === "Categories"), "reading list waits for data");
-assert.ok(text(node(tree, "insights-overview")).includes("—"),
-  "unhydrated reading metrics must not show fabricated zero progress");
-assert.ok(text(tree).includes("Φόρτωση μαθημάτων"));
+assert.ok(text(tree).includes("Φόρτωση μαθημάτων"), "the list waits for data");
 insightProps.lessonProgressLoaded = true;
-insightProps.completedLessons = [];
-insightProps.completedReadingLessonCount = 0;
 tree = renderInsights();
 assert.ok(text(tree).includes("Τα ολοκληρωμένα μαθήματα θα εμφανιστούν εδώ."));
-assert.ok(!button(tree, "Ολοκληρωμένα μαθήματα"), "fresh account cannot open a nonexistent list");
-assert.ok(!text(node(tree, "insights-overview")).includes("Το πρώτο σου μάθημα"),
-  "fresh reading overview remains clean with no conditional explanation");
-assert.equal(node(tree, "insights-ring").props.accessibilityValue.now, 0,
-  "empty reading progress stays accessible without explanatory text");
-slots = []; cursor = 0;
-insightProps.initialView = "knowledge";
-tree = renderInsights();
-assert.equal(nodes(tree).find(n => n.type === "Mastery").props.detail, true);
-assert.ok(text(tree).includes("ΛΑΘΗ ΠΟΥ ΔΙΟΡΘΩΣΕΣ"));
-assert.ok(!nodes(tree).some(n => n.type === "Categories"));
 
-// A 0% mastery ring is a quiet empty track, not a bright arc-cap dot.
-// It still announces the true zero value to assistive technology.
-const existingCategories = knowledge.categories;
-knowledge.revised=0;knowledge.total=24;
-knowledge.categories = [{ id: "history", mastered: 0, total: 24, percent: 0 }];
-tree = renderInsights();
-assert.equal(node(tree, "insights-ring").props.accessibilityValue.now, 0);
-assert.ok(!nodes(node(tree, "insights-ring")).some(n => n.type === "MotionXpCircle"),
-  "zero mastery does not draw a visible rounded arc-cap dot");
-assert.ok(!text(node(tree, "insights-overview")).includes("πρώτη κατάκτηση"),
-  "empty mastery overview avoids a redundant hint");
-knowledge.due = [{}, {}, {}];
-tree = renderInsights();
-assert.equal(node(tree, "insights-review-action"), undefined,
-  "review availability must not add an action row to the top card");
-assert.equal(nodes(tree).find(n => n.type === "Mastery").props.onOpen,
-  insightProps.onKnowledgeReview,
-  "the established KnowledgeMastery review route remains wired for the rest of the screen");
-knowledge.due = [];
-knowledge.categories = existingCategories;knowledge.revised=4;knowledge.total=12;
-
-// Responsive detail layout: three columns on wide screens and a single
-// readable column when large text is enabled.
-slots = []; cursor = 0; windowWidth = 690; fontScale = 1;
-insightProps.initialView = "knowledge";
-tree = renderInsights();
-assert.equal(nodes(tree).find(n => n.type === "Mastery").props.threeColumn, true,
-  "wide screens get three compact knowledge tile columns");
-button(tree, "Ανάγνωση").props.onPress();
-tree = renderInsights();
-assert.equal(nodes(tree).find(n => n.type === "Categories").props.threeColumn, true,
-  "wide screens get matching reading columns");
-slots = []; cursor = 0; fontScale = 1.5;
-insightProps.initialView = "reading";
-tree = renderInsights();
-assert.equal(nodes(tree).find(n => n.type === "Categories").props.singleColumn, true,
-  "large accessibility fonts switch to single-column cards");
-assert.equal(nodes(tree).find(n => n.type === "Categories").props.threeColumn, false);
-fontScale = 1; windowWidth = 390;
-
-// The navigator and Android Back contract must recognize the new route.
-const routeSource = fs.readFileSync(require("node:path").join(__dirname, "../src/navigation/AppNavigator.tsx"), "utf8");
+// The navigator and Android Back contract must recognize the route.
+const routeSource = source("src/navigation/AppNavigator.tsx");
 assert.match(routeSource, /case "learning-insights"/);
 assert.match(routeSource, /app\.screen === "learning-insights" \? "progress"/);
-console.log("Progress responsive routing passed: fixed dashboard, adaptive compact mode, accessibility fallback, details navigation, completion access, loading/empty states and Back integration.");
+console.log("Learning Insights passed: mistakes and lessons lists, no repeated totals, tabs, loading and empty states, Back.");

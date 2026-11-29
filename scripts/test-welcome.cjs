@@ -361,7 +361,6 @@ const press=(t,label)=>{const n=nodes(t).find(n=>n.type==='Pressable'&&n.props.a
  app.screen='learning-insights';routed=nav.render(()=>Navigator());
  const readingHistory=nodes(routed).find(n=>n.type==='LearningInsightsScreen').props;
  assert.equal(readingHistory.completedLessons.length,0);
- assert.equal(readingHistory.completedReadingLessonCount,0);
  assert.equal(readingHistory.inProgressLessons.length,0);
  readingHistory.onOpenLesson(retiredAttempt.id);
  readingHistory.onOpenLesson(retired.id);

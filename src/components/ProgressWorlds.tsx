@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import type { Lesson } from "../data/lessons";
-import { getReadingCategoryLessons, readingCategoriesWithLessons } from "../data/readingCatalogue";
+import { categoryCompletionRows } from "../utils/categoryCompletion";
 import { getCategoryWorldIcon } from "./worldIcons/categoryIconMap";
 import { MotionPressable } from "./HomeMotion";
 import { ProgressBarFill } from "./ProgressMotion";
@@ -15,18 +15,9 @@ type Props = {
   dense?: boolean;
 };
 
-export function worldRows(completedLessons: Lesson[]) {
-  const done = new Set(completedLessons.map(lesson => lesson.id));
-  return readingCategoriesWithLessons.map(category => {
-    const lessons = getReadingCategoryLessons(category.id);
-    const completed = lessons.reduce((count, lesson) => count + Number(done.has(lesson.id)), 0);
-    return { category, completed, total: lessons.length };
-  });
-}
-
 /** Every world that has lessons, as free-standing rows on the Atlas background. */
 export default function ProgressWorlds({ completedLessons, ready, onOpenWorld, dense = false }: Props) {
-  const rows = useMemo(() => worldRows(completedLessons), [completedLessons]);
+  const rows = useMemo(() => categoryCompletionRows(completedLessons.map(lesson => lesson.id)), [completedLessons]);
   const art = dense ? 40 : 46;
 
   return <View testID="progress-worlds" style={[styles.section, dense && styles.sectionDense]}>
@@ -34,7 +25,7 @@ export default function ProgressWorlds({ completedLessons, ready, onOpenWorld, d
       <Text accessibilityRole="header" style={styles.heading}>Οι κόσμοι σου</Text>
       <View accessible={false} pointerEvents="none" style={styles.rule} />
     </View>
-    {rows.map(({ category, completed, total }, index) => {
+    {rows.map(({ category, count: completed, total }, index) => {
       const Artwork = getCategoryWorldIcon(category.id);
       const started = ready && completed > 0;
       const complete = started && completed >= total;

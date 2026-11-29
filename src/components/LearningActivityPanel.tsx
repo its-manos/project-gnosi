@@ -1,14 +1,11 @@
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { categoryCompletionRows } from "../utils/categoryCompletion";
 import { useDailyDataSnapshot, useLearningDataSnapshot } from "../state/LearningSession";
 import { dailyHistory } from "../utils/dailySyncDocument";
 import { activityBuckets, activitySummary, type ActivityBucket } from "../utils/learningActivity";
 import { colors } from "../theme";
 import { MotionPressable } from "./HomeMotion";
 import MetricCard from "./MetricCard";
-import SubjectProgressTile from "./SubjectProgressTile";
-import { LearningSectionHeading, SubjectInsightPanel, SubjectShowAll } from "./LearningDetailSections";
 import { getAthensDateKey } from "../utils/dailyChallenge";
 
 const FIRST = "#BEA7F4", REPLAY = "#6FC7BD";
@@ -120,77 +117,6 @@ export default function LearningActivityPanel({ todayKey, compact = false, dashb
   </View>;
 }
 
-export function CategoryProgress({ compact = false, detail = false, singleColumn = false, threeColumn = false }: { compact?: boolean; detail?: boolean; singleColumn?: boolean; threeColumn?: boolean } = {}) {
-  const snapshot = useLearningDataSnapshot();
-  const [expanded, setExpanded] = useState(false);
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
-  const rows = useMemo(
-    () => categoryCompletionRows(snapshot.backup.completedIds),
-    [snapshot.backup.completedIds],
-  );
-  // The detail screen begins with subjects already explored. Stable ties retain
-  // catalogue order, and every subject is accessible via the disclosure.
-  const ranked = compact || detail
-    ? rows.slice().sort((a, b) => b.count - a.count
-        || b.percent - a.percent || a.index - b.index)
-    : rows;
-  const limit = detail ? 4 : 3;
-  const visible = (compact || detail) && !expanded ? ranked.slice(0, limit) : ranked;
-  const selectedCategory = detail ? visible.find(row => row.category.id === selectedCategoryId) : undefined;
-
-  return <View style={[styles.section, compact && styles.sectionCompact, detail && styles.sectionDetail]} testID="reading-category-progress">
-    {detail ? <LearningSectionHeading title="ΟΙ ΘΕΜΑΤΙΚΕΣ ΣΟΥ" tone="reading" />
-      : <Text style={[styles.title, compact && styles.titleCompact]}>Οι κόσμοι που εξερευνάς</Text>}
-    <View style={[styles.categoryCard, compact && styles.categoryCardCompact,
-      detail && styles.categoryCardDetail, detail && styles.categoryGrid,
-      detail && singleColumn && styles.categoryGridSingle]}>
-      {visible.map(({ category, count, total, percent }) => detail ? (
-        <SubjectProgressTile key={category.id} tone="reading"
-          title={category.title} emoji={category.emoji}
-          completed={count} total={total} percent={percent}
-          selected={selectedCategoryId === category.id}
-          singleColumn={singleColumn} threeColumn={threeColumn}
-          testID={`reading-subject-${category.id}`}
-          onPress={() => setSelectedCategoryId(value => value === category.id ? null : category.id)}
-          accessibilityLabel={`${category.title}, ${count} από ${total} ολοκληρωμένα μαθήματα, ${percent}%`} />
-      ) : (
-        <View key={category.id} style={[styles.category, compact && styles.categoryCompact]}
-          accessible accessibilityRole="progressbar"
-          accessibilityLabel={category.title}
-          accessibilityValue={{ min: 0, max: total || 1, now: count, text: count + " από " + total + " μαθήματα, " + percent + "%" }}>
-          <View style={styles.categoryHeader}>
-            <Text style={styles.categoryTitle}>{category.emoji} {category.title}</Text>
-            <Text style={styles.categoryCount}>{count} / {total}</Text>
-          </View>
-          <View style={styles.categoryTrack}>
-            <View style={[styles.categoryFill, { width: percent + "%" }]} />
-          </View>
-        </View>
-      ))}
-    </View>
-    {detail && selectedCategory ? <SubjectInsightPanel
-      testID="reading-selected-subject" tone="reading"
-      title={selectedCategory.category.title} current={selectedCategory.count}
-      total={selectedCategory.total}
-      caption={selectedCategory.total === 0
-        ? "Δεν υπάρχουν ακόμη μαθήματα σε αυτή τη θεματική."
-        : selectedCategory.count === selectedCategory.total
-          ? "Ολοκλήρωσες όλα τα διαθέσιμα μαθήματα εδώ."
-          : selectedCategory.count === 0
-            ? "Επόμενος στόχος: το πρώτο ολοκληρωμένο μάθημα."
-            : `Απομένουν ${selectedCategory.total - selectedCategory.count} μαθήματα για ολοκλήρωση.`} /> : null}
-    {(compact || detail) && rows.length > limit ? (
-      detail ? <SubjectShowAll testID="reading-all-subjects" tone="reading"
-        expanded={expanded} count={rows.length} onPress={() => setExpanded(value => !value)} />
-      : <Pressable
-          style={({ pressed }) => [styles.categoryMore, pressed && styles.categoryMorePressed]}
-          accessibilityRole="button" accessibilityState={{ expanded }}
-          onPress={() => setExpanded(value => !value)}>
-          <Text style={styles.categoryMoreText}>{expanded ? "Λιγότεροι κόσμοι −" : "Όλοι οι κόσμοι +"}</Text>
-        </Pressable>
-    ) : null}
-  </View>;
-}
 
 const styles = StyleSheet.create({
   sectionDashboard: { marginTop: 0, marginBottom: 0, gap: 7 },
@@ -221,17 +147,6 @@ const styles = StyleSheet.create({
   barAreaDashboard: { height: 112 },
   selectedColumnDashboard: { backgroundColor: "#302C49", borderWidth: 1, borderColor: "#635784", paddingHorizontal: 0 },
   section: { marginTop: 14, marginBottom: 14, gap: 12 },
-  sectionCompact: { marginTop: 0, marginBottom: 0, gap: 8 },
-  sectionDetail: { marginTop: 0, marginBottom: 0, gap: 10 },
-  titleCompact: { fontSize: 14, lineHeight: 20 },
-  categoryCardCompact: { padding: 12, gap: 10 },
-  categoryCardDetail: { backgroundColor: "transparent", borderWidth: 0, padding: 0, gap: 0 },
-  categoryGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: 9 },
-  categoryGridSingle: { flexDirection: "column" },
-  categoryCompact: { gap: 5 },
-  categoryMore: { minHeight: 44, justifyContent: "center", alignItems: "flex-end" },
-  categoryMorePressed: { opacity: 0.75 },
-  categoryMoreText: { color: colors.accentLight, fontSize: 13, fontWeight: "700" },
   title: { color: colors.text, fontSize: 21, lineHeight: 29, fontWeight: "800" },
   small: { color: colors.textMuted, fontSize: 12, lineHeight: 19, flexShrink: 1 },
   metrics: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
@@ -265,10 +180,4 @@ const styles = StyleSheet.create({
   selectionTitle: { color: colors.textBody, fontSize: 13, lineHeight: 21, fontWeight: "600" },
   hint: { color: colors.textMuted, fontSize: 11, lineHeight: 18 },
   legacyNote: { color: colors.textMuted, fontSize: 12, lineHeight: 20, paddingHorizontal: 2 },
-  categoryCard: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 18, padding: 16, gap: 18 },
-  category: { gap: 8 }, categoryHeader: { flexDirection: "row", alignItems: "center", gap: 12 },
-  categoryTitle: { flex: 1, color: colors.textBody, fontSize: 13, lineHeight: 21, fontWeight: "600" },
-  categoryCount: { color: colors.accentLight, fontSize: 12, lineHeight: 20, flexShrink: 0, fontVariant: ["tabular-nums"] },
-  categoryTrack: { height: 6, backgroundColor: colors.border, borderRadius: 4, overflow: "hidden" },
-  categoryFill: { height: "100%", backgroundColor: FIRST, borderRadius: 4 },
 });
