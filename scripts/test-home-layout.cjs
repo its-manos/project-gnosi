@@ -181,10 +181,8 @@ const home = compile("src/screens/HomeScreen.tsx", {
   "../components/MiniGameIcons": { __esModule: true, default: "MiniGameIcon" },
   "../components/QuizCardIcons": { DailyQuizMark: "DailyQuizMark", QuickQuizMark: "QuickQuizMark" },
   "../components/HomeMotion": {
-    MotionView: "View", MotionPressable: "Pressable", MotionIcon: "View",
-    MotionCounter: "Text", MotionXpCircle: "circle", MotionShimmer: "Shimmer", MotionBarFill: "BarFill",
-    MotionHeroAccent: "HeroAccent", MotionCardGlint: "CardGlint",
-    MotionQuizGlyph: "QuizGlyph", MotionCtaArrow: "CtaArrow",
+    MotionView: "View", MotionPressable: "Pressable",
+    MotionCounter: "Text", MotionShimmer: "Shimmer", MotionBarFill: "BarFill",
   },
   "../data/questions": { DAILY_CHALLENGE_SIZE: 7 },
   "../quiz/quickQuiz": { QUICK_QUIZ_SIZE: 5 },

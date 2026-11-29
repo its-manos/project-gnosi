@@ -6,11 +6,12 @@ export function homeDashboardLayout(height: number, width: number, fontScale = 1
   const worldCellWidth = (Math.min(width, 620) - 32) * (naturalText ? 0.5 : 0.25);
   const preferredIcon = Math.min(46, Math.floor((worldCellWidth - 16) / 1.18));
   const fullIcon = Math.max(28, preferredIcon);
-  // Header, Mini Games heading/card, section gaps, outer padding and worlds
-  // heading. Worlds sit in one row (two with large text): a ring 8pt wider
-  // than the artwork, the count pill's 7pt overhang, label gap and two label
-  // lines, plus the 8pt row gap.
-  // The header holds the logo, greeting and XP bar (62pt).
+  // Fixed rows: header with logo, greeting and XP bar (62), Mini Games
+  // heading and tiles (96), four minimum 8pt section gaps (32), top and
+  // bottom padding (22) and the worlds heading (28).
+  // Worlds sit in one row (two with large text): a ring 8pt wider than the
+  // artwork, the count pill's 7pt overhang, label gap, two label lines and
+  // the 8pt row gap.
   const fixed = 62 + 96 + 32 + 22 + 28;
   const worldRows = (icon: number) => (naturalText ? 2 : 1) * (Math.ceil(icon * 1.18) + 8 + 7 + 8 + 30 + 8);
   const minimumCards = 162 + 82;
