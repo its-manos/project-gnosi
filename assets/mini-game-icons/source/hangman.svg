@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 176" width="176" height="176">
+  <!-- Back tile: Ω, tilted right -->
+  <g transform="rotate(9 118 82)">
+    <polygon points="76,36 160,36 160,120 76,120" fill="#D9C7A0"/>
+    <polygon points="76,36 160,36 150,46 86,46" fill="#F1E6CB"/>
+    <polygon points="160,36 160,120 150,110 150,46" fill="#B99B66"/>
+    <polygon points="76,120 160,120 150,110 86,110" fill="#9E7F4E"/>
+    <polygon points="76,36 86,46 86,110 76,120" fill="#E5D4AE"/>
+    <polygon points="86,46 150,46 150,110 86,110" fill="#E9DBB9"/>
+    <polygon points="86,46 150,46 118,78" fill="#F0E4C6"/>
+    <!-- Ω -->
+    <path d="M100 100 L100 94 L108 94 C 98 88 96 78 100 70 C 104 61 112 57 118 57 C 124 57 132 61 136 70 C 140 78 138 88 128 94 L136 94 L136 100 L121 100 L121 92 C 129 88 131 80 128 73 C 125 67 122 65 118 65 C 114 65 111 67 108 73 C 105 80 107 88 115 92 L115 100 Z" fill="#23284A"/>
+  </g>
+  <!-- Front tile: Α, tilted left -->
+  <g transform="rotate(-8 62 104)">
+    <polygon points="16,58 104,58 104,146 16,146" fill="#E3D2AC"/>
+    <polygon points="16,58 104,58 93,69 27,69" fill="#FBF2DD"/>
+    <polygon points="104,58 104,146 93,135 93,69" fill="#C2A46E"/>
+    <polygon points="16,146 104,146 93,135 27,135" fill="#A38452"/>
+    <polygon points="16,58 27,69 27,135 16,146" fill="#EEE0BF"/>
+    <polygon points="27,69 93,69 93,135 27,135" fill="#F2E7CC"/>
+    <polygon points="27,69 93,69 60,102" fill="#F8EFD9"/>
+    <polygon points="27,135 60,102 93,135" fill="#E6D7B4"/>
+    <!-- Α -->
+    <polygon points="55,78 65,78 84,126 75,126 70.5,114 49.5,114 45,126 36,126" fill="#23284A"/>
+    <polygon points="52.5,106 67.5,106 60,86" fill="#F2E7CC"/>
+  </g>
+  <!-- Brass blank, the hangman's empty letter -->
+  <polygon points="56,160 120,160 116,170 60,170" fill="#B88A45"/>
+  <polygon points="56,160 120,160 118,164 58,164" fill="#D9AE64"/>
+</svg>

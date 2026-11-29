@@ -19,6 +19,7 @@ import { MotionBarFill, MotionCounter, MotionPressable, MotionShimmer, MotionVie
 import HomeAtlasBackground from "../components/HomeAtlasBackground";
 import HomeLessonBackdrop from "../components/HomeLessonBackdrop";
 import HomeStreakBadge from "../components/HomeStreakBadge";
+import MiniGameIcon from "../components/MiniGameIcons";
 import { HomeGreeting, NextDailyCountdown } from "../components/HomeClockText";
 
 type Props = {
@@ -344,7 +345,7 @@ export default function HomeScreen({
         <View style={styles.miniGamesRow}>
           <MotionPressable testID="home-hangman" style={[styles.hangmanCard, styles.miniGameTile, fitDashboard && styles.fittedHangman]}
             onPress={onOpenHangman} accessibilityRole="button" accessibilityLabel="Παίξε Κρεμάλα">
-            <View accessible={false} style={styles.hangmanIcon}><Text style={styles.hangmanGlyph}>Α_Ω</Text></View>
+            <MiniGameIcon game="hangman" />
             <View style={styles.hangmanCopy}>
               <Text style={styles.hangmanTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>Κρεμάλα</Text>
               <Text style={styles.hangmanMeta} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>Βρες τη λέξη</Text>
@@ -352,7 +353,7 @@ export default function HomeScreen({
           </MotionPressable>
           <MotionPressable testID="home-pvp" style={[styles.hangmanCard, styles.miniGameTile, styles.friendsCard, fitDashboard && styles.fittedHangman]}
             onPress={onOpenPvp} accessibilityRole="button" accessibilityLabel="Παίξε κουίζ με φίλους, 2 έως 4 παίκτες">
-            <View accessible={false} style={styles.friendsIcon}><Text style={styles.friendsGlyph}>2–4</Text></View>
+            <MiniGameIcon game="friends" />
             <View style={styles.hangmanCopy}>
               <Text style={styles.hangmanTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>Με φίλους</Text>
               <Text style={styles.hangmanMeta} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>Ιδιωτικό κουίζ</Text>
@@ -368,8 +369,6 @@ export default function HomeScreen({
 const styles = StyleSheet.create({
   miniGamesRow: { flexDirection: "row", gap: 10 },
   miniGameTile: { flex: 1, minWidth: 0, paddingHorizontal: 10, gap: 8 },
-  friendsIcon: { minWidth: 35, minHeight: 38, borderRadius: 11, backgroundColor: "#353052", alignItems: "center", justifyContent: "center" },
-  friendsGlyph: { color: colors.accentLight, fontSize: 14, fontWeight: "800" },
   friendsCard: { borderColor: "#5A4F7A", backgroundColor: "#24223A" },
   screen: { flex: 1, overflow: "hidden", backgroundColor: "#101827" },
   viewport: { flex: 1 },
@@ -481,8 +480,6 @@ const styles = StyleSheet.create({
   hangmanCard: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 66,
     borderRadius: 16, borderWidth: 1, borderColor: "#6D5947", backgroundColor: "#292536",
     paddingHorizontal: 14, paddingVertical: 10, overflow: "hidden" },
-  hangmanIcon: { minWidth: 40, minHeight: 38, borderRadius: 11, backgroundColor: "#3A3041", alignItems: "center", justifyContent: "center" },
-  hangmanGlyph: { color: "#E1BF88", fontSize: 16, fontWeight: "800" },
   hangmanCopy: { flex: 1, minWidth: 0, gap: 2 },
   hangmanTitle: { color: colors.text, fontSize: 15, lineHeight: 21, fontWeight: "800" },
   hangmanMeta: { color: colors.textMuted, fontSize: 11, lineHeight: 16 },

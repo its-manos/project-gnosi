@@ -177,6 +177,7 @@ const home = compile("src/screens/HomeScreen.tsx", {
   "../components/HomeLessonBackdrop": { __esModule: true, default: "HomeLessonBackdrop" },
   "../components/HomeStreakBadge": { __esModule: true, default: HomeStreakBadge },
   "../components/HomeClockText": { HomeGreeting: "HomeGreeting", NextDailyCountdown: "NextDailyCountdown" },
+  "../components/MiniGameIcons": { __esModule: true, default: "MiniGameIcon" },
   "../components/HomeMotion": {
     MotionView: "View", MotionPressable: "Pressable", MotionIcon: "View",
     MotionCounter: "Text", MotionXpCircle: "circle", MotionShimmer: "Shimmer", MotionBarFill: "BarFill",
@@ -472,6 +473,27 @@ assert.equal(textById("home-world-progress-nature", progressTree), undefined, "a
 assert.equal(textById("home-world-progress-history", home({ ...props, worldProgress, progressLoaded: false })), undefined,
   "no zero counts flash before progress loads");
 
+// Mini games use faceted artwork, delivered like the world icons.
+for (const [tile, game] of [["home-hangman", "hangman"], ["home-pvp", "friends"]]) {
+  assert.equal(nodes(textById(tile)).find(node => node.type === "MiniGameIcon").props.game, game, tile + " shows its artwork");
+}
+const miniIcons = compile("src/components/MiniGameIcons.tsx", {
+  "expo-image": { Image: "Image" },
+  "../../assets/mini-game-icons/faceted/hangman.webp": "hangman.webp",
+  "../../assets/mini-game-icons/faceted/friends.webp": "friends.webp",
+});
+const hangmanArt = miniIcons({ game: "hangman" });
+assert.equal(hangmanArt.props.source, "hangman.webp");
+assert.equal(hangmanArt.props.accessible, false, "mini-game art is decorative");
+assert.equal(hangmanArt.props.pointerEvents, "none", "the tile owns the tap");
+assert.equal(hangmanArt.props.contentFit, "contain");
+for (const game of ["hangman", "friends"]) {
+  const header = fs.readFileSync(path.join(root, "assets/mini-game-icons/faceted", game + ".webp")).subarray(0, 30);
+  assert.equal(header.toString("ascii", 8, 12), "WEBP", game + " is WebP");
+  assert.equal(header.toString("ascii", 12, 16), "VP8X");
+  assert.ok(header[20] & 0x10, game + " keeps its alpha channel");
+  assert.equal(header[24] | (header[25] << 8) | (header[26] << 16), 191, game + " is 192px like the world icons");
+}
 // Mini-game titles never wrap (a wrapped title pushed Home past one screen),
 // and the friends tile keeps its own colours.
 for (const title of ["Κρεμάλα", "Με φίλους"]) {

@@ -58,3 +58,7 @@ All seven files are 192×192 transparent WebP images and total 83,152 bytes (81.
 Typecheck and the existing Home/Adventure Path, Category Atlas, Welcome/onboarding and shared card checks pass. These checks preserve the existing icon dimensions, scaling, decorative accessibility behaviour and category navigation. Native visual review remains necessary to confirm the final optical balance on Android and iOS devices.
 
 Android and iOS Metro exports also pass and package the seven faceted files. Inspection of the Android export confirms the previous category WebP files are not included alongside the new set.
+
+## Mini-game icons
+
+Home's mini-game tiles use two faceted icons in the same language as the category set: two ivory letter tiles (Α and Ω) over a brass blank for Κρεμάλα, and a lavender question bubble over a teal answer bubble for Με φίλους. They were drawn by hand as flat polygon SVGs in the Midnight Atlas palette (sources in `assets/mini-game-icons/source/`) and exported to the category spec: 176px subject, 8px transparent margin, 192×192 WebP at quality 85 (`assets/mini-game-icons/faceted/`, 4.9 KB and 2.5 KB). `MiniGameIcon` loads them with `contentFit="contain"`, zero transition and memory caching. They were checked at 40px and 64px on the Midnight Atlas background; device review should confirm their optical balance next to the world artwork.

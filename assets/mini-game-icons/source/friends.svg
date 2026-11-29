@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 176" width="176" height="176">
+  <!-- Back bubble: muted teal, tail to the right -->
+  <polygon points="70,14 150,14 168,32 168,84 150,102 140,102 148,124 120,102 70,102 52,84 52,32" fill="#3F7F7A"/>
+  <polygon points="70,14 150,14 168,32 110,40 52,32" fill="#5A9C95"/>
+  <polygon points="168,32 168,84 150,102 140,70" fill="#2E6461"/>
+  <polygon points="140,102 148,124 120,102" fill="#28585A"/>
+  <polygon points="52,32 110,40 140,70 150,102 70,102 52,84" fill="#478B85"/>
+  <!-- three answer dots -->
+  <polygon points="84,52 94,52 94,62 84,62" fill="#CFE9E2"/>
+  <polygon points="104,52 114,52 114,62 104,62" fill="#CFE9E2"/>
+  <polygon points="124,52 134,52 134,62 124,62" fill="#CFE9E2"/>
+  <!-- Front bubble: lavender, tail to the left -->
+  <polygon points="26,60 106,60 124,78 124,130 106,148 52,148 26,168 32,148 26,148 8,130 8,78" fill="#9C8DDF"/>
+  <polygon points="26,60 106,60 124,78 66,86 8,78" fill="#C3B8F4"/>
+  <polygon points="124,78 124,130 106,148 96,116" fill="#7C6CC6"/>
+  <polygon points="52,148 26,168 32,148" fill="#6C5CB6"/>
+  <polygon points="8,78 66,86 96,116 106,148 26,148 8,130" fill="#AA9CEA"/>
+  <!-- question mark -->
+  <path d="M52 98 C 52 88 60 82 68 82 C 77 82 84 88 84 96 C 84 104 79 107 73 111 C 71 112.5 70 114 70 117 L70 120 L61 120 L61 116 C 61 110 64 107 69 104 C 73 101.5 75 100 75 96 C 75 92 72 90 68 90 C 64 90 61 93 61 98 Z" fill="#23284A"/>
+  <polygon points="61,126 70,126 70,135 61,135" fill="#23284A"/>
+</svg>
