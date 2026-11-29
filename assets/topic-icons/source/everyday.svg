@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 176" width="176" height="176">
+  <!-- Bulb glass: ivory, full silhouette first, then facets -->
+  <polygon points="88,6 124,18 146,48 146,80 128,108 118,126 58,126 48,108 30,80 30,48 52,18" fill="#E9DBB9"/>
+  <polygon points="88,6 124,18 146,48 98,56 88,6" fill="#FFF7E3"/>
+  <polygon points="88,6 98,56 30,48 52,18" fill="#FBF2DD"/>
+  <polygon points="146,48 146,80 128,108 98,56" fill="#D9C7A0"/>
+  <polygon points="30,48 98,56 128,108 118,126 58,126 48,108 30,80" fill="#F1E6CB"/>
+  <polygon points="98,56 128,108 118,126 88,92" fill="#E2D0A8"/>
+  <!-- Filament: a brass arch on two posts -->
+  <polygon points="70,126 70,92 78,80 98,80 106,92 106,126 98,126 98,95 94,89 82,89 78,95 78,126" fill="#C9A35A"/>
+  <polygon points="70,92 78,80 98,80 106,92 98,95 94,89 82,89 78,95" fill="#E7C987"/>
+  <!-- Screw base: lavender and navy bands -->
+  <polygon points="58,126 118,126 116,140 60,140" fill="#9C8DDF"/>
+  <polygon points="58,126 118,126 88,132" fill="#C3B8F4"/>
+  <polygon points="60,140 116,140 114,152 62,152" fill="#6A5FB3"/>
+  <polygon points="62,152 114,152 112,162 64,162" fill="#9C8DDF"/>
+  <polygon points="64,162 112,162 100,172 76,172" fill="#3B3956"/>
+  <polygon points="88,162 112,162 100,172" fill="#2A2944"/>
+</svg>

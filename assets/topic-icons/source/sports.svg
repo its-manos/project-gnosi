@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 176" width="176" height="176">
+  <!-- Ribbon: two crossed bands, teal behind, lavender in front -->
+  <polygon points="96,6 128,6 104,74 76,74" fill="#3F7F7A"/>
+  <polygon points="96,6 112,6 90,74 76,74" fill="#5A9C95"/>
+  <polygon points="48,6 80,6 100,74 72,74" fill="#7C6CC6"/>
+  <polygon points="48,6 64,6 86,74 72,74" fill="#9C8DDF"/>
+  <!-- Medal: brass octagon, full silhouette first, then facets -->
+  <polygon points="66,66 110,66 141,97 141,141 110,172 66,172 35,141 35,97" fill="#B48F4C"/>
+  <polygon points="66,66 110,66 141,97 88,104 35,97" fill="#E7C987"/>
+  <polygon points="141,97 141,141 110,172 88,119" fill="#94733A"/>
+  <polygon points="110,172 66,172 88,119" fill="#A8843F"/>
+  <polygon points="35,97 88,104 88,119 66,172 35,141" fill="#D9B46A"/>
+  <polygon points="88,104 141,97 88,119" fill="#C9A35A"/>
+  <!-- Inner face -->
+  <polygon points="72,84 104,84 124,104 124,134 104,154 72,154 52,134 52,104" fill="#F2D9A3"/>
+  <polygon points="72,84 104,84 124,104 88,110 52,104" fill="#FFF0CC"/>
+  <polygon points="124,104 124,134 104,154 88,122" fill="#E1BF7A"/>
+  <!-- Star in the face -->
+  <polygon points="88,96 94,111 110,112 98,122 102,138 88,129 74,138 78,122 66,112 82,111" fill="#6A5FB3"/>
+  <polygon points="88,96 94,111 88,119 82,111" fill="#8E81DD"/>
+  <polygon points="88,119 98,122 102,138 88,129" fill="#554A9A"/>
+</svg>

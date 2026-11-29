@@ -236,4 +236,42 @@ tree = renderSaved();
 same(savedCalls, ["remove " + savedLessons[0].id, "restore " + savedLessons[0].id], "Undo saves the lesson again");
 assert.equal(byTestID(tree, "saved-undo"), undefined, "The undo bar closes after use");
 
-console.log("Profile pages passed: shared header, Activity numbers, rhythm chart, daily quiz record and rows, fit and scroll; Saved rows and undo.");
+// ---- Ενδιαφέροντα: tiles, limits that explain themselves, save ----------
+const topics = load("src/data/dailyChallengeTopics.ts");
+const Interests = load("src/screens/DailyChallengePreferencesScreen.tsx", {
+  ...base, "../components/ActionButton": { __esModule: true, default: "ActionButton" },
+  "../components/AppBackground": { __esModule: true, default: "AppBackground" },
+  "../components/ProfilePageHeader": Header, "../components/TopicIcon": { __esModule: true, default: "TopicIcon" },
+  "../components/HomeMotion": motion, "../components/ProgressScreenMotion": { MotionPop: "MotionPop" },
+  "../data/dailyChallengeTopics": topics, "../theme": theme,
+});
+const saves = [];
+let interestProps = { initialPreferences: { topicIds: ["history", "science", "nature"], difficulty: "medium" }, isLoading: false,
+  onSave: async preferences => { saves.push(preferences.topicIds.join(",")); return true; }, onCancel() {} };
+slots = [];
+const renderInterests = () => { cursor = 0; return Interests.default(interestProps); };
+tree = renderInterests();
+const tiles = t => nodes(t).filter(n => n.props?.accessibilityRole === "checkbox");
+assert.equal(tiles(tree).length, topics.DAILY_CHALLENGE_TOPICS.length);
+assert.ok(tiles(tree).every(n => nodes(n).some(c => c.type === "TopicIcon")), "Every topic has faceted artwork, no emoji");
+assert.ok(!text(tree).includes("🏛"), "No typed emoji icons");
+assert.equal(text(byTestID(tree, "topics-count")), "3 από 5");
+byTestID(tree, "topic-history").props.onPress();
+tree = renderInterests();
+assert.equal(byTestID(tree, "topic-history").props.accessibilityState.checked, true, "Three topics stay three");
+assert.equal(text(byTestID(tree, "topics-hint")), "Κράτησε τουλάχιστον τρία θέματα.", "A blocked tap says why");
+for (const id of ["culture", "sports"]) { byTestID(tree, "topic-" + id).props.onPress(); tree = renderInterests(); }
+assert.equal(text(byTestID(tree, "topics-count")), "5 από 5");
+assert.ok(text(byTestID(tree, "topics-hint")).startsWith("Τα θέματα ορίζουν"), "A valid change restores the explanation");
+byTestID(tree, "topic-everyday").props.onPress();
+tree = renderInterests();
+assert.equal(byTestID(tree, "topic-everyday").props.accessibilityState.checked, false);
+assert.equal(text(byTestID(tree, "topics-hint")), "Έως πέντε θέματα. Αφαίρεσε ένα για να διαλέξεις άλλο.");
+const saveButton = nodes(tree).find(n => n.type === "ActionButton");
+assert.equal(saveButton.props.label, "Αποθήκευση αλλαγών");
+saveButton.props.onPress();
+(async () => {
+  await new Promise(resolve => setTimeout(resolve, 0));
+  same(saves, ["history,science,nature,culture,sports"], "Saving keeps the chosen order and difficulty path");
+  console.log("Profile pages passed: shared header, Activity numbers, rhythm chart, daily quiz record and rows, fit and scroll; Saved rows and undo; Interests tiles, limits and save.");
+})();
