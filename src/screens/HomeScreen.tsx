@@ -15,7 +15,7 @@ import { getCategoryWorldIcon } from "../components/worldIcons/categoryIconMap";
 import { dailyHistory } from "../utils/dailySyncDocument";
 import { calculateDailyChallengeProgress } from "../utils/progressStats";
 import { colors } from "../theme";
-import { MotionBarFill, MotionCounter, MotionPressable, MotionShimmer, MotionView, MotionXpCircle } from "../components/HomeMotion";
+import { MotionBarFill, MotionCounter, MotionPressable, MotionShimmer, MotionView } from "../components/HomeMotion";
 import HomeAtlasBackground from "../components/HomeAtlasBackground";
 import HomeLessonBackdrop from "../components/HomeLessonBackdrop";
 import HomeStreakBadge from "../components/HomeStreakBadge";
@@ -111,7 +111,6 @@ export default function HomeScreen({
     : "—/" + String(DAILY_CHALLENGE_SIZE);
   const fraction = profileReady ? Math.max(0, Math.min(1, profile.earned / Math.max(1, profile.required))) : 0;
   const nextLevelXP = profileReady ? Math.max(0, profile.required - profile.earned) : null;
-  const ringLength = 2 * Math.PI * 21;
   const hero = inProgressLesson ?? (progressLoaded ? featuredLesson : null);
   const heroIsResume = Boolean(inProgressLesson);
   const heroCategory = categories.find(category => category.id === hero?.categoryId);
@@ -165,11 +164,8 @@ export default function HomeScreen({
             onPress={onOpenProfile} accessibilityRole="button"
             accessibilityLabel={profileReady ? "Το προφίλ μου. Επίπεδο " + profile.level + ". " + profile.earned + " από " + profile.required + " XP για το επόμενο επίπεδο." : "Το προφίλ μου. Φόρτωση επιπέδου."}>
             <Svg width={50} height={50} viewBox="0 0 50 50" style={styles.levelRing} accessible={false} pointerEvents="none">
-              <Circle cx={25} cy={25} r={21} fill="none" stroke={colors.borderStrong} strokeWidth={3.5} />
-              {fraction > 0 ? <MotionXpCircle progress={fraction} circumference={ringLength} testID="home-xp-ring" cx={25} cy={25} r={21}
-                fill="none" stroke={colors.accentLight} strokeWidth={3.5} strokeLinecap="round"
-                strokeDasharray={String(ringLength * fraction) + " " + String(ringLength)}
-                rotation={-90} origin="25, 25" /> : null}
+              {/* A plain frame: level progress lives in the XP bar beside the greeting. */}
+              <Circle testID="home-avatar-frame" cx={25} cy={25} r={22} fill="none" stroke="#6A618C" strokeWidth={2} />
             </Svg>
             <View pointerEvents="none" style={styles.levelCenter}>
               <View style={styles.portraitFrame}>{profileReady && avatar.ready ? <PlayerCharacter level={profile.level} variant={avatar.variant} size={38} /> : null}</View>

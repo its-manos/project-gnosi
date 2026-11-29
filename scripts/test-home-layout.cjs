@@ -260,8 +260,9 @@ press("home-level-profile");
 assert.equal(nodes(tree).find(node => node.props?.testID === "home-level-profile").props.style.borderWidth,
   undefined, "level badge has no duplicate native border outside its SVG ring");
 assert.deepEqual(actions, ["resume:0", "daily", "quick-quiz", "profile"]);
-const ring = nodes(tree).find(node => node.props?.testID === "home-xp-ring");
-assert.ok(Math.abs(Number(ring.props.strokeDasharray.split(" ")[0]) - 2 * Math.PI * 21 * .25) < 0.01);
+assert.ok(!nodes(tree).some(node => node.props?.testID === "home-xp-ring"),
+  "the avatar ring is a plain frame; level progress is shown once, in the XP bar");
+assert.ok(nodes(tree).some(node => node.props?.testID === "home-avatar-frame"));
 assert.equal(nodes(tree).find(node => node.props?.testID === "home-level").props.children, 3);
 const levelBadge = nodes(tree).find(node => node.props?.testID === "home-level-profile");
 const portrait = () => nodes(tree).find(node => node.type === "PlayerCharacter");
