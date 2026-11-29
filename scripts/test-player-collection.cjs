@@ -14,7 +14,9 @@ const { default: Collection } = load('src/components/PlayerCollection.tsx', {
   './ProgressTrack': { __esModule: true, default: 'ProgressTrack' },
   './PlayerCharacter': { __esModule: true, default: 'Character' },
 });
-const nodes = tree => !tree || typeof tree !== 'object' ? [] : [tree, ...[tree.props?.children].flat(Infinity).flatMap(nodes)];
+// The close button is a small component of its own: expand it so its label is visible.
+const nodes = tree => !tree || typeof tree !== 'object' ? [] : tree.type?.name === 'CloseButton' ? nodes(tree.type(tree.props))
+  : [tree, ...[tree.props?.children].flat(Infinity).flatMap(nodes)];
 const trophies = playerTrophies({ lessons: 15, worlds: 3, daily: 7, streak: 7, revision: 0, hangman: 0 });
 let chosen;
 const props = { trophies, ready: true, level: 5, variant: 'female', onChooseVariant: async value => { chosen = value; return true; } };
@@ -39,6 +41,10 @@ button.props.onPress();
 tree = Collection(props);
 assert.equal(nodes(tree).filter(n => n.type === 'Modal').length, 1);
 assert.equal(nodes(tree).filter(n => n.props?.trophy).length, 24, 'Every tier of every family is a tile in the collection');
+assert.equal(text(nodes(tree).find(n => n.props?.testID === 'collection-caption')), 'Έχεις κερδίσει 9 από 24');
+const lessonTiles = nodes(nodes(tree).find(n => n.props?.testID === 'collection-family-lessons')).filter(n => n.props?.trophy);
+assert.deepEqual(lessonTiles.map(n => n.props.next), [false, false, false, true, false], "Only the family's next tier shows its progress");
+assert.ok(lessonTiles.every((n, i) => i === 0 || n.props.delay > lessonTiles[i - 1].props.delay), 'Medals pop in one after another');
 assert.equal(nodes(tree).filter(n => n.type === 'TrophyMedal').length, 6, 'The row shows one medal per family');
 nodes(tree).find(n => n.type === 'Modal').props.onRequestClose();
 assert.equal(open, false, 'Android back closes collection');
@@ -64,6 +70,9 @@ nodes(tree).find(n => n.props?.accessibilityLabel === 'Κλείσιμο συλλ
 assert.equal(open, false);
 tree = Collection({ ...props, ready: false });
 assert.equal(nodes(tree).find(n => n.props?.accessibilityLabel === 'Όλες οι διακρίσεις').props.disabled, true);
-console.log('Player collection discovery, lazy mounting, loading and modal dismissal passed');
+open = true;
+tree = Collection({ ...props, trophies: playerTrophies({ lessons: 0, worlds: 0, daily: 0, streak: 0, revision: 0, hangman: 0 }) });
+assert.equal(text(nodes(tree).find(n => n.props?.testID === 'collection-caption')), 'Η πρώτη σου διάκριση σε περιμένει.', 'Never 0 από 24');
+console.log('Player collection discovery, lazy mounting, loading, modal dismissal and collection progress passed');
 
 })().catch(error => { console.error(error); process.exitCode = 1; });
