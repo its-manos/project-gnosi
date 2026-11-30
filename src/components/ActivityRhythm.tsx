@@ -6,8 +6,8 @@ import { MotionColumnGrow, MotionRise } from "./ActivityMotion";
 import { SectionHeading } from "./ProfilePageHeader";
 import { colors } from "../theme";
 
-export const FIRST_COLOR = "#BEA7F4";
-export const REPLAY_COLOR = "#6FC7BD";
+const FIRST_COLOR = "#BEA7F4";
+const REPLAY_COLOR = "#6FC7BD";
 
 type Mode = "daily" | "weekly";
 
@@ -38,7 +38,7 @@ export type PageStat = { value: string; label: string; detail?: string; quiet?: 
  * hairline dividers: no card, since they are one glance, not three objects.
  */
 export function PageStats({ stats, delay = 0, testID }: { stats: PageStat[]; delay?: number; testID?: string }) {
-  return <MotionRise delay={delay} style={styles.stats}>
+  return <MotionRise delay={delay}>
     <View testID={testID} style={styles.statsRow}>
       {stats.map((stat, index) => <View key={stat.label} testID={stat.testID} style={[styles.stat, index === 0 ? styles.statFirst : styles.statDivider]}
         accessible accessibilityLabel={stat.value + " " + stat.label + (stat.detail ? ", " + stat.detail : "")}>
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   switchSelected: { backgroundColor: colors.accentSurface },
   switchText: { color: colors.textMuted, fontSize: 11, lineHeight: 15, fontWeight: "700" },
   switchTextSelected: { color: "#C9BEFF", fontWeight: "800" },
-  chart: { flexDirection: "row", gap: 4, borderBottomWidth: 0 },
+  chart: { flexDirection: "row", gap: 4 },
   column: { flex: 1, minWidth: 0, alignItems: "center", paddingTop: 4, paddingBottom: 5, borderRadius: 12 },
   columnSelected: { backgroundColor: "rgba(48,43,74,0.6)" },
   barArea: { width: "100%", alignItems: "center", justifyContent: "flex-end",
@@ -143,7 +143,6 @@ const styles = StyleSheet.create({
   dotGap: { marginLeft: 14 },
   legendText: { color: colors.textMuted, fontSize: 12, lineHeight: 17 },
   hint: { color: colors.textMuted, fontSize: 12, lineHeight: 17, marginTop: 2 },
-  stats: {},
   statsRow: { flexDirection: "row" },
   stat: { flex: 1, minWidth: 0, paddingHorizontal: 12, gap: 1 },
   statFirst: { paddingLeft: 2 },

@@ -11,7 +11,6 @@ const render = props => ProgressTrack({ testID: "shared-progress", ...props });
 for (const [variant, height, background, radius] of [
   ["destination", 5, "#333951", 5],
   ["subject", 7, "#363650", 6],
-  ["accuracy", 7, "#282D40", 20],
 ]) {
   const tree = render({ variant, children: jsx("ProgressBarFill", { percent: 30 }) });
   assert.equal(tree.type, "View");
@@ -25,7 +24,6 @@ for (const [variant, height, background, radius] of [
 }
 assert.equal(progressTrackStyles.subject.borderColor, "#4C466D");
 assert.equal(progressTrackStyles.subject.borderWidth, 1);
-assert.equal(progressTrackStyles.accuracy.marginTop, 11);
 const teal = render({ variant: "subject", tone: "reading", pointerEvents: "none",
   children: jsx("ProgressBarFill", { tone: "reading", percent: 60 }) });
 assert.equal(teal.props.style[1].backgroundColor, "#2D4650");
@@ -35,16 +33,13 @@ assert.equal(teal.props.children.props.tone, "reading");
 const violet = render({ variant: "subject", tone: "knowledge" });
 assert.ok(!violet.props.style[1], "knowledge track does not inherit reading colors");
 const custom = { opacity: 1 };
-assert.equal(render({ variant: "accuracy", style: custom }).props.style[2], custom);
+assert.equal(render({ variant: "destination", style: custom }).props.style[2], custom);
 const source = path => fs.readFileSync(path, "utf8");
 const progress = source("src/screens/ProgressScreen.tsx");
-const stats = source("src/screens/PlayerStatsScreen.tsx");
 const worlds = source("src/components/ProgressWorlds.tsx");
 assert.equal((worlds.match(/<ProgressTrack variant="destination"/g) || []).length, 1,
   "every Progress world tile shares one track surface");
 assert.match(source("src/screens/ResultsScreen.tsx"), /<ProgressTrack variant="subject" tone="reading"/);
-assert.match(stats, /<ProgressTrack variant="accuracy">/);
 assert.match(worlds, /<ProgressBarFill tone="knowledge"/);
 assert.match(progress, /<ProgressWorlds /);
-assert.match(stats, /width: stats\.accuracyPercent \+ "%"/);
-console.log("Shared progress tracks passed: identical 5/7pt surfaces, teal/violet variants, native fill ownership, accuracy and screen wiring.");
+console.log("Shared progress tracks passed: identical 5/7pt surfaces, teal/violet variants, native fill ownership and screen wiring. (The Activity page's accuracy is a number now, not a track.)");
