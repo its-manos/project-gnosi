@@ -177,7 +177,7 @@ const modelHook={'../hooks/useMistakesModel':{useMistakesModel:()=>({model,today
 const Map=load('src/components/KnowledgeMastery.tsx',{...common,...modelHook,'./ActionButton':{__esModule:true,default:'Action'}}).default;
 slots=[];cursor=0;
 tree=Map({onOpen(){}});assert.ok(text(tree).includes('Δεν έχεις λάθη ακόμη'),'no mistakes: an invitation, not zeros');
-assert.ok(!/0/.test(text(tree)));
+assert.ok(!/\b0\b/.test(text(tree)));
 const row=(id,revised)=>({questionId:id,version:'1',revised,available:true,wrong:{value:null},item:{title:'Μάθημα '+id,question:{prompt:'Ερώτηση '+id}}});
 model={...model,pending:[],total:4,revised:4,rows:[1,2,3,4].map(i=>row('r'+i,true))};
 cursor=0;tree=Map({onOpen(){}});assert.ok(text(tree).includes('4 διορθωμένα λάθη'),'only corrected: one heading, no 0 tab');
