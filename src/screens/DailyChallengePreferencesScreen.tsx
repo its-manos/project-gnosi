@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import Svg, { Path } from "react-native-svg";
 import ActionButton from "../components/ActionButton";
 import AppBackground from "../components/AppBackground";
-import AtlasCard from "../components/AtlasCard";
-import ProfileSectionHeader, { profileSectionLayout } from "../components/ProfileSectionHeader";
+import ProfilePageHeader, { SectionHeading, profilePageLayout } from "../components/ProfilePageHeader";
+import TopicIcon from "../components/TopicIcon";
 import { MotionView, MotionPressable } from "../components/HomeMotion";
+import { MotionPop } from "../components/ProgressScreenMotion";
 import {
   DAILY_CHALLENGE_TOPICS,
   type DailyChallengePreferences,
@@ -18,6 +20,15 @@ type Props = {
   onCancel: () => void;
 };
 
+const MIN_TOPICS = 3;
+const MAX_TOPICS = 5;
+
+/**
+ * The topics behind the Quick Quiz and lesson suggestions, as tiles in
+ * Progress's world-tile language: artwork, a tick in the corner, the name.
+ * A tap that would leave fewer than three or more than five topics says why
+ * instead of doing nothing.
+ */
 export default function DailyChallengePreferencesScreen({
   initialPreferences,
   isLoading,
@@ -35,23 +46,27 @@ export default function DailyChallengePreferencesScreen({
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const [saveConfirmed, setSaveConfirmed] = useState(false);
+  const [limit, setLimit] = useState<"min" | "max" | null>(null);
   const [savedTopicIds, setSavedTopicIds] = useState<string[]>(initialPreferences.topicIds);
   const hasChanges = topicIds.length !== savedTopicIds.length || topicIds.some(id => !savedTopicIds.includes(id));
-
 
   function toggleTopic(topicId: string) {
     setSaveError(false);
     setSaveConfirmed(false);
+    const selected = topicIds.includes(topicId);
+    if (selected && topicIds.length <= MIN_TOPICS) { setLimit("min"); return; }
+    if (!selected && topicIds.length >= MAX_TOPICS) { setLimit("max"); return; }
+    setLimit(null);
     setTopicIds((current) => {
       if (current.includes(topicId)) {
-        return current.length > 3 ? current.filter((id) => id !== topicId) : current;
+        return current.length > MIN_TOPICS ? current.filter((id) => id !== topicId) : current;
       }
-      return current.length < 5 ? [...current, topicId] : current;
+      return current.length < MAX_TOPICS ? [...current, topicId] : current;
     });
   }
 
   async function handleSave() {
-    if (topicIds.length < 3 || topicIds.length > 5 || isSaving || isLoading) return;
+    if (topicIds.length < MIN_TOPICS || topicIds.length > MAX_TOPICS || isSaving || isLoading) return;
     setIsSaving(true);
     setSaveError(false);
     setSaveConfirmed(false);
@@ -69,16 +84,14 @@ export default function DailyChallengePreferencesScreen({
     }
   }
 
+  const hint = limit === "min" ? "Κράτησε τουλάχιστον τρία θέματα."
+    : limit === "max" ? "Έως πέντε θέματα. Αφαίρεσε ένα για να διαλέξεις άλλο."
+    : "Τα θέματα ορίζουν το Γρήγορο Κουίζ και τις προτάσεις μαθημάτων. Το καθημερινό κουίζ είναι ίδιο για όλους.";
+
   return (
     <View style={styles.screen}><AppBackground /><ScrollView style={styles.scroll} onLayout={event => setViewportHeight(Math.round(event.nativeEvent.layout.height))} onContentSizeChange={(_width, nextHeight) => setContentHeight(Math.round(nextHeight))} scrollEnabled={needsScroll || veryCompact || fontScale > 1.2 || isLoading || saveError} contentContainerStyle={[styles.content, compact && styles.contentCompact]} showsVerticalScrollIndicator={false}>
-      <ProfileSectionHeader title="Ενδιαφέροντα"
-        actionLabel="‹ Προφίλ" actionAccessibilityLabel="Πίσω στο προφίλ"
-        onAction={onCancel} style={styles.headerSpacing} />
-      <AtlasCard entranceDelay={0} style={[styles.hero, compact && styles.heroCompact]}>
-        <View style={styles.heroAccent} />
-        <Text style={styles.heroEyebrow}>✦  ΟΙ ΕΠΙΛΟΓΕΣ ΣΟΥ</Text>
-        <Text style={styles.heroTitle}>Τι σε συναρπάζει;</Text>
-      </AtlasCard>
+      <ProfilePageHeader title="Ενδιαφέροντα" caption="Διάλεξε από τρία έως πέντε θέματα"
+        backAccessibilityLabel="Πίσω στο προφίλ" onBack={onCancel} />
 
       {isLoading ? (
         <View style={styles.loading}>
@@ -87,52 +100,57 @@ export default function DailyChallengePreferencesScreen({
         </View>
       ) : (
         <>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Τα ενδιαφέροντά σου</Text>
-            <Text style={styles.counter}>{topicIds.length} / 5</Text>
-          </View>
-
-          <View style={[styles.topicGrid, compact && styles.topicGridCompact]}>
-            {DAILY_CHALLENGE_TOPICS.map((topic) => {
-              const selected = topicIds.includes(topic.id);
-              const disabled = !selected && topicIds.length >= 5;
-              return (
-                <MotionPressable
-                  key={topic.id}
-                  entranceDelay={55 + DAILY_CHALLENGE_TOPICS.indexOf(topic) * 32}
-                  pressScale={0.975}
-                  style={[styles.topicCard, compact && styles.topicCardCompact, selected && styles.topicCardSelected, selected && styles.topicCardGlow, disabled && styles.topicCardDisabled]}
-                  onPress={() => toggleTopic(topic.id)}
-                  disabled={disabled || isSaving}
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked: selected, disabled: disabled || isSaving }}
-                  accessibilityLabel={`${topic.title}. ${topic.description}`}
-                >
-                  {selected ? <View pointerEvents="none" style={styles.selectionAccent} /> : null}
-                  <View style={styles.topicTopRow}>
-                    <Text style={[styles.topicEmoji, compact && styles.topicEmojiCompact]}>{topic.emoji}</Text>
-                    <View style={[styles.checkmark, selected && styles.checkmarkSelected]}>
-                      {selected ? <Text style={styles.checkmarkText}>✓</Text> : null}
+          <View style={[styles.section, compact && styles.sectionCompact]}>
+            <SectionHeading title="Τα θέματά σου" corner={<Text testID="topics-count" style={styles.counter}
+              accessibilityLabel={topicIds.length + " από " + MAX_TOPICS + " θέματα"}>{topicIds.length} από {MAX_TOPICS}</Text>} />
+            <View style={[styles.topicGrid, compact && styles.topicGridCompact]}>
+              {DAILY_CHALLENGE_TOPICS.map((topic, index) => {
+                const selected = topicIds.includes(topic.id);
+                return (
+                  <MotionPressable
+                    key={topic.id}
+                    testID={"topic-" + topic.id}
+                    entranceDelay={55 + index * 32}
+                    pressScale={0.97}
+                    style={[styles.topicCard, compact && styles.topicCardCompact, selected && styles.topicCardSelected]}
+                    onPress={() => toggleTopic(topic.id)}
+                    disabled={isSaving}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: selected, disabled: isSaving }}
+                    accessibilityLabel={`${topic.title}. ${topic.description}`}
+                  >
+                    <View style={styles.topicTopRow}>
+                      <View style={[styles.art, compact && styles.artCompact, !selected && styles.artQuiet]} accessible={false} pointerEvents="none">
+                        <TopicIcon topicId={topic.id} size={compact ? 34 : 40} />
+                      </View>
+                      <View style={[styles.check, selected && styles.checkSelected]}>
+                        {selected ? <MotionPop delay={0} style={styles.checkFill}>
+                          <Svg width={12} height={12} viewBox="0 0 16 16" accessible={false} pointerEvents="none">
+                            <Path d="M3.5 8.4 6.6 11.3 12.5 4.9" stroke="#161427" strokeWidth={2.4}
+                              strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                          </Svg>
+                        </MotionPop> : null}
+                      </View>
                     </View>
-                  </View>
-                  <Text style={styles.topicTitle}>{topic.title}</Text>
-                </MotionPressable>
-              );
-            })}
+                    <Text style={[styles.topicTitle, !selected && styles.topicTitleQuiet]} numberOfLines={1}
+                      adjustsFontSizeToFit minimumFontScale={0.7}>{topic.title}</Text>
+                  </MotionPressable>
+                );
+              })}
+            </View>
+            <Text testID="topics-hint" style={[styles.helper, limit && styles.helperLimit]} accessibilityLiveRegion="polite">{hint}</Text>
           </View>
-          <Text style={styles.helper}>Διάλεξε 3–5 θέματα για το Γρήγορο Κουίζ και τις προτάσεις μαθημάτων. Η καθημερινή πρόκληση παραμένει ίδια για όλους.</Text>
 
           {saveError ? (
             <Text style={styles.errorText}>Δεν αποθηκεύτηκαν οι αλλαγές. Έλεγξε τον διαθέσιμο χώρο στη συσκευή και δοκίμασε ξανά.</Text>
           ) : null}
 
-          {saveConfirmed && !hasChanges ? <MotionView entranceDelay={0} style={styles.savedNotice} accessibilityLiveRegion="polite"><Text style={styles.savedNoticeText}>✓  Οι αλλαγές αποθηκεύτηκαν</Text></MotionView> : null}
+          {saveConfirmed && !hasChanges ? <MotionView entranceDelay={0} style={styles.savedNotice} accessibilityLiveRegion="polite"><Text style={styles.savedNoticeText}>Οι αλλαγές αποθηκεύτηκαν</Text></MotionView> : null}
           <ActionButton
             label={isSaving ? "Αποθήκευση…" : hasChanges ? "Αποθήκευση αλλαγών" : "Οι επιλογές σου αποθηκεύτηκαν"}
             onPress={() => { void handleSave(); }}
-            disabled={isSaving || isLoading || !hasChanges || topicIds.length < 3 || topicIds.length > 5}
+            disabled={isSaving || isLoading || !hasChanges || topicIds.length < MIN_TOPICS || topicIds.length > MAX_TOPICS}
           />
-
         </>
       )}
     </ScrollView></View>
@@ -141,51 +159,33 @@ export default function DailyChallengePreferencesScreen({
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#0D1827" },
-  savedNotice: { alignItems: "center", marginBottom: 5 },
-  savedNoticeText: { color: "#B8E1D5", fontSize: 12, fontWeight: "800" },
   scroll: { flex: 1 },
+  content: { width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: profilePageLayout.horizontal,
+    paddingTop: profilePageLayout.top, paddingBottom: 20 },
   contentCompact: { paddingBottom: 8 },
-  heroCompact: { padding: 12, gap: 3, marginBottom: 8 },
-  heroBodyCompact: { lineHeight: 16 },
-  topicGridCompact: { gap: 6, marginBottom: 8 },
-  topicCardCompact: { minHeight: 66, padding: 8 },
-  topicEmojiCompact: { fontSize: 19 },
-  headerSpacing: { marginBottom: profileSectionLayout.below },
-  hero: { padding: 16, gap: 6, marginBottom: 13 },
-  heroAccent: { position: "absolute", top: 0, left: 20, width: 86, height: 3, backgroundColor: "#B2A3FF", borderRadius: 3 },
-  heroEyebrow: { color: "#B2A3FF", fontSize: 10, fontWeight: "900", letterSpacing: 1.2 },
-  heroTitle: { color: colors.text, fontSize: 22, lineHeight: 29, fontWeight: "900" },
-  heroBody: { color: colors.textBody, fontSize: 12, lineHeight: 18 },
-  content: { width: "100%", maxWidth: 720, alignSelf: "center", paddingHorizontal: profileSectionLayout.horizontal, paddingTop: profileSectionLayout.top, paddingBottom: 20 },
-  eyebrow: { color: colors.accent, fontSize: 10, fontWeight: "900", letterSpacing: 1.4, lineHeight: 16, marginBottom: 10 },
-  title: { color: colors.text, fontSize: 29, lineHeight: 37, fontWeight: "900", marginBottom: 12 },
-  body: { color: colors.textBody, fontSize: 14, lineHeight: 22, marginBottom: 24 },
-  sectionHeader: { flexDirection: "row", flexWrap: "wrap", gap: 8, alignItems: "center", justifyContent: "space-between", marginBottom: 5 },
-  sectionTitle: { color: colors.text, fontSize: 15, fontWeight: "900", marginTop: 4, marginBottom: 5 },
-  counter: { color: colors.accentLight, fontSize: 12, fontWeight: "900" },
-  helper: { color: colors.textMuted, fontSize: 11, lineHeight: 17, marginBottom: 12 },
-  topicGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 },
-  topicCard: { flexBasis: "46%", minHeight: 80, flexGrow: 1, backgroundColor: "#1A2538", borderColor: "#38435C", borderWidth: 1, borderRadius: 15, padding: 10 },
-  topicCardSelected: { backgroundColor: "#2A2948", borderColor: "#B2A3FF", borderWidth: 1.5 },
-  topicCardGlow: { shadowColor: "#A99AFF", shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 2 } },
-  selectionAccent: { position: "absolute", top: 0, left: 14, width: 42, height: 2, backgroundColor: "#B2A3FF", borderRadius: 2 },
-  topicCardDisabled: { opacity: 0.45 },
-  topicTopRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 5 },
-  topicEmoji: { fontSize: 23 },
-  checkmark: { width: 20, height: 20, borderRadius: 10, borderWidth: 1, borderColor: colors.textMuted, alignItems: "center", justifyContent: "center" },
-  checkmarkSelected: { backgroundColor: colors.accent, borderColor: colors.accent },
-  checkmarkText: { color: colors.background, fontSize: 12, fontWeight: "900" },
-  topicTitle: { color: colors.text, fontSize: 13, fontWeight: "900", marginBottom: 5 },
-  topicDescription: { color: colors.textMuted, fontSize: 10, lineHeight: 15 },
-  difficultyList: { gap: 9, marginBottom: 16 },
-  difficultyOption: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 15, padding: 15, backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 15 },
-  difficultyOptionSelected: { backgroundColor: colors.accentSurface, borderColor: colors.accent },
-  difficultyCopy: { flex: 1, gap: 4 },
-  difficultyTitle: { color: colors.text, fontSize: 14, fontWeight: "900" },
-  radioOuter: { width: 21, height: 21, borderWidth: 1.5, borderColor: colors.textMuted, borderRadius: 11, alignItems: "center", justifyContent: "center" },
-  radioOuterSelected: { borderColor: colors.accentLight },
-  radioInner: { width: 11, height: 11, borderRadius: 6, backgroundColor: colors.accentLight },
-  errorText: { color: colors.error, fontSize: 12, lineHeight: 18, marginTop: 12 },
-  footerNote: { color: colors.textMuted, fontSize: 10, lineHeight: 16, textAlign: "center", marginTop: 16 },
+  section: { marginTop: 22, marginBottom: 18, gap: 12 },
+  sectionCompact: { marginTop: 16, marginBottom: 12, gap: 10 },
+  counter: { color: colors.accentLight, fontSize: 12, lineHeight: 17, fontWeight: "800", fontVariant: ["tabular-nums"] },
+  topicGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  topicGridCompact: { gap: 8 },
+  topicCard: { flexBasis: "45%", flexGrow: 1, minWidth: 0, gap: 8, padding: 12, borderRadius: 16, borderWidth: 1,
+    backgroundColor: "#1A2033", borderColor: "#343A55" },
+  topicCardCompact: { padding: 10, gap: 6 },
+  topicCardSelected: { backgroundColor: "#1F1D33", borderColor: "#7A6FCC" },
+  topicTopRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between" },
+  art: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  artCompact: { width: 38, height: 38 },
+  artQuiet: { opacity: 0.72 },
+  check: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: "#3B3956" },
+  checkSelected: { borderColor: colors.accent },
+  checkFill: { position: "absolute", top: -1.5, left: -1.5, width: 22, height: 22, borderRadius: 11,
+    alignItems: "center", justifyContent: "center", backgroundColor: colors.accent },
+  topicTitle: { color: colors.text, fontSize: 15, lineHeight: 20, fontWeight: "800" },
+  topicTitleQuiet: { color: colors.textBody },
+  helper: { color: colors.textMuted, fontSize: 12, lineHeight: 18 },
+  helperLimit: { color: "#E6C98F" },
+  errorText: { color: colors.error, fontSize: 12, lineHeight: 18, marginBottom: 12 },
+  savedNotice: { alignItems: "center", marginBottom: 8 },
+  savedNoticeText: { color: "#B8E1D5", fontSize: 12, fontWeight: "800" },
   loading: { paddingVertical: 80, alignItems: "center", gap: 14 },
 });

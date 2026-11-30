@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useBetaAnalytics } from '../state/BetaAnalytics';
 import { colors } from '../theme';
-export default function UsageSharing() {
+/** The surface can be restyled by the page that hosts it (Welcome or Settings). */
+export default function UsageSharing({ style }: { style?: StyleProp<ViewStyle> } = {}) {
   const { analytics, enabled, ready, error } = useBetaAnalytics();
   const [busy, setBusy] = useState(false);
   const [details, setDetails] = useState(false);
-  return <View style={styles.card} testID="usage-sharing">
+  return <View style={[styles.card, style]} testID="usage-sharing">
     <View style={styles.row}>
       <Text style={styles.title}>Βοήθησε να βελτιώσουμε τη ΓΝΩΣΗ</Text>
       <Switch value={enabled} disabled={!ready || busy} accessibilityLabel="Προαιρετική κοινοποίηση στοιχείων χρήσης"
@@ -18,7 +19,7 @@ export default function UsageSharing() {
       onPress={() => setDetails(value => !value)} style={styles.details}>
       <Text style={styles.link}>{details ? "Λιγότερα −" : "Τι κοινοποιείται; +"}</Text>
     </Pressable>
-    {details ? <Text style={styles.note}>Στέλνουμε στη ΓΝΩΣΗ τις οθόνες και τα μαθήματα που ανοίγεις, πού σταματάς και πότε επιστρέφεις, με έναν τυχαίο κωδικό εγκατάστασης. Η επιλογή αλλάζει από την Πρόοδο. Η απενεργοποίηση σταματά τις νέες αποστολές· δεν διαγράφει όσα έχουν ήδη σταλεί.</Text> : null}
+    {details ? <Text style={styles.note}>Στέλνουμε στη ΓΝΩΣΗ τις οθόνες και τα μαθήματα που ανοίγεις, πού σταματάς και πότε επιστρέφεις, με έναν τυχαίο κωδικό εγκατάστασης. Η επιλογή αλλάζει από τις Ρυθμίσεις του προφίλ, στα Δεδομένα και απόρρητο. Η απενεργοποίηση σταματά τις νέες αποστολές· δεν διαγράφει όσα έχουν ήδη σταλεί.</Text> : null}
     {error ? <Text style={styles.error} accessibilityLiveRegion="polite">Η επιλογή δεν αποθηκεύτηκε. Δοκίμασε ξανά.</Text> : null}
   </View>;
 }

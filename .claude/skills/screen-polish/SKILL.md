@@ -72,6 +72,16 @@ The Home and Progress passes (November 2026) worked because each round was small
 - **Measure the budget in the preview.** Read each section's `getBoundingClientRect` at 393x852, 393x720 and 375x667 and write the measured heights into the layout util (`src/utils/profileLayout.ts`). Estimates were 10pt short.
 - **Source-regex tests break on restructures.** Several scripts assert on Profile's source text (`test-profile-fourth-tab`, `test-home-layout`, `test-shared-navigation-metrics`, `test-atlas-card-primitives`, `test-profile-section-header`). Update them to the new structure, keeping what each one protects (callbacks, test IDs, no repeated facts).
 
+## Lessons from the Profile pages
+
+- **Shared page parts beat per-screen restyles.** Activity, Saved, Interests and Settings share `ProfilePageHeader` (round back button, title, one caption line) and its `SectionHeading`. Change the header there, not per screen. `ProfileSectionHeader` stays for game and review screens: check who else imports a shared component before restyling it.
+- **The parent's counts stay on the parent.** Profile's tiles show how many lessons are saved and how many topics are chosen, so the pages say what they are for instead. Home's flame owns the current daily-quiz streak, so Activity shows the record.
+- **A blocked tap should say why.** Interests used to ignore a tap that would leave fewer than three topics. Show the rule in the hint line instead of disabling or doing nothing.
+- **Rows show state, not descriptions.** Settings rows read "Ήχοι ανοιχτοί · κίνηση κλειστή" instead of "Ήχος και κίνηση".
+- **Remote images don't fit small rows.** Lesson photos and labelled diagrams are drawn for wide cards and load remotely; at row size the world artwork reads better, as on Progress's recent lessons.
+- **Seed every store the screen reads.** `preview-shot.cjs --daily 0:6,1:5` seeds daily-quiz results next to `--seed`, and `--label` presses a pressable that has no testID. Without them the daily sections stayed empty in the preview.
+- **Python edits turn `\b` into a backspace.** A regex written through a non-raw Python string loses its word boundary silently and the test then fails or passes for the wrong reason. Use raw strings or the Edit tool for regex lines, and grep for `\b` before committing.
+
 ## Web preview
 
 The app only ships to iOS and Android; the web build is a local preview.

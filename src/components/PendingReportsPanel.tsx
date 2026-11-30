@@ -17,7 +17,7 @@ export default function PendingReportsPanel() {
   </View>;
 }
 const styles = StyleSheet.create({
-  card: { borderWidth: 1, borderColor: colors.border, borderRadius: 18, padding: 18, gap: 12, marginVertical: 16, backgroundColor: colors.surface },
-  title: { color: colors.text, fontSize: 18, lineHeight: 26, fontWeight: "800" },
+  card: { padding: 16, gap: 12, marginVertical: 12, borderRadius: 16, borderWidth: 1, borderColor: "#2F3550", backgroundColor: "rgba(26,32,51,0.72)" },
+  title: { color: colors.text, fontSize: 15, lineHeight: 21, fontWeight: "800" },
   body: { color: colors.textBody, fontSize: 13, lineHeight: 22 },
 });

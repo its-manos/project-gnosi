@@ -79,7 +79,6 @@ const common = {
   "../components/SyncStatus": { __esModule: true, default: "Sync" },
   "../components/AppBackground": { __esModule: true, default: "AppBackground" },
   "../components/PlayerCollection": { __esModule: true, default: "PlayerCollection" },
-  "../components/MetricCard": { __esModule: true, default: "MetricCard" },
   "../components/ProgressTrack": { __esModule: true, default: "ProgressTrack" },
   "../components/HomeMotion": { MotionView: "MotionView", MotionXpCircle: "MotionXpCircle", MotionPressable: "MotionPressable" },
 };
@@ -168,56 +167,8 @@ learning = { ...learning, userId: null };
   assert.equal(profileLayout(700, 1.6).scroll, true, "Accessibility text sizes scroll");
 }
 
-const Stats = load("src/screens/PlayerStatsScreen.tsx", {
-  ...common,
-  "../components/LearningActivityPanel": { __esModule: true, default: "Activity" },
-}).default;
-slots = [];
-const render = () => { cursor = 0; return Stats({ onBack() {} }); };
-tree = render();
-const activity = nodes(tree).find(n => n.type === "Activity");
-assert.ok(activity && activity.props.dashboard === true, "Stats should lead with the compact weekly chart");
-assert.equal(nodes(tree).filter(n => n.type === "SectionHeader" && n.props?.title === "Δραστηριότητα").length, 1,
-  "Statistics should use one shared page header");
-assert.ok(!text(tree).includes("Η δραστηριότητά σου"), "Redundant activity introduction should be removed");
-assert.ok(!nodes(tree).some(n => n.props?.testID === "progress-daily-details"));
-const getStatsScroll = tree => nodes(tree).find(n => n.type === "ScrollView");
-assert.equal(getStatsScroll(tree)?.props.scrollEnabled, false, "Default Statistics overview should not scroll");
-assert.ok(nodes(tree).some(n => n.props?.testID === "stats-fixed-dashboard"));
-screenWidth = 320;
-tree = render();
-assert.equal(getStatsScroll(tree)?.props.scrollEnabled, true,
-  "Narrow screens should use the scrollable statistics layout to avoid clipping");
-screenWidth = 390;
-tree = render();
-assert.equal(getStatsScroll(tree)?.props.scrollEnabled, false, "Normal viewport stays fixed");
-// Content-based overflow must work even on a wide phone, without stretching the gaps.
-nodes(tree).find(n => n.props?.testID === "player-stats-screen").props.onLayout({
-  nativeEvent: { layout: { height: 580 } },
-});
-getStatsScroll(tree).props.onContentSizeChange(390, 720);
-tree = render();
-assert.equal(getStatsScroll(tree)?.props.scrollEnabled, true,
-  "Content taller than the viewport should enable scrolling");
-nodes(tree).find(n => n.props?.testID === "player-stats-screen").props.onLayout({
-  nativeEvent: { layout: { height: 820 } },
-});
-tree = render();
-assert.equal(getStatsScroll(tree)?.props.scrollEnabled, false,
-  "Scrolling should turn off when the content fits again");
-const quizToggle = nodes(tree).find(n => n.type === "MotionPressable" && text(n).includes("Καθημερινά quiz"));
-assert.ok(quizToggle, "Quiz details stay discoverable");
-quizToggle.props.onPress();
-tree = render();
-assert.ok(nodes(tree).some(n => n.props?.testID === "progress-daily-details"));
-assert.ok(text(tree).includes("5 / 7 σωστές απαντήσεις"), "Quiz history remains accessible");
-assert.ok(text(tree).includes("ΜΕΓΑΛΥΤΕΡΟ ΣΕΡΙ"), "Historical streak record remains accessible");
-assert.ok(text(tree).includes("ΑΚΡΙΒΕΙΑ QUIZ"), "Quiz accuracy remains accessible");
-history = [];
-tree = render();
-assert.ok(text(tree).includes("Η πρώτη σου πρόκληση σε περιμένει"));
-assert.ok(text(tree).includes("ΑΚΡΙΒΕΙΑ QUIZ—"), "Fresh history should not invent accuracy");
-console.log("Profile/Statistics fourth-tab tests passed: player identity, class path, achievements, tiles, fit, activity hierarchy, expandable quiz history and empty accuracy.");
+// The Activity page (PlayerStatsScreen) is covered by test-profile-pages.cjs.
+console.log("Profile fourth-tab tests passed: player identity, class path, achievements, tiles and fit.");
 
 // Knowledge detail reads the shared mistakes model.
 let model={pending:[],subjects:[],rows:[],total:0,revised:0,unavailable:0},ready=true;
