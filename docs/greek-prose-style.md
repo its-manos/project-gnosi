@@ -1,6 +1,6 @@
 # Greek prose: recurring editor corrections
 
-This guide collects the corrections a human editor kept making in marked-up copies of AST-07 to AST-11 (November 2026). Each item names a general habit of our drafts, not a one-off typo. Apply it to every piece of learner-facing Greek: prose, titles, captions, the selection-screen introduction, question prompts, options, tiles and feedback.
+This guide collects the corrections a human editor kept making in marked-up copies of AST-07 to AST-14 (November 2026). Each item names a general habit of our drafts, not a one-off typo. Apply it to every piece of learner-facing Greek: prose, titles, captions, the selection-screen introduction, question prompts, options, tiles and feedback.
 
 Who uses it:
 
@@ -125,6 +125,8 @@ An editor's proposed word is a strong signal that the reader stumbled. It is not
 | Editor's proposal | Why not literally | What to do |
 | --- | --- | --- |
 | περιφέρονται → (περιστρέφονται) | Περιφορά is the motion around the Sun; περιστροφή is the spin about a planet's own axis. | Keep «περιφέρονται» and gloss it the first time: «περιφέρονται, δηλαδή κινούνται σε τροχιά, γύρω από τον Ήλιο». |
+| έναν γύρο → (μία περιστροφή), περιφορών → (περιστροφών) | The editor keeps proposing this (again in AST-13 and AST-14). «Γύρος» reads as colloquial, but «περιστροφή» would turn an orbit into a spin. | Use «περιφορά» as the counting noun and define it once against περιστροφή: «Μία πλήρης διαδρομή του σωματιδίου σε αυτή την τροχιά λέγεται περιφορά. Η περιφορά διαφέρει από την περιστροφή, δηλαδή την κίνηση ενός σώματος γύρω από τον δικό του άξονα». Relabel diagrams to match. |
+| ένας νάνος πλανήτης περιφέρεται → (περιστρέφεται) γύρω από τον Ήλιο | In a definition, any verb the reader stumbles on distracts from the criterion being taught. | Use the wording of the IAU definition: «κινείται σε τροχιά γύρω από τον Ήλιο». |
 | στηρίζει την ερμηνεία → (ενισχύει τη θεωρία) | One outcrop supports an interpretation; «θεωρία» overstates it. | Accept the stronger verb, keep the epistemic level: «ενισχύει την ερμηνεία». |
 | νερό που βγαίνει από μια στενή κοιλάδα → (αναβλύζει) | «Αναβλύζει» means water rising from a spring, not water leaving a valley. | Accept the rest of the edit, choose another verb: «όταν το νερό βγαίνει από μια στενή κοιλάδα και απλώνεται σε ξηρό έδαφος». |
 | μπορούν να διαφέρουν → (ενδέχεται να διαφέρουν) | Where the difference is an established fact (the Moon's small core, Mars's different oxygen isotopes), «ενδέχεται» understates it. | State the fact and give an example: «Σε άλλα χαρακτηριστικά η Σελήνη και η Γη διαφέρουν. Για παράδειγμα, η Σελήνη έχει πολύ μικρότερο μεταλλικό πυρήνα». |
@@ -137,6 +139,7 @@ An editor's proposed word is a strong signal that the reader stumbled. It is not
 | εκτίναξε υλικό προς τα πλάγια → (προς την ίδια κατεύθυνση) | The sources we opened do not say which direction the ejected material took. | Drop the unsupported direction and give a reference point: «στο διάστημα γύρω από τη Γη». |
 | για να μάθουμε → (γνωρίσουμε) τι υπάρχει βαθύτερα | «Γνωρίζω» does not mean "find out"; «βαθύτερα» lacked a reference point. | «Για να προσδιορίσουμε τι υπάρχει κάτω από τα νέφη». |
 | απορροφά λιγότερη → (μικρότερο ποσοστό) ηλιακής ενέργειας ανά τετραγωνικό μέτρο | The argument depends on the absolute amount per square metre; the percentage is a separate quantity. | Keep the absolute amount and name both quantities where they first appear, so the reader sees the difference. |
+| μέτρησε πόση τέτοια σκόνη → (το ποσοστό της σκόνης αυτής που) φτάνει | Cassini measured a rate (mass of dust arriving per unit time), not a share of anything. | Name the quantity: «μέτρησε τον ρυθμό με τον οποίο φτάνει αυτή η σκόνη…, δηλαδή πόση μάζα σκόνης φτάνει σε ορισμένο χρόνο». |
 
 ## Self-check before handing over
 
