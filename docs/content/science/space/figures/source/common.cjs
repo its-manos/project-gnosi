@@ -1,0 +1,7 @@
+// Original ΓΝΩΣΗ diagrams for AST-26 and AST-27. Run from the repo root: node docs/content/science/space/figures/source/fig26a.cjs (and fig26b, fig27).
+const C={bg:'#17243a',cream:'#fff0be',salmon:'#ffb6a7',blue:'#9fd9ff',text:'#e5edf7',axis:'#b8c9de',grid:'#67778c',teal:'#a6e3e1',gold:'#ffd98a',dim:'#5b6c85',panel:'#22324d'};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const T=(x,y,s,{size=26,weight='normal',fill=C.text,anchor='start',extra=''}={})=>`<text x="${x}" y="${y}" font-family="DejaVu Sans" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}" ${extra}>${esc(s)}</text>`;
+const svg=(w,h,body)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs>${Object.entries(C).map(([k,v])=>`<marker id="ah-${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${v}"/></marker>`).join('')}</defs><rect width="${w}" height="${h}" fill="${C.bg}"/>${body}</svg>`;
+async function out(name,s){const path=require('path');const sharp=require(path.resolve(__dirname,'../../../../../../node_modules/sharp'));const fs=require('fs');const dir=path.resolve(__dirname,'..');fs.writeFileSync(`${dir}/${name}.svg`,s);await sharp(Buffer.from(s)).png().toFile(`${dir}/${name}.png`);await sharp(Buffer.from(s)).webp({quality:90}).toFile(`${dir}/${name}.webp`);console.log(name, fs.statSync(`${dir}/${name}.webp`).size);}
+module.exports={C,T,svg,out,esc};
