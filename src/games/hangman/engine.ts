@@ -1,15 +1,9 @@
 import { hangmanWords, type HangmanWord } from "./words";
 
 export const GREEK_ALPHABET = "ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ";
-// The phone's Greek keyboard (QWERTY positions) on a 10-slot grid, so every letter sits where
-// the thumb expects it. The ";" slot stays empty, and ς is kept as a key that guesses Σ.
-// `indent` is the empty space, in key slots, before a row's first key.
-export const GREEK_KEYBOARD_COLUMNS = 10;
-export const GREEK_KEYBOARD_ROWS = [
-  { keys: "ςΕΡΤΥΘΙΟΠ", indent: 1 },
-  { keys: "ΑΣΔΦΓΗΞΚΛ", indent: 0.5 },
-  { keys: "ΖΧΨΩΒΝΜ", indent: 1.5 },
-] as const;
+// Standard Greek keyboard (QWERTY positions) without ";" and the final ς,
+// which the game treats as Σ. Together the rows hold every GREEK_ALPHABET letter once.
+export const GREEK_KEYBOARD_ROWS = ["ΕΡΤΥΘΙΟΠ", "ΑΣΔΦΓΗΞΚΛ", "ΖΧΨΩΒΝΜ"] as const;
 export const MAX_MISTAKES = 6;
 export type HangmanGame = {
   word: HangmanWord;

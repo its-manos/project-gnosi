@@ -85,21 +85,18 @@ function reset() { hooks.length = 0; effects.length = 0; }
 const realRandom = Math.random; Math.random = () => 0.5;
 render();
 assert.equal(cues.at(-1), "question-open");
-assert.equal(nodes(tree).filter(n => n.type === "Pressable").length, 25, "24 letters plus ς");
+assert.equal(nodes(tree).filter(n => n.type === "Pressable").length, 24);
 assert.ok(nodes(tree).filter(n => n.type === "Pressable").every(n => n.props.style[0].minHeight >= 44 && n.props.style[0].flex === 1));
-// Greek phone keyboard (QWERTY positions): ς plus every letter exactly once, on a 10-slot grid.
+// Greek keyboard layout (QWERTY positions), one row per keyboard row, every letter exactly once.
 const keyRows = [0, 1, 2].map(i => nodes(find(`hangman-key-row-${i}`)).filter(n => n.type === "Pressable").map(n => n.props.testID.slice(-1)).join(""));
-assert.deepEqual(keyRows, ["ςΕΡΤΥΘΙΟΠ", "ΑΣΔΦΓΗΞΚΛ", "ΖΧΨΩΒΝΜ"]);
-assert.equal([...keyRows.join("").replace("ς", "")].sort().join(""), engine.GREEK_ALPHABET);
+assert.deepEqual(keyRows, ["ΕΡΤΥΘΙΟΠ", "ΑΣΔΦΓΗΞΚΛ", "ΖΧΨΩΒΝΜ"]);
+assert.equal([...keyRows.join("")].sort().join(""), engine.GREEK_ALPHABET);
 assert.ok(!find("hangman-key-row-3"));
-// Every row fills the same 10 key slots, so keys keep one width and the phone keyboard's stagger.
-const slotsBefore = row => { let s = 0; for (const n of row) { if (n.type === "Pressable") break; s += n.props.style.flex; } return s; };
-const rowNodes = i => find(`hangman-key-row-${i}`).props.children.flat().filter(Boolean);
+// Shorter rows are padded to the widest row's 9 key slots so keys keep one width on any phone.
 for (const i of [0, 1, 2]) {
-  assert.equal(rowNodes(i).reduce((sum, n) => sum + (n.type === "Pressable" ? n.props.style[0].flex : n.props.style.flex), 0), 10);
+  const row = find(`hangman-key-row-${i}`).props.children.flat().filter(Boolean);
+  assert.equal(row.reduce((sum, n) => sum + (n.type === "Pressable" ? n.props.style[0].flex : n.props.style.flex), 0), 9);
 }
-assert.deepEqual([0, 1, 2].map(i => slotsBefore(rowNodes(i))), [1, 0.5, 1.5], "Ε sits above Σ/Δ and Ζ under Σ, as on the phone");
-assert.match(key("ς").props.accessibilityLabel, /τελικό σίγμα/);
 assert.equal(find("hangman-status").props.accessibilityLiveRegion, "polite");
 assert.ok(!find("hangman-result"));
 const scroll = find("hangman-scroll");
@@ -113,10 +110,6 @@ assert.equal(cues.length, 2, "only one feedback sound for the accepted tap");
 render();
 assert.equal(key("Α").props.disabled, true);
 assert.equal(key("Α").props.accessibilityState.disabled, true);
-key("ς").props.onPress(); render();
-assert.ok(hooks[0].guesses.includes("Σ") && !hooks[0].guesses.includes("ς"), "ς guesses Σ");
-assert.equal(key("ς").props.disabled, true, "ς and Σ are used together");
-assert.equal(key("Σ").props.disabled, true);
 const word = engine.normalizeGreek(hooks[0].word.word);
 for (const letter of new Set(word)) {
   if (!hooks[0].guesses.includes(letter)) key(letter).props.onPress();
