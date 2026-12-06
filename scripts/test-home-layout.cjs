@@ -177,7 +177,7 @@ const home = compile("src/screens/HomeScreen.tsx", {
   "../components/HomeAtlasBackground": { __esModule: true, default: "HomeAtlasBackground" },
   "../components/HomeLessonBackdrop": { __esModule: true, default: "HomeLessonBackdrop" },
   "../components/HomeStreakBadge": { __esModule: true, default: HomeStreakBadge },
-  "../components/HomeClockText": { HomeGreeting: "HomeGreeting", NextDailyCountdown: "NextDailyCountdown" },
+  "../components/HomeClockText": { HomeGreeting: "HomeGreeting" },
   "../components/MiniGameIcons": { __esModule: true, default: "MiniGameIcon" },
   "../components/QuizCardIcons": { DailyQuizMark: "DailyQuizMark", QuickQuizMark: "QuickQuizMark" },
   "../components/HomeMotion": {
@@ -337,8 +337,6 @@ const filledSegments = () => nodes(tree).filter(node => node.props?.testID === "
 const emptySegments = () => nodes(tree).filter(node => node.props?.testID === "home-daily-segment-empty").length;
 assert.equal(filledSegments(), 7, "completed daily quiz fills every segment");
 assert.equal(emptySegments(), 0);
-assert.ok(textById("home-daily-next"), "a finished daily quiz counts down to the next one");
-assert.equal(textById("home-daily-answered"), undefined, "the finished quiz shows its countdown instead of a count");
 assert.ok(textById("home-daily-done"), "a finished daily quiz shows a check in the corner");
 assert.equal(textById("home-daily-reward"), undefined, "no reward is advertised once the quiz is done");
 assert.equal(textById("home-daily-quiz").props.accessibilityLabel.includes("7 από 7"), true);
@@ -519,17 +517,21 @@ for (const title of ["Κρεμάλα", "Με φίλους"]) {
 assert.notEqual(mergedStyle(textById("home-pvp").props.style).borderColor,
   mergedStyle(textById("home-hangman").props.style).borderColor, "the friends tile has its own border colour");
 assert.ok(nodes(tree).some(node => node.props?.children === "Καθημερινό Κουίζ"), "Home uses Greek for the daily quiz");
-assert.equal(textById("home-quick-topics", home({ ...props, quickQuizTopics: ["Ιστορία", "Επιστήμη", "Φύση", "Τεχνολογία"] })).props.children,
-  "Ιστορία και 3 ακόμη", "Quick Quiz names its first interest and counts the rest in words, not as a +N that reads like XP");
-assert.equal(textById("home-quick-topics", home({ ...props, quickQuizTopics: ["Ιστορία"] })).props.children, "Ιστορία");
-assert.equal(textById("home-quick-topics").props.children, "Από όλα τα θέματα", "no interests yet means every topic");
+// Below the Continue card, cards show only their titles: no small description lines.
+for (const id of ["home-daily-answered", "home-daily-next", "home-quick-topics"]) {
+  assert.equal(textById(id), undefined, id + " is gone: cards below Continue carry no description line");
+}
+for (const description of ["Βρες τη λέξη", "Ιδιωτικό κουίζ"]) {
+  assert.ok(!nodes(tree).some(node => node.props?.children === description), description + " is not shown on Home");
+}
+assert.match(textById("home-quick-quiz", home({ ...props, quickQuizTopics: ["Ιστορία", "Επιστήμη"] })).props.accessibilityLabel,
+  /Με έμφαση σε: Ιστορία, Επιστήμη/, "screen readers still hear the Quick Quiz topics");
 // The counter is the number of submitted answers, not the current index,
 // correct answers, or a streak. It is scoped to today's Athens daily record.
 daily = { ready: true, doc: { days: { "2026-11-03": {
   record: { completed: false, started: true, currentIndex: 2, answers: { "0": 2, "1": 0, "2": 1 } },
 } } } };
 tree = home(props);
-assert.equal(textById("home-daily-answered").props.children, "Συνέχισε · 3/7");
 assert.equal(textById("home-daily-reward").props.children, "έως +65 XP",
   "the corner shows the most XP the daily quiz can still award, not a second progress count");
 assert.equal(filledSegments(), 3, "one segment fills for each answer submitted today");
@@ -540,13 +542,9 @@ daily = { ready: true, doc: { days: { "2026-11-02": {
 } } } };
 tree = home(props);
 assert.equal(filledSegments(), 0, "yesterday’s progress does not fill today’s segments");
-assert.equal(textById("home-daily-answered").props.children, "Κράτα το σερί σου",
-  "yesterday's completed quiz does not count towards today's progress; a live streak is nudged to continue");
 daily = { ready: false, doc: { days: {} } };
 tree = home(props);
 assert.equal(filledSegments(), 0, "loading state must not claim completed segments");
-assert.equal(textById("home-daily-answered").props.children, "Φόρτωση…",
-  "unknown loading progress must not appear as zero");
 assert.match(textById("home-daily-quiz").props.accessibilityLabel, /φόρτωση προόδου/);
 daily = { ready: true, doc: { days: { "2026-11-03": {
   record: { completed: true, started: true, currentIndex: 6, answers: completeDailyAnswers },
@@ -1361,10 +1359,6 @@ assert.equal(greeting.homeGreeting(9, 5), "Καλημέρα, Εξερευνητ�
 assert.equal(greeting.homeGreeting(19, 1), "Καλησπέρα, Αρχάριε");
 assert.equal(greeting.homeGreeting(2, 15), "Καλησπέρα, Σοφέ", "late night still greets with Καλησπέρα");
 assert.equal(greeting.homeGreeting(11, null), "Καλημέρα", "no title before the profile loads");
-assert.equal(greeting.nextDailyLabel(19, 0), "Νέο κουίζ σε 5 ώρες");
-assert.equal(greeting.nextDailyLabel(23, 0), "Νέο κουίζ σε 1 ώρα");
-assert.equal(greeting.nextDailyLabel(23, 35), "Νέο κουίζ σε 25 λεπτά");
-assert.equal(greeting.nextDailyLabel(23, 59), "Νέο κουίζ σε 1 λεπτό");
 const athens = greeting.athensTime(new Date("2026-07-01T09:30:00Z"));
 assert.equal(athens.hour + ":" + athens.minute, "12:30", "summer time in Athens is UTC+3");
 profile = { ready: true, profile: { level: 3, earned: 150, required: 600 } };
