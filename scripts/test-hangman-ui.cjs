@@ -86,7 +86,17 @@ const realRandom = Math.random; Math.random = () => 0.5;
 render();
 assert.equal(cues.at(-1), "question-open");
 assert.equal(nodes(tree).filter(n => n.type === "Pressable").length, 24);
-assert.ok(nodes(tree).filter(n => n.type === "Pressable").every(n => n.props.style[0].minHeight >= 44 && n.props.style[0].minWidth >= 44));
+assert.ok(nodes(tree).filter(n => n.type === "Pressable").every(n => n.props.style[0].minHeight >= 44 && n.props.style[0].flex === 1));
+// Greek keyboard layout (QWERTY positions), one row per keyboard row, every letter exactly once.
+const keyRows = [0, 1, 2].map(i => nodes(find(`hangman-key-row-${i}`)).filter(n => n.type === "Pressable").map(n => n.props.testID.slice(-1)).join(""));
+assert.deepEqual(keyRows, ["ΕΡΤΥΘΙΟΠ", "ΑΣΔΦΓΗΞΚΛ", "ΖΧΨΩΒΝΜ"]);
+assert.equal([...keyRows.join("")].sort().join(""), engine.GREEK_ALPHABET);
+assert.ok(!find("hangman-key-row-3"));
+// Shorter rows are padded to the widest row's 9 key slots so keys keep one width on any phone.
+for (const i of [0, 1, 2]) {
+  const row = find(`hangman-key-row-${i}`).props.children.flat().filter(Boolean);
+  assert.equal(row.reduce((sum, n) => sum + (n.type === "Pressable" ? n.props.style[0].flex : n.props.style.flex), 0), 9);
+}
 assert.equal(find("hangman-status").props.accessibilityLiveRegion, "polite");
 assert.ok(!find("hangman-result"));
 const scroll = find("hangman-scroll");
