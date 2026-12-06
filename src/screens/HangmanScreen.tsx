@@ -10,7 +10,7 @@ import AtlasContinueCard, { atlasContinueStyles } from "../components/AtlasConti
 import HangmanFigure from "../components/HangmanFigure";
 import HangmanFeedbackMotion from "../components/HangmanFeedbackMotion";
 import { MotionPressable, MotionView } from "../components/HomeMotion";
-import { GREEK_ALPHABET, MAX_MISTAKES, guessHangman, hangmanMistakes, hangmanStatus, nextHangman, normalizeGreek, startHangman } from "../games/hangman/engine";
+import { GREEK_KEYBOARD_ROWS, MAX_MISTAKES, guessHangman, hangmanMistakes, hangmanStatus, nextHangman, normalizeGreek, startHangman } from "../games/hangman/engine";
 import { requestPracticeCue } from "../play/soundStatus";
 import { colors } from "../theme";
 
@@ -103,21 +103,34 @@ export default function HangmanScreen({ onHome }: { onHome: () => void }) {
           <Text accessible={false} style={styles.nextArrow}>→</Text>
         </AtlasContinueCard>
       </MotionView> : <View testID="hangman-keyboard" style={styles.keyboard}>
-        {[...GREEK_ALPHABET].map(letter => {
-          const used = game.guesses.includes(letter);
-          const correct = used && word.includes(letter);
-          return <MotionPressable key={letter} testID={`hangman-key-${letter}`} disabled={used}
-            onPress={() => guess(letter)} accessibilityRole="button" accessibilityState={{ disabled: used }}
-            accessibilityLabel={`${letter}${used ? correct ? ", υπάρχει στη λέξη" : ", δεν υπάρχει στη λέξη" : ""}`}
-            style={[styles.key, used && (correct ? styles.keyCorrect : styles.keyWrong)]}>
-            <Text style={[styles.keyText, used && (correct ? styles.successText : styles.usedText)]}>{letter}</Text>
-          </MotionPressable>;
+        {GREEK_KEYBOARD_ROWS.map((row, rowIndex) => {
+          // Shorter rows are centred with spacers worth half a key slot per missing key on each side,
+          // so every key keeps the width of a key in the widest row.
+          const inset = (KEYBOARD_COLUMNS - row.length) / 2;
+          const spacer = inset > 0 && <View accessible={false} style={{ flex: inset, marginHorizontal: KEY_MARGIN * inset }} />;
+          return <View key={row} testID={`hangman-key-row-${rowIndex}`} style={styles.keyRow}>
+            {spacer}
+            {[...row].map(letter => {
+              const used = game.guesses.includes(letter);
+              const correct = used && word.includes(letter);
+              return <MotionPressable key={letter} testID={`hangman-key-${letter}`} disabled={used}
+                onPress={() => guess(letter)} accessibilityRole="button" accessibilityState={{ disabled: used }}
+                accessibilityLabel={`${letter}${used ? correct ? ", υπάρχει στη λέξη" : ", δεν υπάρχει στη λέξη" : ""}`}
+                style={[styles.key, used && (correct ? styles.keyCorrect : styles.keyWrong)]}>
+                <Text style={[styles.keyText, used && (correct ? styles.successText : styles.usedText)]}>{letter}</Text>
+              </MotionPressable>;
+            })}
+            {spacer}
+          </View>;
         })}
       </View>}
       <Text style={styles.footer}>{finished ? "Παίζεις για τη χαρά της γνώσης." : "Βρες τη λέξη πριν κάνεις 6 λάθη. Τόνοι και διαλυτικά δεν μετράνε."}</Text>
     </ScrollView>
   </View>;
 }
+
+const KEYBOARD_COLUMNS = Math.max(...GREEK_KEYBOARD_ROWS.map(row => row.length));
+const KEY_MARGIN = 2.5;
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
@@ -142,8 +155,9 @@ const styles = StyleSheet.create({
   letter: { color: colors.text, fontSize: 19, lineHeight: 27, fontWeight: "800" },
   missedLetter: { color: colors.error },
   status: { color: colors.textMuted, fontSize: 13, lineHeight: 19, textAlign: "center", fontWeight: "700" },
-  keyboard: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 6 },
-  key: { width: "14%", minWidth: 44, minHeight: 46, paddingVertical: 7, borderRadius: 11, backgroundColor: "#242B42", borderWidth: 1, borderColor: "#55516C", alignItems: "center", justifyContent: "center" },
+  keyboard: { gap: 7 },
+  keyRow: { flexDirection: "row" },
+  key: { flex: 1, marginHorizontal: KEY_MARGIN, minHeight: 48, paddingVertical: 7, borderRadius: 9, backgroundColor: "#242B42", borderWidth: 1, borderColor: "#55516C", alignItems: "center", justifyContent: "center" },
   keyText: { color: colors.text, fontSize: 19, lineHeight: 28, fontWeight: "800" },
   keyCorrect: { backgroundColor: colors.successSurface, borderColor: "#397363" },
   keyWrong: { backgroundColor: "#161C2C", borderColor: "#33374B" },
