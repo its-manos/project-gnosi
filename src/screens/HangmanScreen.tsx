@@ -1,7 +1,7 @@
 import { emitPlayFeedback } from "../play/events";
 import GameXpStatus from "../components/GameXpStatus";
 import { useLearningSession } from "../state/LearningSession";
-import { useEffect, useRef, useState, type ComponentRef } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ComponentRef } from "react";
 import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ProfileSectionHeader, { profileSectionLayout } from "../components/ProfileSectionHeader";
@@ -10,8 +10,9 @@ import AtlasContinueCard, { atlasContinueStyles } from "../components/AtlasConti
 import HangmanFigure from "../components/HangmanFigure";
 import HangmanFeedbackMotion from "../components/HangmanFeedbackMotion";
 import { MotionPressable, MotionView } from "../components/HomeMotion";
-import { GREEK_KEYBOARD_ROWS, MAX_MISTAKES, guessHangman, hangmanMistakes, hangmanStatus, nextHangman, normalizeGreek, startHangman } from "../games/hangman/engine";
+import { HANGMAN_KEYBOARD_ROWS, MAX_MISTAKES, type HangmanKeyboardLayout, guessHangman, hangmanMistakes, hangmanStatus, nextHangman, normalizeGreek, startHangman } from "../games/hangman/engine";
 import { requestPracticeCue } from "../play/soundStatus";
+import { hangmanKeyboardLayout } from "../state/HangmanKeyboardLayout";
 import { colors } from "../theme";
 
 // Rounds remain casual; only distinct daily win receipts enter learning sync.
@@ -29,6 +30,9 @@ export default function HangmanScreen({ onHome }: { onHome: () => void }) {
   const mistakes = hangmanMistakes(game);
   const status = hangmanStatus(game);
   const finished = status !== "playing";
+  const layout = useSyncExternalStore(hangmanKeyboardLayout.subscribe, hangmanKeyboardLayout.getSnapshot, hangmanKeyboardLayout.getSnapshot);
+  const keyRows = HANGMAN_KEYBOARD_ROWS[layout];
+  const columns = Math.max(...keyRows.map(row => row.length));
 
   useEffect(() => {
     requestPracticeCue("question-open");
@@ -102,11 +106,23 @@ export default function HangmanScreen({ onHome }: { onHome: () => void }) {
           <Text style={atlasContinueStyles.title}>Επόμενη λέξη</Text>
           <Text accessible={false} style={styles.nextArrow}>→</Text>
         </AtlasContinueCard>
-      </MotionView> : <View testID="hangman-keyboard" style={styles.keyboard}>
-        {GREEK_KEYBOARD_ROWS.map((row, rowIndex) => {
+      </MotionView> : <View style={styles.keyboardArea}>
+        <View testID="hangman-layout-switch" accessibilityRole="radiogroup" accessibilityLabel="Διάταξη πληκτρολογίου" style={styles.layoutSwitch}>
+          {LAYOUT_OPTIONS.map(option => {
+            const selected = option.id === layout;
+            return <MotionPressable key={option.id} testID={`hangman-layout-${option.id}`} pressScale={0.96}
+              onPress={() => hangmanKeyboardLayout.set(option.id)} hitSlop={{ top: 8, bottom: 8 }}
+              accessibilityRole="radio" accessibilityState={{ selected, checked: selected }} accessibilityLabel={option.spoken}
+              style={[styles.layoutOption, selected && styles.layoutOptionSelected]}>
+              <Text style={[styles.layoutText, selected && styles.layoutTextSelected]}>{option.label}</Text>
+            </MotionPressable>;
+          })}
+        </View>
+        <View testID="hangman-keyboard" style={styles.keyboard}>
+        {keyRows.map((row, rowIndex) => {
           // Shorter rows are centred with spacers worth half a key slot per missing key on each side,
           // so every key keeps the width of a key in the widest row.
-          const inset = (KEYBOARD_COLUMNS - row.length) / 2;
+          const inset = (columns - row.length) / 2;
           const spacer = inset > 0 && <View accessible={false} style={{ flex: inset, marginHorizontal: KEY_MARGIN * inset }} />;
           return <View key={row} testID={`hangman-key-row-${rowIndex}`} style={styles.keyRow}>
             {spacer}
@@ -123,13 +139,17 @@ export default function HangmanScreen({ onHome }: { onHome: () => void }) {
             {spacer}
           </View>;
         })}
+        </View>
       </View>}
       <Text style={styles.footer}>{finished ? "Παίζεις για τη χαρά της γνώσης." : "Βρες τη λέξη πριν κάνεις 6 λάθη. Τόνοι και διαλυτικά δεν μετράνε."}</Text>
     </ScrollView>
   </View>;
 }
 
-const KEYBOARD_COLUMNS = Math.max(...GREEK_KEYBOARD_ROWS.map(row => row.length));
+const LAYOUT_OPTIONS: { id: HangmanKeyboardLayout; label: string; spoken: string }[] = [
+  { id: "qwerty", label: "QWERTY", spoken: "Πληκτρολόγιο QWERTY" },
+  { id: "alphabet", label: "ΑΒΓ", spoken: "Αλφαβητική σειρά" },
+];
 const KEY_MARGIN = 2.5;
 
 const styles = StyleSheet.create({
@@ -155,6 +175,12 @@ const styles = StyleSheet.create({
   letter: { color: colors.text, fontSize: 19, lineHeight: 27, fontWeight: "800" },
   missedLetter: { color: colors.error },
   status: { color: colors.textMuted, fontSize: 13, lineHeight: 19, textAlign: "center", fontWeight: "700" },
+  keyboardArea: { gap: 9 },
+  layoutSwitch: { flexDirection: "row", alignSelf: "center", padding: 3, gap: 3, borderRadius: 12, backgroundColor: "#141B2B", borderWidth: 1, borderColor: "#3A3B53" },
+  layoutOption: { minWidth: 76, minHeight: 30, paddingHorizontal: 12, borderRadius: 9, borderWidth: 1, borderColor: "transparent", alignItems: "center", justifyContent: "center" },
+  layoutOptionSelected: { backgroundColor: "#302B4A", borderColor: "#9683CA" },
+  layoutText: { color: colors.textMuted, fontSize: 12, lineHeight: 16, letterSpacing: 0.5, fontWeight: "800" },
+  layoutTextSelected: { color: colors.text },
   keyboard: { gap: 7 },
   keyRow: { flexDirection: "row" },
   key: { flex: 1, marginHorizontal: KEY_MARGIN, minHeight: 48, paddingVertical: 7, borderRadius: 9, backgroundColor: "#242B42", borderWidth: 1, borderColor: "#55516C", alignItems: "center", justifyContent: "center" },

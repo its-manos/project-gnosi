@@ -4,6 +4,13 @@ export const GREEK_ALPHABET = "ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ"
 // Standard Greek keyboard (QWERTY positions) without ";" and the final ς,
 // which the game treats as Σ. Together the rows hold every GREEK_ALPHABET letter once.
 export const GREEK_KEYBOARD_ROWS = ["ΕΡΤΥΘΙΟΠ", "ΑΣΔΦΓΗΞΚΛ", "ΖΧΨΩΒΝΜ"] as const;
+// Alphabetical order in three equal rows of eight.
+export const GREEK_ALPHABET_ROWS = ["ΑΒΓΔΕΖΗΘ", "ΙΚΛΜΝΞΟΠ", "ΡΣΤΥΦΧΨΩ"] as const;
+export type HangmanKeyboardLayout = "qwerty" | "alphabet";
+export const HANGMAN_KEYBOARD_ROWS: Record<HangmanKeyboardLayout, readonly string[]> = {
+  qwerty: GREEK_KEYBOARD_ROWS,
+  alphabet: GREEK_ALPHABET_ROWS,
+};
 export const MAX_MISTAKES = 6;
 export type HangmanGame = {
   word: HangmanWord;
