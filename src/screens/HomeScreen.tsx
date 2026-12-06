@@ -16,13 +16,13 @@ import { getCategoryWorldIcon } from "../components/worldIcons/categoryIconMap";
 import { dailyHistory } from "../utils/dailySyncDocument";
 import { calculateDailyChallengeProgress } from "../utils/progressStats";
 import { colors } from "../theme";
-import { MotionBarFill, MotionCounter, MotionPressable, MotionShimmer, MotionView } from "../components/HomeMotion";
+import { MotionBarFill, MotionPressable, MotionShimmer, MotionView } from "../components/HomeMotion";
 import HomeAtlasBackground from "../components/HomeAtlasBackground";
 import HomeLessonBackdrop from "../components/HomeLessonBackdrop";
 import HomeStreakBadge from "../components/HomeStreakBadge";
 import MiniGameIcon from "../components/MiniGameIcons";
 import { DailyQuizMark, QuickQuizMark } from "../components/QuizCardIcons";
-import { HomeGreeting, NextDailyCountdown } from "../components/HomeClockText";
+import { HomeGreeting } from "../components/HomeClockText";
 
 type Props = {
   categories: Category[];
@@ -51,12 +51,6 @@ type Props = {
 
 // Most XP a daily quiz can award: every answer correct, completion and perfect bonus.
 const DAILY_MAX_XP = DAILY_CHALLENGE_SIZE * REWARD_RULES.dailyCorrect + REWARD_RULES.daily + REWARD_RULES.perfectDaily;
-
-/** "Πολιτισμός και 4 ακόμη": the first topic, then how many more. A bare
- * "+4" read like XP next to the cards' XP labels. */
-function topicSummary(topics: readonly string[]) {
-  return topics.length > 1 ? topics[0] + " και " + (topics.length - 1) + " ακόμη" : topics[0] ?? "";
-}
 
 function readingTimeLabel(minutes: number) {
   return minutes === 1 ? "1 λεπτό ανάγνωσης" : minutes + " λεπτά ανάγνωσης";
@@ -112,9 +106,6 @@ export default function HomeScreen({
   const dailyAnsweredCount = todayRecord ? Object.keys(todayRecord.answers).length : 0;
   const dailySegments = Array.from({ length: DAILY_CHALLENGE_SIZE }, (_, index) =>
     daily.ready && index < dailyAnsweredCount);
-  const dailyProgress = daily.ready
-    ? String(dailyAnsweredCount) + "/" + String(DAILY_CHALLENGE_SIZE)
-    : "—/" + String(DAILY_CHALLENGE_SIZE);
   const fraction = profileReady ? Math.max(0, Math.min(1, profile.earned / Math.max(1, profile.required))) : 0;
   const nextLevelXP = profileReady ? Math.max(0, profile.required - profile.earned) : null;
   const hero = inProgressLesson ?? (progressLoaded ? featuredLesson : null);
@@ -256,12 +247,6 @@ export default function HomeScreen({
           </View>
           <View style={[styles.actionLabels, tight && styles.tightActionLabels]}>
             <Text style={styles.actionTitle}>Καθημερινό Κουίζ</Text>
-            {daily.ready && todayCompleted
-              ? <NextDailyCountdown testID="home-daily-next" style={styles.actionMeta} numberOfLines={1} />
-              : <MotionCounter progressKey={today + "-" + dailyProgress} testID="home-daily-answered" style={styles.actionMeta}
-                numberOfLines={1}>{!daily.ready ? "Φόρτωση…"
-                  : dailyAnsweredCount > 0 ? "Συνέχισε · " + dailyProgress
-                  : quizStreak > 0 ? "Κράτα το σερί σου" : "Ξεκίνα σερί σήμερα"}</MotionCounter>}
           </View>
           <View style={styles.dailySegments} pointerEvents="none" accessible={false}>
             {dailySegments.map((filled, index) => <View key={index}
@@ -282,9 +267,6 @@ export default function HomeScreen({
           </View>
           <View style={[styles.actionLabels, tight && styles.tightActionLabels]}>
             <Text style={styles.actionTitle}>Γρήγορο Κουίζ</Text>
-            <Text testID="home-quick-topics" style={styles.actionMeta} numberOfLines={1}>
-              {quickQuizInProgress ? "Συνέχισε τον γύρο" : quickQuizTopics?.length ? topicSummary(quickQuizTopics) : "Από όλα τα θέματα"}
-            </Text>
           </View>
           {/* Same segment bar as the daily card, so both cards share one rhythm. */}
           <View style={styles.dailySegments} pointerEvents="none" accessible={false}>
@@ -359,7 +341,6 @@ export default function HomeScreen({
             <MiniGameIcon game="hangman" />
             <View style={styles.hangmanCopy}>
               <Text style={styles.hangmanTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>Κρεμάλα</Text>
-              <Text style={styles.hangmanMeta} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>Βρες τη λέξη</Text>
             </View>
           </MotionPressable>
           <MotionPressable testID="home-pvp" style={[styles.hangmanCard, styles.miniGameTile, styles.friendsCard, fitDashboard && styles.fittedHangman]}
@@ -367,7 +348,6 @@ export default function HomeScreen({
             <MiniGameIcon game="friends" />
             <View style={styles.hangmanCopy}>
               <Text style={styles.hangmanTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>Με φίλους</Text>
-              <Text style={styles.hangmanMeta} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>Ιδιωτικό κουίζ</Text>
             </View>
           </MotionPressable>
         </View>
@@ -462,7 +442,6 @@ const styles = StyleSheet.create({
   quickQuizCue: { flexShrink: 1, marginLeft: 8, color: "#6CE0B6", fontSize: 12, lineHeight: 26, fontWeight: "800" },
   dailyReward: { flexShrink: 1, color: colors.accentLight, fontSize: 12, lineHeight: 26, fontWeight: "800" },
   actionTitle: { color: colors.text, fontSize: 14, lineHeight: 19, fontWeight: "800" },
-  actionMeta: { color: colors.textMuted, fontSize: 11, lineHeight: 15 },
   worlds: { gap: 4, paddingTop: 0 },
   sectionRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   sectionRule: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: "rgba(177,165,255,0.32)" },
@@ -489,6 +468,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14, paddingVertical: 10, overflow: "hidden" },
   hangmanCopy: { flex: 1, minWidth: 0, gap: 2 },
   hangmanTitle: { color: colors.text, fontSize: 15, lineHeight: 21, fontWeight: "800" },
-  hangmanMeta: { color: colors.textMuted, fontSize: 11, lineHeight: 16 },
   pressed: { opacity: 0.76 },
 });

@@ -21,11 +21,3 @@ export function homeGreeting(hour: number, level: number | null): string {
   const salutation = hour >= 4 && hour < 12 ? "Καλημέρα" : "Καλησπέρα";
   return level === null ? salutation : salutation + ", " + titleVocative(level);
 }
-
-/** Time left until the next daily quiz, which starts at Athens midnight. */
-export function nextDailyLabel(hour: number, minute: number): string {
-  const minutesLeft = Math.max(1, 24 * 60 - (hour * 60 + minute));
-  if (minutesLeft < 60) return "Νέο κουίζ σε " + minutesLeft + (minutesLeft === 1 ? " λεπτό" : " λεπτά");
-  const hoursLeft = Math.round(minutesLeft / 60);
-  return "Νέο κουίζ σε " + hoursLeft + (hoursLeft === 1 ? " ώρα" : " ώρες");
-}
