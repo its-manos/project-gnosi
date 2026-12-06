@@ -86,12 +86,11 @@ export default function ProfileScreen({ onStats, onAccount, onInterests, onGuide
     </MotionView>
     {gap}
     <MotionView entranceDelay={60} testID="profile-identity" style={styles.hero}>
-      <MotionSettle delay={140}>
-        <View pointerEvents="box-none">
-          <PlayerCollection mode="character" trophies={profile.trophies} ready={profileReady && avatar.ready}
-            level={profile.level} characterSize={dense ? 96 : roomy ? 140 : 116}
-            variant={avatar.variant} onChooseVariant={avatar.choose} saving={avatar.saving} error={avatar.error} />
-        </View>
+      {/* box-none: the portrait is the button that opens the character picker. */}
+      <MotionSettle delay={140} pointerEvents="box-none">
+        <PlayerCollection mode="character" trophies={profile.trophies} ready={profileReady && avatar.ready}
+          level={profile.level} characterSize={dense ? 96 : roomy ? 140 : 116}
+          variant={avatar.variant} onChooseVariant={avatar.choose} saving={avatar.saving} error={avatar.error} />
       </MotionSettle>
       <View style={styles.heroCopy}>
         <Text style={[styles.playerTitle, dense && styles.playerTitleDense]} testID="player-title" numberOfLines={1}
