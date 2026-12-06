@@ -7,6 +7,7 @@ on:
       - "src/games/hangman/**"
       - "src/screens/HangmanScreen.tsx"
       - "src/components/Hangman*.tsx"
+      - "src/state/HangmanKeyboardLayout.ts"
       - "src/screens/HomeScreen.tsx"
       - "src/navigation/**"
       - "src/hooks/useLearningApp.ts"
