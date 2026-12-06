@@ -10,7 +10,7 @@ import AtlasContinueCard, { atlasContinueStyles } from "../components/AtlasConti
 import HangmanFigure from "../components/HangmanFigure";
 import HangmanFeedbackMotion from "../components/HangmanFeedbackMotion";
 import { MotionPressable, MotionView } from "../components/HomeMotion";
-import { GREEK_KEYBOARD_ROWS, MAX_MISTAKES, guessHangman, hangmanMistakes, hangmanStatus, nextHangman, normalizeGreek, startHangman } from "../games/hangman/engine";
+import { GREEK_KEYBOARD_COLUMNS, GREEK_KEYBOARD_ROWS, MAX_MISTAKES, guessHangman, hangmanMistakes, hangmanStatus, nextHangman, normalizeGreek, startHangman } from "../games/hangman/engine";
 import { requestPracticeCue } from "../play/soundStatus";
 import { colors } from "../theme";
 
@@ -103,24 +103,25 @@ export default function HangmanScreen({ onHome }: { onHome: () => void }) {
           <Text accessible={false} style={styles.nextArrow}>→</Text>
         </AtlasContinueCard>
       </MotionView> : <View testID="hangman-keyboard" style={styles.keyboard}>
-        {GREEK_KEYBOARD_ROWS.map((row, rowIndex) => {
-          // Shorter rows are centred with spacers worth half a key slot per missing key on each side,
-          // so every key keeps the width of a key in the widest row.
-          const inset = (KEYBOARD_COLUMNS - row.length) / 2;
-          const spacer = inset > 0 && <View accessible={false} style={{ flex: inset, marginHorizontal: KEY_MARGIN * inset }} />;
-          return <View key={row} testID={`hangman-key-row-${rowIndex}`} style={styles.keyRow}>
-            {spacer}
-            {[...row].map(letter => {
+        {GREEK_KEYBOARD_ROWS.map(({ keys, indent }, rowIndex) => {
+          // Spacers fill the empty key slots, so every key keeps one width and its phone-keyboard position.
+          const trailing = GREEK_KEYBOARD_COLUMNS - indent - keys.length;
+          const spacer = (slots: number) => slots > 0 &&
+            <View accessible={false} style={{ flex: slots, marginHorizontal: KEY_MARGIN * slots }} />;
+          return <View key={keys} testID={`hangman-key-row-${rowIndex}`} style={styles.keyRow}>
+            {spacer(indent)}
+            {[...keys].map(key => {
+              const letter = normalizeGreek(key); // ς guesses Σ
               const used = game.guesses.includes(letter);
               const correct = used && word.includes(letter);
-              return <MotionPressable key={letter} testID={`hangman-key-${letter}`} disabled={used}
+              return <MotionPressable key={key} testID={`hangman-key-${key}`} disabled={used}
                 onPress={() => guess(letter)} accessibilityRole="button" accessibilityState={{ disabled: used }}
-                accessibilityLabel={`${letter}${used ? correct ? ", υπάρχει στη λέξη" : ", δεν υπάρχει στη λέξη" : ""}`}
+                accessibilityLabel={`${key === letter ? key : `${key}, τελικό σίγμα`}${used ? correct ? ", υπάρχει στη λέξη" : ", δεν υπάρχει στη λέξη" : ""}`}
                 style={[styles.key, used && (correct ? styles.keyCorrect : styles.keyWrong)]}>
-                <Text style={[styles.keyText, used && (correct ? styles.successText : styles.usedText)]}>{letter}</Text>
+                <Text style={[styles.keyText, used && (correct ? styles.successText : styles.usedText)]}>{key}</Text>
               </MotionPressable>;
             })}
-            {spacer}
+            {spacer(trailing)}
           </View>;
         })}
       </View>}
@@ -129,7 +130,6 @@ export default function HangmanScreen({ onHome }: { onHome: () => void }) {
   </View>;
 }
 
-const KEYBOARD_COLUMNS = Math.max(...GREEK_KEYBOARD_ROWS.map(row => row.length));
 const KEY_MARGIN = 2.5;
 
 const styles = StyleSheet.create({
