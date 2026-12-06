@@ -108,6 +108,25 @@ assert.equal(nodes(tree).find(n => n.props?.testID === "profile-identity-caption
 assert.ok(nodes(tree).some(n => n.props?.testID === "profile-identity"));
 const avatarPicker = nodes(tree).find(n => n.type === "PlayerCollection" && n.props?.mode === "character");
 assert.equal(avatarPicker.props.variant, "female", "Profile uses the saved appearance");
+// On iOS and Android a pointerEvents="none" ancestor swallows every touch below
+// it, whatever the children set, so the "Αλλαγή" portrait button never fired.
+const ancestorsOf = (node, target, path = []) => {
+  const resolved = resolveTile(node);
+  if (!resolved || typeof resolved !== "object") return null;
+  if (resolved === target) return path;
+  for (const child of [resolved.props?.children].flat(Infinity)) {
+    const found = ancestorsOf(child, target, [...path, resolved]);
+    if (found) return found;
+  }
+  return null;
+};
+const pickerAncestors = ancestorsOf(tree, avatarPicker);
+assert.ok(pickerAncestors?.length, "The character picker is found under the Profile tree");
+// MotionSettle is mocked here; its own default is pointerEvents="none".
+const blocksTouches = n => n.props?.pointerEvents === "none"
+  || (n.type === "MotionSettle" && n.props?.pointerEvents !== "box-none");
+assert.deepEqual(pickerAncestors.filter(blocksTouches).map(n => n.type), [],
+  "No ancestor of the character picker blocks touches");
 assert.equal(avatarPicker.props.level, player.level, "Picker follows the current class level");
 assert.equal(nodes(tree).find(n => n.type === "ClassPath")?.props.level, player.level, "The class path follows the level");
 assert.ok(nodes(tree).some(n => n.type === "Text" && n.props?.accessibilityRole === "header"

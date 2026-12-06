@@ -49,7 +49,12 @@ export function MotionSlideIn({ delay = 0, children }: PropsWithChildren<{ delay
 }
 
 /** Artwork settles from 4pt lower with a slight tilt, once. */
-export function MotionSettle({ delay = 0, children }: PropsWithChildren<{ delay?: number }>) {
+export function MotionSettle({ delay = 0, pointerEvents = "none", children }: PropsWithChildren<{
+  delay?: number;
+  /** "none" for artwork. Use "box-none" when the children are buttons: on
+   * iOS and Android a "none" parent blocks every touch inside it. */
+  pointerEvents?: "none" | "box-none";
+}>) {
   const reduced = useReducedMotion();
   const progress = useSharedValue(reduced ? 1 : 0);
   useEffect(() => {
@@ -61,7 +66,7 @@ export function MotionSettle({ delay = 0, children }: PropsWithChildren<{ delay?
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: 4 * (1 - progress.value) }, { rotate: (-4 * (1 - progress.value)) + "deg" }],
   }));
-  return <Animated.View pointerEvents="none" style={animatedStyle}>{children}</Animated.View>;
+  return <Animated.View pointerEvents={pointerEvents} style={animatedStyle}>{children}</Animated.View>;
 }
 
 /**
