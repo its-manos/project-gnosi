@@ -10,8 +10,9 @@ import AtlasContinueCard, { atlasContinueStyles } from "../components/AtlasConti
 import HangmanFigure from "../components/HangmanFigure";
 import HangmanFeedbackMotion from "../components/HangmanFeedbackMotion";
 import { MotionPressable, MotionView } from "../components/HomeMotion";
-import { GREEK_KEYBOARD_ROWS, MAX_MISTAKES, guessHangman, hangmanMistakes, hangmanStatus, nextHangman, normalizeGreek, startHangman } from "../games/hangman/engine";
+import { HANGMAN_KEYBOARD_LAYOUTS, MAX_MISTAKES, guessHangman, hangmanMistakes, hangmanStatus, nextHangman, normalizeGreek, startHangman } from "../games/hangman/engine";
 import { requestPracticeCue } from "../play/soundStatus";
+import { hangmanKeyboardLayout } from "../state/HangmanKeyboardLayout";
 import { colors } from "../theme";
 
 // Rounds remain casual; only distinct daily win receipts enter learning sync.
@@ -34,6 +35,11 @@ export default function HangmanScreen({ onHome }: { onHome: () => void }) {
     requestPracticeCue("question-open");
     scroll.current?.scrollTo({ y: 0, animated: false });
   }, [game.round]);
+  const [layout, setLayout] = useState(hangmanKeyboardLayout.get);
+  // The saved layout can finish loading after the screen opens.
+  useEffect(() => hangmanKeyboardLayout.subscribe(() => setLayout(hangmanKeyboardLayout.get())), []);
+  const currentLayout = LAYOUT_OPTIONS[layout];
+  const nextLayout = LAYOUT_OPTIONS[layout === "keyboard" ? "alphabetical" : "keyboard"];
 
   function guess(letter: string) {
     const previous = liveGame.current;
@@ -69,6 +75,11 @@ export default function HangmanScreen({ onHome }: { onHome: () => void }) {
         <Text style={styles.metaText}>Νίκες {game.wins} · Γύρος {game.round}</Text>
       </View>
       <MotionView key={game.round} entranceDelay={0} style={[styles.puzzle, compact && styles.compactPuzzle]}>
+        {!finished && <MotionPressable testID="hangman-layout-switch" onPress={() => hangmanKeyboardLayout.set(nextLayout.id)}
+          hitSlop={8} accessibilityRole="button" accessibilityLabel={`Διάταξη πλήκτρων: ${currentLayout.name}. Αλλαγή σε ${nextLayout.name}`}
+          style={[styles.layoutSwitch, compact && styles.compactLayoutSwitch]}>
+          <Text accessible={false} style={styles.layoutText}>{currentLayout.label} ⇄</Text>
+        </MotionPressable>}
         <HangmanFeedbackMotion mistakes={mistakes} won={status === "won"} style={styles.figure}>
           <HangmanFigure mistakes={mistakes} won={status === "won"} size={compact ? 116 : 150} />
         </HangmanFeedbackMotion>
@@ -103,7 +114,7 @@ export default function HangmanScreen({ onHome }: { onHome: () => void }) {
           <Text accessible={false} style={styles.nextArrow}>→</Text>
         </AtlasContinueCard>
       </MotionView> : <View testID="hangman-keyboard" style={styles.keyboard}>
-        {GREEK_KEYBOARD_ROWS.map((row, rowIndex) => {
+        {HANGMAN_KEYBOARD_LAYOUTS[layout].map((row, rowIndex) => {
           // Shorter rows are centred with spacers worth half a key slot per missing key on each side,
           // so every key keeps the width of a key in the widest row.
           const inset = (KEYBOARD_COLUMNS - row.length) / 2;
@@ -129,7 +140,12 @@ export default function HangmanScreen({ onHome }: { onHome: () => void }) {
   </View>;
 }
 
-const KEYBOARD_COLUMNS = Math.max(...GREEK_KEYBOARD_ROWS.map(row => row.length));
+// One key width for every layout, so switching layouts never resizes the keys.
+const KEYBOARD_COLUMNS = Math.max(...Object.values(HANGMAN_KEYBOARD_LAYOUTS).flat().map(row => row.length));
+const LAYOUT_OPTIONS = {
+  keyboard: { id: "keyboard", label: "QWERTY", name: "διάταξη πληκτρολογίου" },
+  alphabetical: { id: "alphabetical", label: "ΑΒΓ", name: "αλφαβητική σειρά" },
+} as const;
 const KEY_MARGIN = 2.5;
 
 const styles = StyleSheet.create({
@@ -155,6 +171,10 @@ const styles = StyleSheet.create({
   letter: { color: colors.text, fontSize: 19, lineHeight: 27, fontWeight: "800" },
   missedLetter: { color: colors.error },
   status: { color: colors.textMuted, fontSize: 13, lineHeight: 19, textAlign: "center", fontWeight: "700" },
+  // The switch sits in the card's top-left corner, beside the centred figure, so it costs no height.
+  layoutSwitch: { position: "absolute", top: 12, left: 12, zIndex: 1, minHeight: 30, paddingHorizontal: 10, borderRadius: 999, borderWidth: 1, borderColor: "#514967", backgroundColor: "#111929", alignItems: "center", justifyContent: "center" },
+  compactLayoutSwitch: { top: 8, left: 8 },
+  layoutText: { color: colors.textMuted, fontSize: 12, lineHeight: 16, fontWeight: "800", letterSpacing: 0.3 },
   keyboard: { gap: 7 },
   keyRow: { flexDirection: "row" },
   key: { flex: 1, marginHorizontal: KEY_MARGIN, minHeight: 48, paddingVertical: 7, borderRadius: 9, backgroundColor: "#242B42", borderWidth: 1, borderColor: "#55516C", alignItems: "center", justifyContent: "center" },

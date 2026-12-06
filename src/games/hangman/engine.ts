@@ -1,9 +1,13 @@
 import { hangmanWords, type HangmanWord } from "./words";
 
 export const GREEK_ALPHABET = "ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ";
-// Standard Greek keyboard (QWERTY positions) without ";" and the final ς,
-// which the game treats as Σ. Together the rows hold every GREEK_ALPHABET letter once.
-export const GREEK_KEYBOARD_ROWS = ["ΕΡΤΥΘΙΟΠ", "ΑΣΔΦΓΗΞΚΛ", "ΖΧΨΩΒΝΜ"] as const;
+export type HangmanKeyboardLayout = "keyboard" | "alphabetical";
+// On-screen key rows. "keyboard" is the standard Greek keyboard (QWERTY positions) without ";"
+// and the final ς, which the game treats as Σ. Each layout holds every GREEK_ALPHABET letter once.
+export const HANGMAN_KEYBOARD_LAYOUTS: Record<HangmanKeyboardLayout, readonly string[]> = {
+  keyboard: ["ΕΡΤΥΘΙΟΠ", "ΑΣΔΦΓΗΞΚΛ", "ΖΧΨΩΒΝΜ"],
+  alphabetical: ["ΑΒΓΔΕΖΗΘ", "ΙΚΛΜΝΞΟΠ", "ΡΣΤΥΦΧΨΩ"],
+};
 export const MAX_MISTAKES = 6;
 export type HangmanGame = {
   word: HangmanWord;

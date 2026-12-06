@@ -55,6 +55,11 @@ imports["../components/HomeMotion"] = { MotionPressable: "Pressable", MotionView
 imports["../play/soundStatus"] = { requestPracticeCue: cue => cues.push(cue) };
 imports["../state/LearningSession"] = { useLearningSession: () => ({ store: { rewardHangman: game => { rewardClaims.push(game.word.id); return 10; } } }) };
 imports["../play/events"] = { emitPlayFeedback: event => cues.push(event.kind) };
+const stored = new Map(), storageWrites = [];
+imports["@react-native-async-storage/async-storage"] = { __esModule: true, default: {
+  getItem: async key => stored.get(key) ?? null,
+  setItem: async (key, value) => { storageWrites.push([key, value]); stored.set(key, value); },
+} };
 const cache = new Map();
 function load(file) {
   if (cache.has(file)) return cache.get(file).exports;
@@ -85,18 +90,58 @@ function reset() { hooks.length = 0; effects.length = 0; }
 const realRandom = Math.random; Math.random = () => 0.5;
 render();
 assert.equal(cues.at(-1), "question-open");
-assert.equal(nodes(tree).filter(n => n.type === "Pressable").length, 24);
-assert.ok(nodes(tree).filter(n => n.type === "Pressable").every(n => n.props.style[0].minHeight >= 44 && n.props.style[0].flex === 1));
+const letterKeys = () => nodes(find("hangman-keyboard")).filter(n => n.type === "Pressable");
+assert.equal(letterKeys().length, 24);
+assert.ok(letterKeys().every(n => n.props.style[0].minHeight >= 44 && n.props.style[0].flex === 1));
 // Greek keyboard layout (QWERTY positions), one row per keyboard row, every letter exactly once.
 const keyRows = [0, 1, 2].map(i => nodes(find(`hangman-key-row-${i}`)).filter(n => n.type === "Pressable").map(n => n.props.testID.slice(-1)).join(""));
 assert.deepEqual(keyRows, ["ΕΡΤΥΘΙΟΠ", "ΑΣΔΦΓΗΞΚΛ", "ΖΧΨΩΒΝΜ"]);
 assert.equal([...keyRows.join("")].sort().join(""), engine.GREEK_ALPHABET);
 assert.ok(!find("hangman-key-row-3"));
 // Shorter rows are padded to the widest row's 9 key slots so keys keep one width on any phone.
-for (const i of [0, 1, 2]) {
+const assertRowSlots = () => { for (const i of [0, 1, 2]) {
   const row = find(`hangman-key-row-${i}`).props.children.flat().filter(Boolean);
   assert.equal(row.reduce((sum, n) => sum + (n.type === "Pressable" ? n.props.style[0].flex : n.props.style.flex), 0), 9);
-}
+} };
+assertRowSlots();
+
+// The in-game switch swaps keyboard and alphabetical order without touching the round,
+// and the choice is saved on the device only.
+const layoutStore = load("src/state/HangmanKeyboardLayout.ts");
+const layoutSwitch = () => find("hangman-layout-switch");
+const card = nodes(tree).find(n => n.type === "MotionView" && nodes(n).includes(find("hangman-word")));
+assert.ok(nodes(card).includes(layoutSwitch()), "the switch sits inside the hangman card, so it costs no screen height");
+assert.equal(layoutSwitch().props.style[0].position, "absolute");
+assert.equal(layoutSwitch().props.children.props.children.join(""), "QWERTY ⇄");
+assert.match(layoutSwitch().props.accessibilityLabel, /πληκτρολογίου\. Αλλαγή σε αλφαβητική σειρά$/);
+const roundBefore = hooks[0];
+layoutSwitch().props.onPress(); render();
+const rowLetters = () => [0, 1, 2].map(i => nodes(find(`hangman-key-row-${i}`)).filter(n => n.type === "Pressable").map(n => n.props.testID.slice(-1)).join(""));
+assert.deepEqual(rowLetters(), ["ΑΒΓΔΕΖΗΘ", "ΙΚΛΜΝΞΟΠ", "ΡΣΤΥΦΧΨΩ"]);
+assert.equal(rowLetters().join(""), engine.GREEK_ALPHABET);
+assertRowSlots();
+assert.equal(layoutSwitch().props.children.props.children.join(""), "ΑΒΓ ⇄");
+assert.match(layoutSwitch().props.accessibilityLabel, /Αλλαγή σε διάταξη πληκτρολογίου$/);
+assert.equal(hooks[0], roundBefore, "switching layout keeps the current round");
+assert.equal(layoutStore.hangmanKeyboardLayout.get(), "alphabetical");
+layoutSwitch().props.onPress(); render();
+assert.deepEqual(rowLetters(), keyRows);
+(async () => {
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.deepEqual(storageWrites, [[layoutStore.HANGMAN_KEYBOARD_LAYOUT_KEY, "alphabetical"], [layoutStore.HANGMAN_KEYBOARD_LAYOUT_KEY, "keyboard"]]);
+  // A saved choice is restored; an unknown value keeps the default; a switch during loading wins.
+  const memory = value => ({ getItem: async () => value, setItem: async () => {} });
+  const saved = new layoutStore.HangmanKeyboardLayoutStore(memory("alphabetical"));
+  await saved.load(); assert.equal(saved.get(), "alphabetical");
+  const junk = new layoutStore.HangmanKeyboardLayoutStore(memory("dvorak"));
+  await junk.load(); assert.equal(junk.get(), "keyboard");
+  const racing = new layoutStore.HangmanKeyboardLayoutStore(memory("alphabetical"));
+  const loading = racing.load(); racing.set("keyboard"); racing.set("alphabetical"); racing.set("keyboard");
+  await loading; assert.equal(racing.get(), "keyboard");
+  const broken = new layoutStore.HangmanKeyboardLayoutStore({ getItem: async () => { throw new Error("io"); }, setItem: async () => {} });
+  await broken.load(); assert.equal(broken.get(), "keyboard");
+  console.log("Hangman keyboard layout: switch, row slots, device-only saving and restore passed.");
+})().catch(error => { console.error(error); process.exitCode = 1; });
 assert.equal(find("hangman-status").props.accessibilityLiveRegion, "polite");
 assert.ok(!find("hangman-result"));
 const scroll = find("hangman-scroll");
@@ -117,6 +162,7 @@ for (const letter of new Set(word)) {
 }
 assert.equal(engine.hangmanStatus(hooks[0]), "won");
 assert.ok(find("hangman-result"));
+assert.ok(!find("hangman-layout-switch"), "the switch hides with the keyboard when the round ends");
 assert.ok(!find("hangman-keyboard"));
 assert.ok(find("hangman-word").props.accessibilityLabel.endsWith([...word].join(", ")));
 assert.equal(cues.at(-1), "complete");
