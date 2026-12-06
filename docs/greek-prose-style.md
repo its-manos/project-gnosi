@@ -37,6 +37,7 @@ Do not overshoot into officialese either. The precise verb is the goal, not heav
 | η σύγκρουση **ανακάτεψε καλά** τα υλικά | η πρόσκρουση **ανέμειξε σε μεγάλο βαθμό** τα υλικά των δύο σωμάτων |
 | οι μετρήσεις **ταιριάζουν** με μοντέλα | οι μετρήσεις **συμφωνούν** με μοντέλα |
 | **Μαζί**, το υδρογόνο και το ήλιο αποτελούν το 90% | **Αθροιστικά**, το υδρογόνο και το ήλιο αποτελούν το 90% |
+| Ολόκληρη η **βύθιση** διαρκεί σχεδόν 10 ώρες (καμπύλη φωτός) | Ολόκληρη η **πτώση της ροής** διαρκεί σχεδόν 10 ώρες |
 
 Check: for each verb that carries the science (moves, deposits, attracts, collects, emits, flows into), ask which word a Greek physics, geology or biology textbook would use.
 
